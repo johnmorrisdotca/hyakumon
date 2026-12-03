@@ -1,11 +1,11 @@
 // The parts under the gallery: the crest package, the catalogue, settings, likes, the directory and the camera.
 // Everything runs in the browser. Nothing is fetched and no remote image is used: the only requests are
 // module imports of the package's own files from the CDN, so the page also works inside a sandboxed frame.
-import { animatedSvg, staticSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@0.37.0/dist/animate.js";
-import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@0.37.0/dist/load.js";
+import { animatedSvg, staticSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/animate.js";
+import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/load.js";
 import catalogue from "./catalogue.js";
 
-export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@0.37.0/dist/";
+export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 export const bi = (en, ja) => `<span class="en">${en}</span> <span class="ja" lang="ja">${ja}</span>`;
@@ -273,7 +273,7 @@ export class Player {
     if (token !== this.token) return;
     this.skip = null;
     this.host.classList.remove("anticipate");
-    const source = s.pen ? { ...c, inkDraw: true } : c;
+    const source = { ...c, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
     const times = stepTimes(source);
     const total = durationOf(source);
     this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
