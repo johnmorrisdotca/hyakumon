@@ -108,7 +108,7 @@ function find(path) {
 
 // ---------- state ----------
 
-let room = null, works = [], doors = [], aim = null, faced = null, close = false, dragging = false, busy = false, gridOpen = false, bigOpen = false;
+let room = null, works = [], doors = [], aim = null, faced = null, close = false, dragging = false, busy = false, gridOpen = false, bigOpen = false, shown = false;
 
 const applyLook = () => {
   const s = settings.get();
@@ -227,6 +227,8 @@ function leave(keep) {
   faced.label.classList.remove("near");
   if (faced.player.state === "playing") faced.player.still();
   faced = null;
+  shown = settings.get().finish === "construction";
+  $("show-construction").setAttribute("aria-pressed", String(shown));
   $("name").innerHTML = "";
   $("name").hidden = true;
   $("caption").hidden = true;
@@ -307,7 +309,8 @@ function act(name) {
   if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim, !close);
   if (name === "up") return openGrid();
   if (name === "back" && aim && close) return face(aim, false);
-  if (name === "again") return faced?.player.play();
+  if (name === "again") { shown = settings.get().finish === "construction"; $("show-construction").setAttribute("aria-pressed", String(shown)); return faced?.player.play(); }
+  if (name === "construction") return toggleConstruction();
   if (name === "grid") return openGrid();
   if (name === "big") return openBig();
   if (name === "poster" && current()) return poster.open(current().id, { label: bi("Back to the gallery", "展示室にもどる"), onBack: () => {} });
@@ -522,6 +525,19 @@ $("strip").addEventListener("click", (event) => {
   const b = event.target.closest("[data-act]");
   if (b) act(b.dataset.act);
 });
+// the construction: the finished crest with every guide still on the paper. The button (or C) keeps it shown;
+// on a screen with a mouse, resting the pointer on the work shows it for as long as the pointer stays.
+const showConstruction = (on) => faced?.player.showConstruction(on);
+function toggleConstruction() {
+  if (!faced) return;
+  shown = !shown;
+  $("show-construction").setAttribute("aria-pressed", String(shown));
+  showConstruction(shown);
+}
+$("show-construction").addEventListener("click", toggleConstruction);
+const hovers = matchMedia("(hover: hover) and (pointer: fine)");
+$("view").addEventListener("pointerover", (event) => hovers.matches && !shown && faced && event.target.closest?.(".work") === faced.node && showConstruction(true));
+$("view").addEventListener("pointerout", (event) => hovers.matches && !shown && faced && event.target.closest?.(".work") === faced.node && !faced.node.contains(event.relatedTarget) && showConstruction(false));
 $("again").addEventListener("click", () => act("again"));
 $("back").addEventListener("click", () => act("enter"));
 $("name").addEventListener("click", () => (faced ?? aim)?.kind === "work" && face(faced ?? aim, true));
@@ -536,7 +552,7 @@ $("close-big").addEventListener("click", closeBig);
 $("big-again").addEventListener("click", () => bigPlayer?.play());
 $("big").addEventListener("click", (event) => event.target === $("big") && closeBig());
 
-const KEYS = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", g: "grid", f: "big", p: "poster" };
+const KEYS = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", c: "construction", g: "grid", f: "big", p: "poster" };
 addEventListener("keydown", (event) => {
   if (!room || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, .settings")) return;
   if (poster.isOpen()) return event.key === "Escape" ? poster.close() : undefined;
@@ -633,6 +649,12 @@ addEventListener("resize", () => aim && !gridOpen && face(aim, close, true));
 settings.on((name) => {
   applyLook();
   if (name === "captions" && settings.get().captions === "off") $("caption").hidden = true;
+  if (name === "finish") {
+    shown = settings.get().finish === "construction";
+    $("show-construction").setAttribute("aria-pressed", String(shown));
+    if (faced && faced.player.state !== "playing") faced.player.still();
+    return;
+  }
   if (faced && name !== "ink" && name !== "paper" && name !== "captions") settings.get().trigger === "faced" || name !== "trigger" ? faced.player.play() : faced.player.still();
 });
 

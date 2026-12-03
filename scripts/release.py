@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Copy the White Room (concepts/2) into public/, the folder Vercel serves, and add the production head tags."""
+import re, shutil, pathlib
+root = pathlib.Path(__file__).resolve().parent.parent
+src, out = root / "concepts" / "2", root / "public"
+for f in src.iterdir():
+    if f.is_file() and f.suffix in {".html", ".js", ".css"}:
+        shutil.copy2(f, out / f.name)
+page = out / "index.html"
+s = page.read_text()
+s = re.sub(r"<title>[^<]*</title>", "<title>百紋 Hyakumon — a gallery of Japanese family crests</title>", s, count=1)
+if "og:title" not in s:
+    head = """<meta property="og:title" content="百紋 Hyakumon" />
+<meta property="og:description" content="A gallery of Japanese family crests, each drawn before your eyes with compass and ruler. 家紋の展示室。" />
+<meta property="og:image" content="https://hyakumon.com/og.png" />
+<meta property="og:url" content="https://hyakumon.com/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d3281d'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E7%99%BE%3C/text%3E%3C/svg%3E" />
+"""
+    s = s.replace('<meta name="theme-color"', head + '<meta name="theme-color"', 1)
+page.write_text(s)
+print("public/ updated:", sorted(p.name for p in out.iterdir()))

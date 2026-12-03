@@ -1,7 +1,7 @@
 // The parts under the gallery: the crest package, the catalogue, settings, likes, the directory and the camera.
 // Everything runs in the browser. Nothing is fetched and no remote image is used: the only requests are
 // module imports of the package's own files from the CDN, so the page also works inside a sandboxed frame.
-import { animatedSvg, staticSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/animate.js";
+import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/animate.js";
 import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/load.js";
 import catalogue from "./catalogue.js";
 
@@ -80,7 +80,7 @@ const save = (key, value) => {
   }
 };
 
-const DEFAULTS = { speed: 1, guides: true, captions: "both", trigger: "faced", loop: false, pen: false, ink: 0, paper: 0 };
+const DEFAULTS = { speed: 1, guides: true, captions: "both", trigger: "faced", loop: false, pen: false, finish: "clean", ink: 0, paper: 0 };
 
 export function createSettings(key) {
   const values = { ...DEFAULTS, ...store(key, {}) };
@@ -203,6 +203,15 @@ export const construction = (id) => {
     has no option for it yet. When it has one, this is passed to `animatedSvg` in `Player.play` below, and to nothing else. */
 export const GUIDE_FADE_SECONDS = 1.4;
 
+/** The index of the last step before the rub-out: the finished crest with every guide still on the paper. */
+const lastBeforeRubOut = (c) => {
+  let last = c.steps.length - 1;
+  while (last >= 0 && c.steps[last].op === "fade") last--;
+  return last;
+};
+const constructionSvg = (c) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false });
+const finishedSvg = (c, s) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c) : staticSvg(c, s.still));
+
 /** How long the wait before a drawing begins is, in milliseconds. */
 const ANTICIPATION = 700;
 let drawings = 0;
@@ -227,8 +236,22 @@ export class Player {
     const c = await construction(this.id);
     if (token !== this.token || !c) return;
     this.halt();
-    this.host.innerHTML = staticSvg(c, this.settings.get().still);
+    this.host.innerHTML = finishedSvg(c, this.settings.get());
     this.state = "still";
+  }
+  /** The finished crest with its whole construction still on the paper: every guide, as it stands just before the rub-out. */
+  async showConstruction(on) {
+    if (this.state !== "still" && this.state !== "construction") return false;
+    const c = await construction(this.id);
+    if (!c || (this.state !== "still" && this.state !== "construction")) return false;
+    if (on) {
+      this.host.innerHTML = constructionSvg(c);
+      this.state = "construction";
+    } else {
+      this.host.innerHTML = staticSvg(c, this.settings.get().still);
+      this.state = "still";
+    }
+    return true;
   }
   /** During the short wait before a drawing begins, begin at once. True if there was a wait to cut short. */
   hurry() {
@@ -252,7 +275,7 @@ export class Player {
     if (token !== this.token || !c) return;
     const s = this.settings.get();
     if (reduced.matches || !c.steps?.length) {
-      this.host.innerHTML = staticSvg(c, s.still);
+      this.host.innerHTML = finishedSvg(c, s);
       this.state = "still";
       this.onCaption?.(null);
       this.onEnd?.();
@@ -275,7 +298,9 @@ export class Player {
     this.host.classList.remove("anticipate");
     const source = { ...c, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
     const times = stepTimes(source);
-    const total = durationOf(source);
+    // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
+    const keep = s.finish === "construction" && lastBeforeRubOut(source) < source.steps.length - 1;
+    const total = keep ? times[lastBeforeRubOut(source) + 1] : durationOf(source);
     this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
     this.state = "playing";
     const began = performance.now();
@@ -283,10 +308,18 @@ export class Player {
     this.clock = setInterval(() => {
       const t = ((performance.now() - began) / 1000) * s.speed;
       let i = -1;
-      while (i + 1 < times.length && times[i + 1] <= t) i++;
+      while (i + 1 < times.length && times[i + 1] <= t && !(keep && i + 1 > lastBeforeRubOut(source))) i++;
       if (i !== last && i >= 0) {
         last = i;
         this.onCaption?.({ i: i + 1, n: times.length, en: stepCaption(source.steps[i], source, "en"), ja: stepCaption(source.steps[i], source, "ja") });
+      }
+      if (keep && t >= total) {
+        clearInterval(this.clock);
+        this.host.innerHTML = constructionSvg(source);
+        this.state = "still";
+        this.onEnd?.();
+        if (s.loop) this.again = setTimeout(() => token === this.token && this.play(), 4200);
+        return;
       }
       if (t >= total + 0.4) {
         clearInterval(this.clock);
@@ -355,6 +388,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
     ["captions", "Step notes", "手順の説明", [["off", "Off", "なし"], ["en", "English", "英語"], ["ja", "Japanese", "日本語"], ["both", "Both", "両方"]]],
     ["trigger", "Start drawing", "描きはじめるとき", [["faced", "When I face it", "正面に来たら"], ["click", "When I press ↻", "↻を押したら"]]],
     ["loop", "Repeat", "くり返し", [[false, "Off", "オフ"], [true, "On", "オン"]]],
+    ["finish", "Finished crest", "仕上がり", [["clean", "Clean", "清書"], ["construction", "With construction", "作図つき"]]],
   ];
   panel.innerHTML =
     `<h2>${bi("How crests draw", "描き方の設定")}</h2>` +
