@@ -17,7 +17,7 @@ export function mountFocus(root, { cat, settings, onShare }) {
     index = (index + step + ids.length) % ids.length;
     const id = ids[index], n = cat.name(id);
     held ? recover(held, id) : (held = cover(id));
-    name.innerHTML = `№ ${pad(cat.no(id))} · <span lang="ja">${esc(n.ja)}</span> ${esc(n.en)}`;
+    name.innerHTML = `<span class="f-no"><small>№</small>${pad(cat.no(id))}</span><span class="f-ja" lang="ja">${esc(n.ja)}</span><span class="f-en">${esc(n.en)}</span>`;
     player = new Player(host, id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) });
     // when one crest is finished it rests a moment, then the next begins (under reduced motion each simply rests longer)
     player.onEnd = () => (timer = setTimeout(() => open && show(1), reduced.matches ? 6500 : 2800));

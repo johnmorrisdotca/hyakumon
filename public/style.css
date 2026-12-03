@@ -708,3 +708,15 @@ html.card .crest-poster .p-title small { display: none; }
 html.card .crest-poster .p-title { bottom: 140px; }
 html.card .crest-poster .p-tag { width: 540px; }
 html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
+
+/* Focus mode's foot line: readable at a glance, with the catalogue number set large like the poster's. */
+.focus footer { gap: 14px 18px; font-size: 13px; letter-spacing: 0.16em; color: rgb(20 20 20 / 0.7); bottom: max(22px, env(safe-area-inset-bottom)); }
+.focus footer b { font-size: 18px; }
+.focus footer i { display: inline-flex; align-items: baseline; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.focus footer .f-no { font-size: clamp(26px, 3vw, 40px); font-weight: 800; letter-spacing: -0.01em; color: #141414; font-variant-numeric: tabular-nums; line-height: 1; }
+.focus footer .f-no small { font-size: 0.42em; font-weight: 700; color: var(--red); margin-right: 3px; letter-spacing: 0; }
+.focus footer .f-ja { font-family: var(--ui-font-ja); font-size: clamp(17px, 1.6vw, 22px); font-weight: 700; color: #141414; letter-spacing: 0.08em; margin: 0; }
+.focus footer .f-en { font-size: clamp(13px, 1.1vw, 15px); letter-spacing: 0.04em; }
+@media (max-width: 600px) { .focus footer { gap: 6px 12px; } .focus footer .f-en { flex-basis: 100%; text-align: center; } }
+.focus .f-hint { bottom: calc(max(22px, env(safe-area-inset-bottom)) + 64px); }
+@media (max-width: 600px) { .focus .f-hint { bottom: calc(max(22px, env(safe-area-inset-bottom)) + 112px); } }
