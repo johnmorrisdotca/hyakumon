@@ -667,3 +667,15 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .cx-full b, .label .cx-full b { font-size: 9px; }
 
 .label .counts { white-space: nowrap; font-size: 7.6px; letter-spacing: 0; margin-top: 3px; }
+
+/* The strip keeps one height while step notes change: each language is held to one line, and the strip's height is fixed. */
+.strip { height: 96px; min-height: 0; }
+.strip-main { overflow: hidden; align-content: center; }
+.pl-name { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.pl-name .en, .pl-name .kana { overflow: hidden; text-overflow: ellipsis; }
+.caption .cap-en, .caption .cap-ja { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.caption { min-height: calc(2 * 1.35 * 12.5px); }
+@media (max-width: 720px) {
+  .strip { height: 124px; }
+  .pl-name .kana { display: none; }
+}
