@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>百紋 Hyakumon: The White Room 白い展示室</title>
+<meta name="description" content="A quiet white gallery where Japanese family crests hang framed and draw themselves when you turn to them. 白い展示室で、家紋が描かれていくようすを楽しめます。" />
+<meta name="theme-color" content="#f3f1ec" />
+<link rel="stylesheet" href="core.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="view" aria-label="Gallery 展示室"><div id="rig"><div id="world"></div></div></div>
+<div id="veil"></div>
+
+<header class="bar" id="bar" hidden>
+  <a class="brand" id="home" href="./" aria-label="Back to the entrance 入口へもどる" title="Back to the entrance 入口へもどる"><span lang="ja">百紋</span></a>
+  <div class="room" id="room"></div>
+  <span class="spacer"></span>
+  <button class="tool" id="open-book" type="button"><span class="en">My book</span> <span class="ja" lang="ja">紋帳</span><i id="book-n"></i></button>
+  <button class="tool" id="open-finder" type="button"><span class="en">Directory</span> <span class="ja" lang="ja">館内案内</span></button>
+  <button class="tool" id="open-settings" type="button" aria-haspopup="true"><span class="en">Settings</span> <span class="ja" lang="ja">設定</span></button>
+  <button class="tool" id="open-signin" type="button"><span class="en">Sign in</span> <span class="ja" lang="ja">ログイン</span></button>
+</header>
+<div class="settings" id="settings" hidden></div>
+
+<!-- two small view controls, out of the way: the whole room as tiles, and this work full screen -->
+<div class="corner" id="corner" hidden>
+  <button type="button" id="open-grid" aria-label="See every crest in this room この部屋の紋をぜんぶ見る" title="See every crest in this room この部屋の紋をぜんぶ見る (G)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></svg></button>
+  <button type="button" id="open-big" aria-label="This crest, full screen この紋を全画面で見る" title="This crest, full screen この紋を全画面で見る (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
+</div>
+
+<section class="strip" id="strip" hidden>
+  <button class="step" type="button" data-act="previous" aria-label="Previous 前へ" title="Previous 前へ (←)">←</button>
+  <div class="strip-main" aria-live="polite">
+    <button class="pl-name" id="name" type="button" hidden title="Face this crest この紋の正面へ"></button>
+    <div class="caption" id="caption" hidden></div>
+    <p class="hint" id="hint"><span class="en">Drag to look around. Look up to see the whole room. ← → walk on, through the doors too. [ ] change room.</span> <span class="ja" lang="ja">ドラッグで見まわせます。見上げると部屋ぜんぶが見えます。← → で進み、ドアの先へも行けます。[ ] で部屋を移れます。</span></p>
+  </div>
+  <div class="strip-actions" id="actions" hidden>
+    <span id="like-slot"></span><span id="keep-slot"></span>
+    <button class="again" id="again" type="button" aria-label="Draw again もう一度描く" title="Draw again もう一度描く (R)">↻</button>
+    <button class="again" id="back" type="button" aria-label="Step closer or back 近づく・下がる" title="Step closer or back 近づく・下がる (Enter)">↕</button>
+    <button class="again quiet" id="open-poster" type="button" aria-label="This crest as a poster この紋のポスター" title="This crest as a poster この紋のポスター (P)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button>
+    <button class="again quiet" id="open-photo" type="button" aria-label="Take a photo 写真を撮る" title="Take a photo 写真を撮る"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h3.5l1.5-2h5l1.5 2h3.5v9.5h-15z"/><circle cx="10" cy="11" r="3"/></svg></button>
+  </div>
+  <button class="step" type="button" data-act="next" aria-label="Next 次へ" title="Next 次へ (→)">→</button>
+</section>
+
+<!-- the whole room at once -->
+<section class="grid" id="grid" hidden aria-label="The crests in this room この部屋の紋">
+  <header><h2 id="grid-title"></h2><button type="button" id="close-grid" aria-label="Back to the room 部屋にもどる" title="Back to the room 部屋にもどる (Esc)">×</button></header>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- one crest, as large as the screen -->
+<section class="big" id="big" hidden aria-label="Full screen 全画面">
+  <div class="big-sheet"><div class="crest" id="big-crest"></div></div>
+  <footer><div class="pl-name" id="big-name"></div><div class="caption" id="big-caption" hidden></div></footer>
+  <div class="big-tools">
+    <button type="button" id="big-again" aria-label="Draw again もう一度描く" title="Draw again もう一度描く">↻</button>
+    <button type="button" id="close-big" aria-label="Close 閉じる" title="Close 閉じる (Esc)">×</button>
+  </div>
+</section>
+
+<!-- the entrance: an exhibition poster -->
+<section id="splash" aria-label="Entrance 入口">
+  <div class="poster">
+    <p class="p-top"><span lang="ja">家紋の展示室</span><span>The crest gallery</span><span class="p-links"><button type="button" data-page="credits"><span class="en">Credits</span> <span class="ja" lang="ja">クレジット</span></button><button type="button" data-page="works"><span class="en">Other works</span> <span class="ja" lang="ja">ほかの作品</span></button></span><span class="p-no">№ 001 — 914</span></p>
+    <div class="sun" id="sun" role="button" tabindex="0" aria-label="See this crest on the wall この紋を展示室で見る" title="See it on the wall 展示室で見る"><div class="crest" id="splash-crest"></div></div>
+    <h1 class="p-title"><span lang="ja">百紋</span><small>HYAKUMON</small></h1>
+    <p class="p-number" id="home-number" aria-live="off"></p>
+    <p class="p-tag"><span lang="ja">百紋は一見に如かず</span><span>A hundred crests, each drawn before your eyes with compass and ruler.</span><span lang="ja">コンパスと定規で、紋が目の前で描かれます。</span></p>
+    <dl class="p-figures">
+      <div><dt>914</dt><dd>crests <span lang="ja">家紋</span></dd></div>
+      <div><dt>147</dt><dd>galleries <span lang="ja">展示室</span></dd></div>
+      <div><dt>7</dt><dd>wings <span lang="ja">棟</span></dd></div>
+    </dl>
+    <button class="p-note" id="splash-note" type="button" title="See it on the wall 展示室で見る"></button>
+    <button class="p-drill" id="drill" type="button"><span class="en">See it on the wall</span> <span class="ja" lang="ja">展示室で見る</span> <b aria-hidden="true">→</b></button>
+    <button class="enter" id="enter" type="button"><span class="ja" lang="ja">入館する</span><span class="en">Enter the gallery</span><b aria-hidden="true">→</b></button>
+  </div>
+</section>
+
+<section class="xposter" id="xposter" hidden aria-label="Poster ポスター"></section>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="photo"></dialog>
+<dialog id="book"></dialog>
+<dialog id="finder"></dialog>
+<dialog id="page"></dialog>
+<dialog id="signin"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>百紋 Hyakumon: The Lantern Road 灯の道</title>
+<meta name="description" content="Walk a night road in the colours of an Edo woodblock print. Each lantern carries a Japanese family crest, and the one beside you draws itself. 夜の道を歩くと、あんどんに家紋が描かれます。" />
+<meta name="theme-color" content="#0a1428" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="core.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- the night behind the road -->
+<div id="sky" class="night" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="far" id="far">
+    <div class="moon"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <svg class="range" id="range" viewBox="0 0 2400 400" preserveAspectRatio="xMidYMax slice"></svg>
+  </div>
+  <div class="field"></div>
+  <div class="mist"></div>
+</div>
+
+<div id="view" aria-label="Night road 夜の道"><div id="rig"><div id="world"></div></div></div>
+<div id="veil"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="print-edge" aria-hidden="true"></div>
+
+<header class="bar" id="bar" hidden>
+  <a class="slip slip-red" href="./" aria-label="Hyakumon 百紋"><span lang="ja">百紋</span></a>
+  <div class="slip slip-pale room" id="room"></div>
+  <span class="spacer"></span>
+  <button class="tool" id="open-finder" type="button"><span class="en">Road map</span> <span class="ja" lang="ja">道案内</span></button>
+  <button class="tool" id="open-settings" type="button" aria-haspopup="true"><span class="en">Settings</span> <span class="ja" lang="ja">設定</span></button>
+  <button class="tool" id="open-signin" type="button"><span class="en">Sign in</span> <span class="ja" lang="ja">ログイン</span></button>
+</header>
+<div class="settings" id="settings" hidden></div>
+
+<section class="hud" id="hud" hidden>
+  <div class="card">
+    <button class="step" type="button" data-act="previous" aria-label="Back along the road 前へもどる" title="Back along the road 前へもどる">←</button>
+    <div class="card-main" aria-live="polite">
+      <div class="pl-name" id="name"></div>
+      <div class="caption" id="caption" hidden></div>
+    </div>
+    <div class="card-actions">
+      <span id="fav-slot"></span>
+      <button class="round" id="closer" type="button" aria-pressed="false" aria-label="Look closer 近くで見る" title="Look closer 近くで見る">◎</button>
+      <button class="round" id="again" type="button" aria-label="Draw again もう一度" title="Draw again もう一度">↻</button>
+      <button class="round" id="stroll" type="button" aria-pressed="false" aria-label="Stroll: walk on by itself 散歩：自動で歩く" title="Stroll: walk on by itself 散歩：自動で歩く">▶</button>
+    </div>
+    <button class="step" type="button" data-act="next" aria-label="Walk on 先へ進む" title="Walk on 先へ進む">→</button>
+  </div>
+  <label class="route"><span class="route-name" id="route-name"></span><input type="range" id="route" min="0" max="1" step="1" value="0" aria-label="Gates on this road この道の鳥居" /><span class="route-count" id="route-count"></span></label>
+</section>
+
+<!-- the entrance: the road at night, as a print -->
+<section id="splash" aria-label="Entrance 入口">
+  <div class="night s-sky"><div class="stars"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
+  <svg class="s-scene" id="s-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="s-lantern" id="s-lantern"></div>
+  <div class="s-slips"><h1 class="slip slip-red"><span lang="ja">百紋</span></h1><p class="slip slip-pale" lang="ja">百紋は一見に如かず</p><span class="seal" lang="ja">紋</span></div>
+  <div class="s-foot">
+    <p class="s-latin">HYAKUMON</p>
+    <p class="s-lead"><span>Walk the night road. The lantern beside you draws its crest.</span><span lang="ja">夜の道を歩くと、そばのあんどんに紋が描かれます。</span></p>
+    <button class="enter" id="enter" type="button"><span class="ja" lang="ja">歩きはじめる</span><span class="en">Begin the walk</span></button>
+    <p class="s-note" id="splash-note"></p>
+    <p class="s-count"><span>914 crests · 147 gates · 7 roads</span> <span lang="ja">914種の家紋・147の鳥居・7つの道</span></p>
+  </div>
+  <div class="grain"></div>
+  <div class="print-edge"></div>
+</section>
+
+<dialog id="finder"></dialog>
+<dialog id="signin"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

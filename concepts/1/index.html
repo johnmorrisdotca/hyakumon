@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>百紋 Hyakumon: The Golden Corridor 金の廊下</title>
+<meta name="description" content="Walk a castle corridor of gold-leaf screens where Japanese family crests hang as scrolls and draw themselves. 金の廊下を歩いて、家紋が描かれるようすを見る。" />
+<meta name="theme-color" content="#16110c" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="core.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- the corridor -->
+<div id="view" aria-label="Corridor 廊下"><div id="rig"><div id="world"></div></div></div>
+<div id="veil"></div>
+
+<header class="bar" id="bar" hidden>
+  <a class="brand" href="./" aria-label="Hyakumon 百紋"><span class="brand-seal" lang="ja">百紋</span></a>
+  <div class="room" id="room"></div>
+  <span class="spacer"></span>
+  <button class="tool" id="open-finder" type="button"><span class="en">Floor plan</span> <span class="ja" lang="ja">間取り</span></button>
+  <button class="tool" id="open-settings" type="button" aria-haspopup="true"><span class="en">Settings</span> <span class="ja" lang="ja">設定</span></button>
+  <button class="tool" id="open-signin" type="button"><span class="en">Sign in</span> <span class="ja" lang="ja">ログイン</span></button>
+</header>
+<div class="settings" id="settings" hidden></div>
+
+<section class="placard" id="placard" hidden aria-live="polite">
+  <div class="pl-name"><span class="pl-ja" lang="ja"></span><span class="pl-kana" lang="ja"></span><span class="pl-en"></span></div>
+  <div class="caption" id="caption" hidden></div>
+  <div class="pl-actions">
+    <span id="fav-slot"></span>
+    <button class="pl-again" id="again" type="button"><span class="en">Draw again</span> <span class="ja" lang="ja">もう一度</span></button>
+  </div>
+</section>
+
+<nav class="pad" id="pad" hidden aria-label="Walk 歩く">
+  <button type="button" data-act="left" aria-label="Turn left 左を向く" title="Turn left 左を向く">↰</button>
+  <button type="button" data-act="back" aria-label="Step back 下がる" title="Step back 下がる">↓</button>
+  <button type="button" data-act="forward" aria-label="Walk forward 前へ進む" title="Walk forward 前へ進む">↑</button>
+  <button type="button" data-act="right" aria-label="Turn right 右を向く" title="Turn right 右を向く">↱</button>
+  <button type="button" class="pad-next" data-act="next"><span class="en">Next crest</span> <span class="ja" lang="ja">次の紋</span> <b>→</b></button>
+</nav>
+
+<!-- the entrance: four gold screens -->
+<section id="splash" aria-label="Entrance 入口">
+  <div class="screens" aria-hidden="true"><div class="screen"></div><div class="screen"></div><div class="screen"></div><div class="screen"></div></div>
+  <svg class="ink-hills" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <filter id="wash" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1712" stop-opacity=".4" /><stop offset=".8" stop-color="#1b1712" stop-opacity="0" /></linearGradient>
+    </defs>
+    <path filter="url(#wash)" fill="url(#fade)" d="M0 300 C120 250 190 160 300 150 C390 142 430 220 540 230 C650 240 700 120 820 96 C930 76 990 190 1100 210 C1210 230 1290 150 1400 140 C1490 132 1550 190 1600 210 L1600 400 L0 400Z" />
+    <path filter="url(#wash)" fill="url(#fade)" opacity=".7" d="M0 340 C200 300 320 250 480 270 C640 290 760 330 940 300 C1120 270 1260 290 1600 250 L1600 400 L0 400Z" />
+  </svg>
+  <div class="clouds" aria-hidden="true"></div>
+  <div class="screens frames" aria-hidden="true"><div class="screen"></div><div class="screen"></div><div class="screen"></div><div class="screen"></div></div>
+  <div class="splash-inner">
+    <p class="tagline" lang="ja">百紋は一見に如かず</p>
+    <div class="window"><div class="crest" id="splash-crest"></div></div>
+    <h1 class="title"><span lang="ja">百紋</span><small>HYAKUMON</small></h1>
+  </div>
+  <div class="splash-foot">
+    <p class="splash-note" id="splash-note"></p>
+    <button class="enter" id="enter" type="button"><span class="ja" lang="ja">廊下へ入る</span><span class="en">Enter the corridor</span></button>
+    <p class="splash-count"><span class="en">914 crests · 147 rooms · 7 wings</span><span class="ja" lang="ja">914種の家紋・147の間・7つの棟</span></p>
+  </div>
+</section>
+
+<dialog id="finder"></dialog>
+<dialog id="signin"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

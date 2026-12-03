@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百紋 hyakumon</title>
+<meta name="description" content="A gallery of Japanese family crests (kamon). Opening soon.">
+<style>
+  :root { --bg: #f6f1e7; --ink: #1a1714; --muted: #6b6258; --accent: #9b2c1f; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e0d0c; --ink: #efe8dc; --muted: #9a9187; --accent: #d9553f; } }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    display: grid; place-items: center; text-align: center; padding: 16px; }
+  main { display: grid; gap: 28px; justify-items: center; }
+  .crest { width: min(46vw, 260px); color: var(--ink); animation: turn 2.4s cubic-bezier(.2,.7,.2,1) both; }
+  .crest path { opacity: 0; animation: ink 1.2s ease-out forwards; }
+  .crest path:nth-child(2) { animation-delay: .35s; }
+  .crest path:nth-child(3) { animation-delay: .7s; }
+  h1 { font-size: clamp(48px, 10vw, 88px); font-weight: 600; letter-spacing: .12em; line-height: 1; }
+  .romaji { font-family: ui-sans-serif, system-ui, sans-serif; letter-spacing: .4em; text-transform: lowercase; color: var(--muted); font-size: 14px; }
+  p { color: var(--muted); font-size: 15px; line-height: 1.8; }
+  .seal { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin: 0 8px; vertical-align: middle; }
+  a { color: inherit; text-underline-offset: 4px; }
+  @keyframes ink { to { opacity: 1; } }
+  @keyframes turn { from { transform: rotate(-120deg) scale(.9); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .crest, .crest path { animation: none; opacity: 1; } }
+</style>
+</head>
+<body>
+<main>
+  <svg class="crest" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="currentColor" role="img" aria-label="左三つ巴 (Left three-comma tomoe)"><path d="M83.33 5.46a96 96 0 0 0-56.87 156.25 62.4 62.4 0 0 1 38.37-99.01 35.52 35.52 0 0 0 37.65 30.49 35.52 35.52 0 0 0 33.04-35.43 52.3 52.3 0 0 0-52.19-52.3z"/><path d="M190.21 132.83a96 96 0 0 0-106.88-127.37 62.4 62.4 0 0 1 66.56 82.73 35.52 35.52 0 0 0-45.23 17.36 35.52 35.52 0 0 0 14.16 46.33 52.3 52.3 0 0 0 71.39-19.05z"/><path d="M26.46 161.71a96 96 0 0 0 163.75-28.88 62.4 62.4 0 0 1-104.92 16.28 35.52 35.52 0 0 0 7.58-47.85 35.52 35.52 0 0 0-47.21-10.9 52.3 52.3 0 0 0-19.2 71.35z"/></svg>
+  <div>
+    <h1>百紋</h1>
+    <div class="romaji">hyakumon</div>
+  </div>
+  <p>家紋の美術館 <span class="seal"></span> 近日公開<br>A gallery of Japanese family crests. Opening soon.</p>
+  <p><a href="https://github.com/johnmorrisdotca/kamon-crests">kamon-crests</a></p>
+</main>
+</body>
+</html>
