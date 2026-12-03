@@ -129,13 +129,13 @@
 #splash.opening .poster > :not(.sun) { opacity: 0; transition: opacity 0.3s; }
 
 @media (max-width: 720px) {
-  .poster { background: none; display: flex; flex-direction: column; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
-  .poster > * { position: static !important; width: auto !important; }
+  .poster { background: none; display: flex; flex-direction: column; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; overflow-y: auto; }
+  .poster > * { position: static !important; width: auto !important; flex-shrink: 0; }
   .p-top { font-size: 10px; gap: 10px; letter-spacing: 0.1em; flex-wrap: wrap; }
   .p-title { display: flex; align-items: flex-end; justify-content: space-between; order: 1; }
   .p-title span { font-size: 29vw; }
   .p-title small { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 0.5em; margin: 0 2px 8px 0; }
-  .sun { order: 2; width: min(84vw, 44vh) !important; align-self: center; transform: none; margin-top: -9vw; }
+  .sun { order: 2; width: min(84vw, 44vh) !important; align-self: center; transform: none; margin-top: 0; }
   #splash.opening .sun { transform: scale(6); }
   .p-tag { order: 3; font-size: 12.5px; gap: 2px; }
   .p-tag span:first-child { font-size: 17px; }
