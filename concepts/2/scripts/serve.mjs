@@ -1,0 +1,41 @@
+// A small static server that answers like the site does: /mon/<id> is mon/<id>.html, and an id with no page shows the entrance.
+// node concepts/2/scripts/serve.mjs <port> [folder]     (the folder is public/ unless one is given)
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".json": "application/json" };
+
+/** Starts the server and resolves to it once it is listening. Rejects if the port is taken. */
+export function serve(dir, port) {
+  const server = createServer(async (request, response) => {
+    const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const file = path.join(dir, path.normalize(url));
+    const tries = file.startsWith(dir) ? [file, file + ".html", path.join(file, "index.html"), ...(url.startsWith("/mon/") ? [path.join(dir, "index.html")] : [])] : [];
+    for (const candidate of tries) {
+      try {
+        let body = await readFile(candidate);
+        if (candidate === path.join(dir, "index.html") && url !== "/" && !body.includes("<base ")) body = Buffer.from(body.toString().replace("<head>", '<head>\n<base href="/">'));
+        response.writeHead(200, { "Content-Type": TYPES[path.extname(candidate)] ?? "application/octet-stream", "Cache-Control": "no-store" });
+        return response.end(body);
+      } catch {
+        /* try the next */
+      }
+    }
+    response.writeHead(404, { "Content-Type": "text/plain" });
+    response.end("not found");
+  });
+  return new Promise((done, fail) => {
+    server.once("error", fail);
+    server.listen(port, () => done(server));
+  });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.argv[2]);
+  if (!port) throw new Error("name the port: node serve.mjs 8930");
+  const dir = path.resolve(process.argv[3] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../public"));
+  await serve(dir, port);
+  console.log(`http://localhost:${port}  (${dir})`);
+}

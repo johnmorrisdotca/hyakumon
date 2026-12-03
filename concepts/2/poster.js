@@ -1,6 +1,6 @@
 // A crest's own exhibition poster, in the manner of the entrance, and "take a photo": three files a visitor can save.
 // Images are drawn on a canvas in the browser from the package's own SVG. Nothing is sent anywhere.
-import { CDN, Player, bi, complexity, esc, pad } from "./core.js";
+import { CDN, Player, SHARE_ICON, bi, complexity, cover, esc, pad, recover, uncover } from "./core.js";
 
 const GOTHIC = `"Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Arial, sans-serif`;
 const RED = "#d3281d", BLACK = "#141414", SHEET = "#f1eee7";
@@ -20,7 +20,7 @@ export function titleLines(name) {
   return Array.from({ length: count }, (_, i) => chars.slice(i * per, (i + 1) * per).join("")).filter(Boolean);
 }
 
-export function mountPoster(root, dialog, { cat, settings, onWall, onFocus }) {
+export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onShare }) {
   const facts = (id) => {
     const family = cat.family[cat.familyOf[id]];
     return { id, ...cat.name(id), family, chapter: cat.chapter[family.chapter], code: `${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)}` };
@@ -276,11 +276,13 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus }) {
 
   // ----- the poster view -----
 
-  let player = null, back = null, current = null;
-  function open(id, { label, onBack }) {
+  let player = null, back = null, current = null, held = null;
+  /** `card` is the clean sheet the preview pictures are taken of: no buttons, no address change, and the crest already finished. It resolves when the crest is on the paper. */
+  function open(id, { label, onBack, card = false }) {
     const f = facts(id);
     current = id;
     back = onBack;
+    if (!card) held ? recover(held, id) : (held = cover(id));
     const lines = titleLines(f.ja);
     const longest = Math.max(...lines.map((l) => [...l].length));
     root.innerHTML = `<div class="poster crest-poster" style="--chars:${longest};--lines:${lines.length}">
@@ -294,24 +296,27 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus }) {
         <div><dt>${f.chapter.no}</dt><dd>wing · ${esc(f.chapter.en)} <span lang="ja">${f.chapter.ja}</span></dd></div>
       </dl>
       <p class="p-number"><small>№</small><b>${pad(cat.no(id))}</b><span>${id}</span>${complexity(cat, id)}</p>
-      <p class="p-note"></p>
+      ${card ? `<p class="p-brand"><b lang="ja">百紋</b><span>hyakumon.com</span></p>` : `<p class="p-note"></p>
       <div class="p-tools">
         <button type="button" class="p-back"><b aria-hidden="true">←</b>${label}</button>
         <button type="button" class="p-wall">${bi("See it on the wall", "展示室で見る")}</button>
         <button type="button" class="p-photo">${bi("Take a photo", "写真を撮る")}</button>
+        <button type="button" class="p-share" title="Share this crest この家紋を共有">${SHARE_ICON}${bi("Share", "共有")}</button>
         <button type="button" class="p-focus" aria-label="Focus mode 集中モード" title="Focus mode 集中モード (.)">◎</button>
         <button type="button" class="p-again" aria-label="Draw again もう一度描く" title="Draw again もう一度描く">↻</button>
-      </div>
+      </div>`}
     </div>`;
     root.hidden = false;
     player = new Player(root.querySelector(".crest"), id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) }, (caption) => {
       const note = root.querySelector(".p-note");
       if (note && caption) note.innerHTML = `<span>${esc(caption.en)}</span><span lang="ja">${esc(caption.ja)}</span>`;
     });
-    player.play();
+    return card ? player.still() : player.play();
   }
   function close(goBack = true) {
     if (root.hidden) return false;
+    held && uncover(held);
+    held = null;
     player?.halt();
     root.hidden = true;
     root.innerHTML = "";
@@ -328,6 +333,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus }) {
     }
     else if (event.target.closest(".p-again")) player?.play();
     else if (event.target.closest(".p-focus")) onFocus(current);
+    else if (event.target.closest(".p-share")) onShare(current);
   });
 
   return { open, close, photo, isOpen: () => !root.hidden, current: () => current };

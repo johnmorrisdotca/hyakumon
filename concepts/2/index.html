@@ -46,6 +46,7 @@
     <button class="again" id="back" type="button" aria-label="Step closer or back 近づく・下がる" title="Step closer or back 近づく・下がる (Enter)">↕</button>
     <button class="again quiet" id="open-poster" type="button" aria-label="This crest as a poster この紋のポスター" title="This crest as a poster この紋のポスター (P)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button>
     <button class="again quiet" id="open-photo" type="button" aria-label="Take a photo 写真を撮る" title="Take a photo 写真を撮る"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h3.5l1.5-2h5l1.5 2h3.5v9.5h-15z"/><circle cx="10" cy="11" r="3"/></svg></button>
+    <button class="again quiet" id="share-crest" type="button" aria-label="Share this crest この家紋を共有" title="Share this crest この家紋を共有"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6.5 6.5L10 3l3.5 3.5M4.5 9.5v7h11v-7"/></svg></button>
   </div>
   <button class="step" type="button" data-act="next" aria-label="Next 次へ" title="Next 次へ (→)">→</button>
 </section>
@@ -88,7 +89,7 @@
 
 <section class="focus" id="focus" hidden aria-label="Focus mode 集中モード"></section>
 <section class="xposter" id="xposter" hidden aria-label="Poster ポスター"></section>
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast" id="toast" role="status" popover="manual" hidden></div>
 <dialog id="photo"></dialog>
 <dialog id="book"></dialog>
 <dialog id="finder"></dialog>

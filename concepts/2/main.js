@@ -1,6 +1,6 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, bi, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, writeHash } from "./core.js";
+import { Camera, Player, SHARE_ICON, bi, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, writeCrest, writeHash } from "./core.js";
 import { HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
@@ -395,11 +395,11 @@ document.addEventListener("fullscreenchange", () => !document.fullscreenElement 
 
 // ---------- a crest's own poster, and photographs ----------
 
-const poster = mountPoster($("xposter"), $("photo"), { cat, settings, onWall: (id) => goTo(`${cat.familyOf[id]}/${id}`), onFocus: (id) => focusOn(id, "sun") });
+const poster = mountPoster($("xposter"), $("photo"), { cat, settings, onWall: (id) => goTo(`${cat.familyOf[id]}/${id}`), onFocus: (id) => focusOn(id, "sun"), onShare: (id) => share(id) });
 
 // ---------- focus mode ----------
 
-const focus = mountFocus($("focus"), { cat, settings });
+const focus = mountFocus($("focus"), { cat, settings, onShare: (id) => share(id) });
 const everyCrest = cat.families.flatMap((f) => f.crests);
 /** From the entrance or a poster: the whole catalogue in the books' order, from this crest. From a wall: this room, then the rooms after it. */
 function focusOn(id, look) {
@@ -421,6 +421,7 @@ addEventListener("keydown", (event) => {
 const current = () => faced ?? (aim?.kind === "work" ? aim : null);
 $("open-poster").addEventListener("click", () => act("poster"));
 $("open-photo").addEventListener("click", () => current() && poster.photo(current().id, "work"));
+$("share-crest").addEventListener("click", () => current() && share(current().id));
 
 // ---------- the crest book ----------
 
@@ -445,7 +446,7 @@ function renderBook() {
                 .filter((e) => cat.familyOf[e.id] === f.id)
                 .map((e) => {
                   const n = cat.name(e.id);
-                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.en)}${complexity(cat, e.id, { bar: false })}</span><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="Poster ポスター" title="This crest as a poster この紋のポスター"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button></div>`;
+                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.en)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="Poster ポスター" title="This crest as a poster この紋のポスター"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="Share 共有" title="Share this crest この家紋を共有">${SHARE_ICON}</button></span></div>`;
                 })
                 .join("") +
               `</section>`,
@@ -472,6 +473,8 @@ bookDialog.addEventListener("click", (event) => {
     bookChapter = chapter.dataset.chapter;
     return renderBook();
   }
+  const asShare = event.target.closest("[data-share]");
+  if (asShare) return share(asShare.dataset.share);
   const asPoster = event.target.closest("[data-poster]");
   if (asPoster) {
     bookDialog.close();
@@ -490,20 +493,38 @@ const openBook = () => {
 };
 $("open-book").addEventListener("click", openBook);
 let toastTimer = 0;
+/** A quiet word at the top. It is a popover, so it also shows over an open dialog such as the book. */
+function say(html, pulse = false) {
+  const toast = $("toast");
+  toast.innerHTML = html;
+  toast.hidden = false;
+  try {
+    // hidden first, so that a toast already showing is raised above a dialog opened since
+    if (toast.matches(":popover-open")) toast.hidePopover();
+    toast.showPopover?.();
+  } catch {
+    /* no popover here: the toast is plain */
+  }
+  $("open-book").classList.toggle("pulse", pulse);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    try {
+      toast.hidePopover?.();
+    } catch {
+      /* already hidden */
+    }
+    toast.hidden = true;
+    $("open-book").classList.remove("pulse");
+  }, 2200);
+}
+async function share(id) {
+  if ((await shareCrest(cat, id)) === "copied") say(bi("Link copied", "リンクをコピーしました"));
+}
 book.on((id, kept) => {
   syncBookCount();
   works.find((w) => w.id === id)?.label.classList.toggle("is-kept", kept);
   if (bookDialog.open) renderBook();
-  // a quiet word that it went into the book
-  const toast = $("toast");
-  toast.innerHTML = kept ? bi("Kept in your crest book", "紋帳に入れました") : bi("Taken out of your crest book", "紋帳から外しました");
-  toast.hidden = false;
-  $("open-book").classList.toggle("pulse", kept);
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.hidden = true;
-    $("open-book").classList.remove("pulse");
-  }, 2200);
+  say(kept ? bi("Kept in your crest book", "紋帳に入れました") : bi("Taken out of your crest book", "紋帳から外しました"), kept);
 });
 
 // ---------- hands ----------
@@ -554,7 +575,7 @@ $("big").addEventListener("click", (event) => event.target === $("big") && close
 
 const KEYS = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", c: "construction", g: "grid", f: "big", p: "poster" };
 addEventListener("keydown", (event) => {
-  if (!room || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, .settings")) return;
+  if ((!room && !poster.isOpen()) || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, .settings")) return;
   if (poster.isOpen()) return event.key === "Escape" ? poster.close() : undefined;
   if (event.key === "Escape") return bigOpen ? closeBig() : gridOpen ? closeGrid(null) : undefined;
   let name = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
@@ -687,8 +708,8 @@ function goTo(path) {
     splashPlayer.halt();
     splash.classList.add("opening");
     setTimeout(() => (splash.hidden = true), reduced.matches ? 0 : 1400);
-    for (const id of ["bar", "strip", "corner"]) $(id).hidden = false;
   }
+  for (const id of ["bar", "strip", "corner"]) $(id).hidden = false;
   if (gridOpen) {
     gridOpen = false;
     $("grid").hidden = true;
@@ -735,6 +756,7 @@ function showNumber(id) {
 }
 const playSplash = () => {
   showNumber(splashPlayer.id);
+  writeCrest(splashPlayer.id);
   splashPlayer.play();
 };
 splashPlayer.onEnd = () => {
@@ -789,11 +811,23 @@ applyLook();
 syncBookCount();
 document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
 $("enter").addEventListener("click", () => goTo("tomoe"));
-if (find(decodeURIComponent(location.hash.slice(1)))) {
+const hash = decodeURIComponent(location.hash.slice(1));
+const card = new URLSearchParams(location.search).get("card");
+const linked = decodeURIComponent(location.pathname).match(/^\/mon\/([^/]+?)(?:\.html)?\/?$/)?.[1];
+if (card && cat.crests[card]) {
+  // the clean sheet the preview pictures are taken of
+  document.documentElement.classList.add("card");
   $("splash").hidden = true;
-  for (const id of ["bar", "strip", "corner"]) $(id).hidden = false;
-  goTo(decodeURIComponent(location.hash.slice(1)));
+  poster.open(card, { label: "", card: true }).then(() => (document.body.dataset.card = "ready"));
+} else if (linked && cat.crests[linked]) {
+  // a crest's own link: its poster, drawing, and the way back leads to the entrance
+  $("splash").hidden = true;
+  splashPlayer.id = linked;
+  poster.open(linked, { label: bi("Back to the entrance", "入口へもどる"), onBack: goHome });
+} else if (find(hash)) {
+  $("splash").hidden = true;
+  goTo(hash);
 } else {
   playSplash();
-  if (["credits", "works"].includes(location.hash.slice(1))) pages.open(location.hash.slice(1));
+  if (["credits", "works"].includes(hash)) pages.open(hash);
 }

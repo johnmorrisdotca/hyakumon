@@ -1,0 +1,66 @@
+// Writes public/mon/<id>.html for every crest in the catalogue, and public/sitemap.xml.
+// Each page is the entrance page (public/index.html, made by scripts/release.py) with its own title, description, preview picture and address.
+//   node concepts/2/scripts/make-crest-pages.mjs
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.resolve(here, "../../../public");
+const { default: cat } = await import("../catalogue.js");
+
+const ORIGIN = "https://hyakumon.com";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pad = (n, width = 3) => String(n).padStart(width, "0");
+
+const family = {};
+for (const f of cat.families) f.crests.forEach((id, i) => (family[id] = { ...f, place: `${pad(cat.families.indexOf(f) + 1)}–${pad(i + 1, 2)}` }));
+const ids = Object.keys(cat.crests).sort((a, b) => cat.crests[a][4] - cat.crests[b][4]);
+
+const template = readFileSync(path.join(publicDir, "index.html"), "utf8");
+// everything the entrance says about itself is taken out, and each crest says its own
+const bare = template
+  .replace(/<title>[^<]*<\/title>\n?/, "")
+  .replace(/<meta (?:property="og:[^"]*"|name="(?:description|twitter:[^"]*)")[^>]*>\n?/g, "")
+  .replace(/<link rel="canonical"[^>]*>\n?/, "")
+  .replace(/<base [^>]*>\n?/, "");
+if (!bare.includes('<meta name="viewport"') || !bare.includes('<section id="splash"')) throw new Error("public/index.html is not the page this expects: run scripts/release.py first");
+
+mkdirSync(path.join(publicDir, "mon"), { recursive: true });
+for (const old of readdirSync(path.join(publicDir, "mon"))) if (old.endsWith(".html")) rmSync(path.join(publicDir, "mon", old));
+
+for (const id of ids) {
+  const [en, ja, reading, , no] = cat.crests[id];
+  const f = family[id];
+  const url = `${ORIGIN}/mon/${id}`;
+  const title = `${ja} ${en}｜百紋 Hyakumon`;
+  const description =
+    `${en} (${ja}, ${reading}): crest № ${pad(no)} in the ${f.en} family (${f.ja}). Watch it drawn with compass and ruler. ` +
+    `${f.ja}の家紋「${ja}」（${reading}）。百紋のNo.${pad(no)}で、コンパスと定規で描かれる様子を見られます。`;
+  const head = [
+    `<title>${esc(title)}</title>`,
+    `<base href="/">`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<link rel="canonical" href="${url}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${ORIGIN}/og/${id}.png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+  ].join("\n");
+  const page = bare
+    .replace(/(<meta name="viewport"[^>]*>\n?)/, `$1${head}\n`)
+    .replace('<section id="splash"', '<section id="splash" hidden');
+  writeFileSync(path.join(publicDir, "mon", `${id}.html`), page);
+}
+
+writeFileSync(
+  path.join(publicDir, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    [`${ORIGIN}/`, ...ids.map((id) => `${ORIGIN}/mon/${id}`)].map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n") +
+    `\n</urlset>\n`,
+);
+console.log(`public/mon: ${ids.length} pages, public/sitemap.xml: ${ids.length + 1} addresses`);

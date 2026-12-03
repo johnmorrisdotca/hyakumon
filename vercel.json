@@ -13,6 +13,11 @@
     {
       "source": "/(.*)\\.(css|js|json|svg|png|webp|woff2|txt|xml)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/og/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
-  ]
+  ],
+  "rewrites": [{ "source": "/mon/:id", "destination": "/index.html" }]
 }

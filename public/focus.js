@@ -1,20 +1,22 @@
 // Focus mode: everything goes but one crest drawing itself, and then the next, like a slow slideshow.
 // It is its own layer over the page, so leaving it puts back exactly what was there.
-import { Player, bi, esc, pad, reduced } from "./core.js";
+import { Player, SHARE_ICON, bi, cover, esc, pad, recover, reduced, uncover } from "./core.js";
 
-export function mountFocus(root, { cat, settings }) {
+export function mountFocus(root, { cat, settings, onShare }) {
   root.innerHTML = `<div class="f-stage"><div class="f-circle"><div class="crest"></div></div></div>
     <p class="f-hint">${bi("← → next or previous · Esc to close", "← → で紋を切り替え · Esc で閉じる")}</p>
     <footer><b lang="ja">百紋</b><span>hyakumon</span><i class="f-name"></i></footer>
+    <button type="button" class="f-share" aria-label="Share 共有" title="Share 共有">${SHARE_ICON}</button>
     <button type="button" class="f-exit" aria-label="Leave focus mode 集中モードを閉じる" title="Leave focus mode 集中モードを閉じる (Esc)">×</button>`;
   const host = root.querySelector(".crest"), name = root.querySelector(".f-name");
-  let ids = [], index = 0, player = null, timer = 0, idle = 0, open = false;
+  let ids = [], index = 0, player = null, timer = 0, idle = 0, open = false, held = null;
 
   const show = (step = 0) => {
     clearTimeout(timer);
     player?.halt();
     index = (index + step + ids.length) % ids.length;
     const id = ids[index], n = cat.name(id);
+    held ? recover(held, id) : (held = cover(id));
     name.innerHTML = `№ ${pad(cat.no(id))} · <span lang="ja">${esc(n.ja)}</span> ${esc(n.en)}`;
     player = new Player(host, id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) });
     // when one crest is finished it rests a moment, then the next begins (under reduced motion each simply rests longer)
@@ -29,6 +31,8 @@ export function mountFocus(root, { cat, settings }) {
   function close() {
     if (!open) return;
     open = false;
+    held && uncover(held);
+    held = null;
     clearTimeout(timer);
     clearTimeout(idle);
     player?.halt();
@@ -47,13 +51,14 @@ export function mountFocus(root, { cat, settings }) {
   let down = null;
   root.addEventListener("pointerdown", (event) => (down = { x: event.clientX, y: event.clientY }));
   root.addEventListener("pointerup", (event) => {
-    if (!down || event.target.closest(".f-exit")) return;
+    if (!down || event.target.closest(".f-exit, .f-share")) return;
     const dx = event.clientX - down.x;
     down = null;
     if (Math.abs(dx) > 40) show(dx < 0 ? 1 : -1);
   });
   root.addEventListener("pointermove", stir);
   root.querySelector(".f-exit").addEventListener("click", close);
+  root.querySelector(".f-share").addEventListener("click", () => onShare(ids[index]));
 
   return {
     isOpen: () => open,

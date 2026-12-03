@@ -55,13 +55,77 @@ export function loadCatalogue() {
   return cat;
 }
 
-export const writeHash = (path) => {
+// ---------- the address bar ----------
+// The page keeps one address of its own (a room's #room/crest, or the crest in the entrance sun). A view that shows
+// one crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
+
+export const crestPath = (id) => `/mon/${id}`;
+export const crestUrl = (id) => `https://hyakumon.com${crestPath(id)}`;
+let page = null;
+const covers = [];
+const apply = () => {
+  const url = covers.length ? crestPath(covers.at(-1).id) : page;
+  if (url == null) return;
   try {
-    history.replaceState(null, "", "#" + path);
+    history.replaceState(null, "", url);
   } catch {
     /* a sandboxed frame may refuse: the address is only a convenience */
   }
 };
+export const writeHash = (path) => {
+  page = `${location.pathname.startsWith("/mon/") ? "/" : location.pathname}${location.search}#${path}`;
+  apply();
+};
+export const writeCrest = (id) => {
+  page = crestPath(id);
+  apply();
+};
+/** A view that shows one crest takes the address. Give the result back to `uncover` when the view closes, and to `recover` when it shows another crest. */
+export const cover = (id) => {
+  const held = { id };
+  covers.push(held);
+  apply();
+  return held;
+};
+export const recover = (held, id) => {
+  held.id = id;
+  apply();
+};
+export const uncover = (held) => {
+  const at = covers.indexOf(held);
+  if (at >= 0) covers.splice(at, 1);
+  apply();
+};
+
+/** Shares a crest's link: the share sheet where the device has one, otherwise the link goes on the clipboard. Resolves to "copied" when that happened, and never throws. */
+export async function shareCrest(cat, id) {
+  const n = cat.name(id), url = crestUrl(id);
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: `${n.ja} ${n.en}｜百紋 Hyakumon`, url });
+      return "shared";
+    }
+  } catch (error) {
+    if (error?.name === "AbortError") return "shared";
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    return "copied";
+  } catch {
+    try {
+      const box = Object.assign(document.createElement("textarea"), { value: url });
+      box.style.cssText = "position:fixed;top:0;opacity:0";
+      document.body.append(box);
+      box.select();
+      const done = document.execCommand("copy");
+      box.remove();
+      return done ? "copied" : "failed";
+    } catch {
+      return "failed";
+    }
+  }
+}
+export const SHARE_ICON = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6.5 6.5L10 3l3.5 3.5M4.5 9.5v7h11v-7"/></svg>`;
 
 // ---------- small stores (this browser only, until there is an account) ----------
 
