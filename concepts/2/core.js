@@ -388,7 +388,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
     ["captions", "Step notes", "手順の説明", [["off", "Off", "なし"], ["en", "English", "英語"], ["ja", "Japanese", "日本語"], ["both", "Both", "両方"]]],
     ["trigger", "Start drawing", "描きはじめるとき", [["faced", "When I face it", "正面に来たら"], ["click", "When I press ↻", "↻を押したら"]]],
     ["loop", "Repeat", "くり返し", [[false, "Off", "オフ"], [true, "On", "オン"]]],
-    ["finish", "Finished crest", "仕上がり", [["clean", "Clean", "清書"], ["construction", "With construction", "作図つき"]]],
+    ["finish", "Finished crest", "仕上がり", [["clean", "Clean", "清書"], ["construction", "With construction", "補助線つき"]]],
   ];
   panel.innerHTML =
     `<h2>${bi("How crests draw", "描き方の設定")}</h2>` +
