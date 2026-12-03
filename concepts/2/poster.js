@@ -20,7 +20,7 @@ export function titleLines(name) {
   return Array.from({ length: count }, (_, i) => chars.slice(i * per, (i + 1) * per).join("")).filter(Boolean);
 }
 
-export function mountPoster(root, dialog, { cat, settings, onWall }) {
+export function mountPoster(root, dialog, { cat, settings, onWall, onFocus }) {
   const facts = (id) => {
     const family = cat.family[cat.familyOf[id]];
     return { id, ...cat.name(id), family, chapter: cat.chapter[family.chapter], code: `${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)}` };
@@ -299,6 +299,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
         <button type="button" class="p-back"><b aria-hidden="true">←</b>${label}</button>
         <button type="button" class="p-wall">${bi("See it on the wall", "展示室で見る")}</button>
         <button type="button" class="p-photo">${bi("Take a photo", "写真を撮る")}</button>
+        <button type="button" class="p-focus" aria-label="Focus mode 集中モード" title="Focus mode 集中モード (.)">◎</button>
         <button type="button" class="p-again" aria-label="Draw again もう一度描く" title="Draw again もう一度描く">↻</button>
       </div>
     </div>`;
@@ -326,8 +327,9 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
       onWall(id);
     }
     else if (event.target.closest(".p-again")) player?.play();
+    else if (event.target.closest(".p-focus")) onFocus(current);
   });
 
-  return { open, close, photo, isOpen: () => !root.hidden };
+  return { open, close, photo, isOpen: () => !root.hidden, current: () => current };
 }
 

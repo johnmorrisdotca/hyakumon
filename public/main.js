@@ -1,9 +1,10 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, bi, book, complexity, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, writeHash } from "./core.js";
+import { Camera, Player, bi, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, writeHash } from "./core.js";
 import { HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
+import { mountFocus } from "./focus.js";
 
 const INKS = [
   { en: "Black", ja: "黒", color: "#141414" },
@@ -128,10 +129,10 @@ function nameHtml(work) {
   return `<b>${work.code}</b><span class="ja" lang="ja">${esc(n.ja)}</span><span class="kana" lang="ja">${esc(n.reading)}</span><span class="en">${esc(n.en)}</span>`;
 }
 function labelHtml(work) {
-  let more = complexity(cat, work.id);
+  let more = complexityLine(cat, work.id);
   if (work.stats) {
     const s = work.stats;
-    more += `<span class="counts">${bi("arcs", "弧")} ${thousands(s.arcs)}　${bi("circles", "円")} ${thousands(s.circles)}<br />${bi("lines", "直線")} ${thousands(s.lines)}　${bi("compass widths", "コンパスの幅")} ${thousands(s.widths)}</span>`;
+    more += `<span class="counts">${bi("arcs", "弧")} ${thousands(s.arcs)} · ${bi("circles", "円")} ${thousands(s.circles)} · ${bi("lines", "直線")} ${thousands(s.lines)}<br />${bi("compass widths", "コンパスの幅")} ${thousands(s.widths)}</span>`;
   }
   if (work.house) more = `<span class="notes">${bi("Notes coming", "解説は準備中")}</span>`;
   return nameHtml(work) + more;
@@ -158,7 +159,7 @@ function buildRoom(next, id) {
     const node = place(piece(data.round ? "work window" : "work", `<div class="mat"><div class="sheet"><div class="crest"></div></div></div>`), { ...spot, w, h });
     const work = { ...data, kind: "work", index, node, wall, w, h, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
     node.dataset.index = index;
-    const height = tall ? 196 : 168;
+    const height = tall ? 190 : 140;
     work.label = place(piece("label", labelHtml(work)), { ...at(wall, t + w / 2 + (room.kind === "pavilion" ? 86 : 96), 2, WORK_Y + h / 2 - height / 2), w: 150, h: height });
     work.label.classList.toggle("is-kept", book.has(work.id));
     world.append(place(piece("glow"), { ...at(wall, t, 1, WORK_Y - 20), w: 760, h: 540 }), node, work.label);
@@ -223,6 +224,7 @@ function face(target, closer = close, instant = false) {
 function leave(keep) {
   if (!faced || faced === keep) return;
   faced.node.classList.remove("is-faced");
+  faced.label.classList.remove("near");
   if (faced.player.state === "playing") faced.player.still();
   faced = null;
   $("name").innerHTML = "";
@@ -242,6 +244,8 @@ function arrive() {
   leave();
   faced = work;
   work.node.classList.add("is-faced");
+  // stepped up close, the label says its complexity in full; from the middle of the room it keeps to the thin bar
+  work.label.classList.toggle("near", close);
   $("name").innerHTML = nameHtml(work);
   $("name").hidden = false;
   $("like-slot").replaceChildren(likeButton(work.id));
@@ -388,7 +392,29 @@ document.addEventListener("fullscreenchange", () => !document.fullscreenElement 
 
 // ---------- a crest's own poster, and photographs ----------
 
-const poster = mountPoster($("xposter"), $("photo"), { cat, settings, onWall: (id) => goTo(`${cat.familyOf[id]}/${id}`) });
+const poster = mountPoster($("xposter"), $("photo"), { cat, settings, onWall: (id) => goTo(`${cat.familyOf[id]}/${id}`), onFocus: (id) => focusOn(id, "sun") });
+
+// ---------- focus mode ----------
+
+const focus = mountFocus($("focus"), { cat, settings });
+const everyCrest = cat.families.flatMap((f) => f.crests);
+/** From the entrance or a poster: the whole catalogue in the books' order, from this crest. From a wall: this room, then the rooms after it. */
+function focusOn(id, look) {
+  if (look === "sun" || !room) return focus.open(everyCrest, everyCrest.indexOf(id), "sun");
+  const walk = [...rooms.slice(room.index), ...rooms.slice(0, room.index)].flatMap((r) => r.works.map((w) => w.id));
+  focus.open(walk, walk.indexOf(id), "sheet");
+}
+function startFocus() {
+  if (focus.isOpen()) return focus.close();
+  if (poster.isOpen()) return focusOn(poster.current(), "sun");
+  if (!$("splash").hidden) return focusOn(splashPlayer.id, "sun");
+  const work = current() ?? works[0];
+  if (work) focusOn(work.id, "sheet");
+}
+for (const id of ["home-focus", "open-focus", "big-focus"]) $(id).addEventListener("click", startFocus);
+addEventListener("keydown", (event) => {
+  if ((event.key === "." || event.key.toLowerCase() === "z") && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector("dialog[open]") && !event.target.closest?.("input, textarea")) startFocus();
+});
 const current = () => faced ?? (aim?.kind === "work" ? aim : null);
 $("open-poster").addEventListener("click", () => act("poster"));
 $("open-photo").addEventListener("click", () => current() && poster.photo(current().id, "work"));
@@ -559,6 +585,8 @@ const release = (event) => {
   }
   if (busy) return;
   const hit = document.elementFromPoint(event.clientX, event.clientY) ?? target;
+  const label = hit.closest?.(".label");
+  if (label) return label.classList.toggle("open");
   const node = hit.closest?.(".work");
   if (node) {
     const work = works[+node.dataset.index];

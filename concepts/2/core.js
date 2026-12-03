@@ -24,6 +24,10 @@ export const complexity = (cat, id, { rank = true, bar = true } = {}) =>
   (rank ? `<span class="cx-rank"><span class="en">${ordinal(cat.rank(id))} of ${cat.count}</span> <span class="ja" lang="ja">第${cat.rank(id)}位 / ${cat.count}</span></span>` : "") +
   (bar ? `<em style="--meter:${cat.meter(id)}%"></em>` : "") +
   `</span>`;
+/** The same for a wall label: at rest only the thin meter and a tiny score; opened, one line that never wraps. */
+export const complexityLine = (cat, id) =>
+  `<span class="cx-line" title="Complexity 複雑さ"><em style="--meter:${cat.meter(id)}%"></em><i>${thousands(cat.score(id))}</i>` +
+  `<span class="cx-full"><span class="en">Complexity</span> <span class="ja" lang="ja">複雑さ</span> <b>${thousands(cat.score(id))}</b> · ${cat.rank(id)} / ${cat.count}</span></span>`;
 
 // ---------- catalogue ----------
 

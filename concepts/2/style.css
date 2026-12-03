@@ -625,3 +625,45 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .crest.anticipate { position: relative; }
 .crest.anticipate::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; opacity: 0; transform: scale(0.12); animation: anticipate 0.7s ease-out; pointer-events: none; }
 @keyframes anticipate { from { opacity: 0.5; transform: scale(0.12); } to { opacity: 0; transform: scale(1); } }
+
+/* ================= focus mode: one crest, and nothing else ================= */
+.focus { position: fixed; inset: 0; z-index: 60; background: #f1eee7; color: #141414; opacity: 0; transition: opacity 0.6s ease; display: grid; place-items: center; }
+.focus.open { opacity: 1; }
+.focus.idle { cursor: none; }
+.f-stage { display: grid; place-items: center; width: 100%; height: 100%; padding: 5vh 5vw 9vh; }
+.f-circle { width: min(100%, 78vh, 860px); aspect-ratio: 1; display: grid; place-items: center; }
+.focus[data-look="sun"] .f-circle { border-radius: 50%; background: var(--red); color: #fbf6ee; padding: 8.5%; overflow: hidden; }
+.focus[data-look="sheet"] .f-circle { background: var(--paper); color: var(--ink); padding: 5%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 30px 60px rgb(40 36 28 / 0.1); overflow: hidden; }
+.f-circle .crest { width: 100%; height: 100%; }
+.focus footer { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: baseline; gap: 10px; font-size: 10.5px; letter-spacing: 0.18em; color: rgb(20 20 20 / 0.6); padding: 0 16px; flex-wrap: wrap; }
+.focus footer b { font-family: var(--ui-font-ja); font-size: 12px; font-weight: 800; color: #141414; letter-spacing: 0.1em; }
+.focus footer i { font-style: normal; letter-spacing: 0.06em; }
+.focus footer i [lang="ja"] { font-family: var(--ui-font-ja); margin: 0 4px; }
+.f-hint { position: absolute; left: 0; right: 0; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 26px); margin: 0; text-align: center; font-size: 11.5px; letter-spacing: 0.1em; color: rgb(20 20 20 / 0.7); opacity: 0; pointer-events: none; }
+.f-hint .ja { margin-left: 10px; }
+.focus.hinted .f-hint { animation: hint 5s ease forwards; }
+@keyframes hint { 0%, 100% { opacity: 0; } 12%, 70% { opacity: 1; } }
+.f-exit { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; width: 40px; height: 40px; font-size: 22px; line-height: 1; opacity: 0.3; transition: opacity 0.3s; }
+.f-exit:hover, .f-exit:focus-visible { opacity: 1; }
+.focus.idle .f-exit { opacity: 0.12; }
+.p-tools .p-focus { padding: 0 14px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .focus { transition-duration: 0.01s; } .focus.hinted .f-hint { animation: none; opacity: 1; } }
+
+/* complexity on a wall label: a thin bar and a tiny figure at rest; one line, never wrapped, when opened */
+.label { cursor: pointer; }
+.cx-line { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; margin-top: 7px; font-size: 8.5px; letter-spacing: 0.04em; color: rgb(20 20 20 / 0.55); }
+.cx-line em { height: 2px; background: linear-gradient(90deg, rgb(20 20 20 / 0.6) var(--meter), rgb(20 20 20 / 0.14) var(--meter)); }
+.cx-line i { font-style: normal; font-variant-numeric: tabular-nums; }
+.cx-full { display: none; grid-column: 1 / -1; margin-top: 3px; white-space: nowrap; color: rgb(20 20 20 / 0.75); }
+.cx-full .ja, .label .cx-full .ja { font-size: inherit; font-weight: 400; letter-spacing: 0; font-family: var(--ui-font-ja); }
+.cx-full b, .label .cx-full b { font-size: 10px; font-weight: 700; color: var(--red); letter-spacing: 0; }
+.label.open .cx-full, .label.near .cx-full, #world.tower .cx-full { display: block; }
+.label.open .cx-line i, .label.near .cx-line i, #world.tower .cx-line i { display: none; }
+#world.pavilion .cx-line, #world.pavilion .cx-full { color: rgb(236 213 144 / 0.75); }
+#world.pavilion .cx-line em { background: linear-gradient(90deg, #ecd590 var(--meter), rgb(236 213 144 / 0.2) var(--meter)); }
+#world.pavilion .label .cx-full b { color: #ecd590; }
+
+.cx-full { font-size: 7.6px; letter-spacing: 0; }
+.cx-full b, .label .cx-full b { font-size: 9px; }
+
+.label .counts { white-space: nowrap; font-size: 7.6px; letter-spacing: 0; margin-top: 3px; }

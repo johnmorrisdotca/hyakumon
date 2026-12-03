@@ -83,7 +83,7 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 ## The plate number and the complexity line
 
 - **The number.** The entrance poster and every crest's poster set the crest's catalogue number as a large numeral (`№ 087`), with its id and its gallery code small beside it. It is the crest's `no` in the package manifest. It changes with the crest, and riffles with the shuffle. The manifest's numbers run from 1 to 915 with one number unused, so the range in the top rule is worked out from the data and reads `№ 001 — 915`.
-- **Complexity.** One small line under the number: the package's `stats.score` as an integer with thousands separators, the rank among all crests (most complex is 1st; equal scores share a rank), and a thin bar that is the package's own `meter` (0 to 100). No top score is written anywhere; a five-digit score fits. The same line is on every gallery and tower label, in the poster view and in the crest book's entries. The Hall of Samurai's labels do not carry it, to leave room for the house and its notes.
+- **Complexity.** One small line under the number: the package's `stats.score` as an integer with thousands separators, the rank among all crests (most complex is 1st; equal scores share a rank), and a thin bar that is the package's own `meter` (0 to 100). No top score is written anywhere; a five-digit score fits. It is also in the poster view and in the crest book's entries. **On a wall label it is quieter:** at rest only the thin meter and a tiny score, under the name; clicking the label, or stepping up close to the work, opens one line that never wraps (`Complexity 複雑さ 46 · 741 / 914`). In the tower that line is always open. The Hall of Samurai's labels do not carry it, to leave room for the house and its notes.
 - Score, meter and number are in `catalogue.js` (values five to seven of each crest); the rank is worked out in `loadCatalogue`.
 
 ## Credits and Other works
@@ -100,6 +100,18 @@ Two pages set as museum wall text, opened from the entrance poster's top rule, f
 ## The narrow-window fix
 
 At 720 px and under, the poster is a column that now scrolls instead of shrinking its children, and the sun has no negative margin. The entrance, the crest poster, the book, the tower, the Golden Room, the room index, the photo dialog and the two pages were checked at 600 × 1000, 390 × 844 and 720 × 600: no squashed sun, no sideways overflow.
+
+## Focus mode 集中モード
+
+One crest drawing itself, and nothing else on the page. When it is finished it rests about three seconds, the ring opens, and the next one draws.
+
+- **In:** the "Focus" link in the entrance poster's top rule, the ring button in the gallery's corner controls, the ◎ button in a crest's poster and in the full-screen view, or the `.` or `Z` key anywhere.
+- **What shows:** on the entrance and on a poster, the red sun; from a wall, the work's own paper in the ink chosen in Settings. At the foot, very small: 百紋 hyakumon, and the crest's number and name.
+- **Order:** from the entrance or a poster, the whole catalogue in the books' order from the crest on show. From a wall, the rest of that room, then the rooms after it.
+- **Moving:** ← → (or a swipe) for the next or previous crest. A hint says so for five seconds. The pointer hides after three idle seconds.
+- **Out:** Esc, `.`, `Z`, or the faint × at the top right. It is a layer over the page, so what was underneath is exactly as it was left.
+- **Reduced motion:** each crest shows finished and rests six and a half seconds.
+- It does not ask the browser for full screen.
 
 ## The moment before a drawing
 
@@ -267,3 +279,6 @@ Applied from the second review: 複雑な紋の塔, 黄金の間 (The Golden Roo
 | 日本とことば / 宇宙 / 地図と国 / スポーツ / ゲームとパズル / ツールと部品 | the six group names |
 
 The Japanese word given for each repository name, with the meaning shown: 家紋 family crests, 辞書 dictionary, 部首 kanji radicals, 言葉 words, 組み文字 letters put together, 引き出し a drawer, 暦 calendar, 地球 the Earth, 惑星 planets, 星 stars, 宇宙船 spaceship, 地図 map, 国 country, 旗 flag, 競技場 stadium, 選手 athlete, 道具 gear, 名言 famous words, 対戦 a match, 五つ five, 並べ line them up, トランプ playing cards, 札 cards, 一つ one, ドミノ dominoes, ジャラジャラ the clatter of tiles, 双六 backgammon, 軍人 soldier, 天下 the whole realm, コロコロ rolling, 数 numbers, 迷宮 maze, 水道 water pipes, 繋ぎ joining, 飛び石 stepping stones, 地雷 land mine, キューブ cube, 宝石 gems, からくり contraptions, 家族 family, 種 seed, 箱 box. These are my readings of the names, not taken from the repositories.
+| 集中モード | Focus mode |
+| ← → で次の紋 · Esc で終わる | ← → next · Esc to leave |
+| 集中モードを終わる | Leave focus mode |

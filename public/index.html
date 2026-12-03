@@ -35,6 +35,7 @@
 <!-- two small view controls, out of the way: the whole room as tiles, and this work full screen -->
 <div class="corner" id="corner" hidden>
   <button type="button" id="open-grid" aria-label="See every crest in this room この部屋の紋をぜんぶ見る" title="See every crest in this room この部屋の紋をぜんぶ見る (G)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></svg></button>
+  <button type="button" id="open-focus" aria-label="Focus mode 集中モード" title="Focus mode 集中モード (.)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.6"/></svg></button>
   <button type="button" id="open-big" aria-label="This crest, full screen この紋を全画面で見る" title="This crest, full screen この紋を全画面で見る (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
 </div>
 
@@ -66,6 +67,7 @@
   <div class="big-sheet"><div class="crest" id="big-crest"></div></div>
   <footer><div class="pl-name" id="big-name"></div><div class="caption" id="big-caption" hidden></div></footer>
   <div class="big-tools">
+    <button type="button" id="big-focus" aria-label="Focus mode 集中モード" title="Focus mode 集中モード (.)">◎</button>
     <button type="button" id="big-again" aria-label="Draw again もう一度描く" title="Draw again もう一度描く">↻</button>
     <button type="button" id="close-big" aria-label="Close 閉じる" title="Close 閉じる (Esc)">×</button>
   </div>
@@ -74,7 +76,7 @@
 <!-- the entrance: an exhibition poster -->
 <section id="splash" aria-label="Entrance 入口">
   <div class="poster">
-    <p class="p-top"><span lang="ja">家紋の展示室</span><span>The crest gallery</span><span class="p-links"><button type="button" data-page="credits"><span class="en">Credits</span> <span class="ja" lang="ja">クレジット</span></button><button type="button" data-page="works"><span class="en">Other works</span> <span class="ja" lang="ja">ほかの作品</span></button></span><span class="p-no">№ 001 — 914</span></p>
+    <p class="p-top"><span lang="ja">家紋の展示室</span><span>The crest gallery</span><span class="p-links"><button type="button" data-page="credits"><span class="en">Credits</span> <span class="ja" lang="ja">クレジット</span></button><button type="button" id="home-focus" title="Focus mode 集中モード (.)"><span class="en">Focus</span> <span class="ja" lang="ja">集中モード</span></button><button type="button" data-page="works"><span class="en">Other works</span> <span class="ja" lang="ja">ほかの作品</span></button></span><span class="p-no">№ 001 — 914</span></p>
     <div class="sun" id="sun" role="button" tabindex="0" aria-label="See this crest on the wall この紋を展示室で見る" title="See it on the wall 展示室で見る"><div class="crest" id="splash-crest"></div></div>
     <h1 class="p-title"><span lang="ja">百紋</span><small>HYAKUMON</small></h1>
     <p class="p-number" id="home-number" aria-live="off"></p>
@@ -90,6 +92,7 @@
   </div>
 </section>
 
+<section class="focus" id="focus" hidden aria-label="Focus mode 集中モード"></section>
 <section class="xposter" id="xposter" hidden aria-label="Poster ポスター"></section>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="photo"></dialog>
