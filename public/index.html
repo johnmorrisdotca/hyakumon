@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>百紋 Hyakumon — a gallery of Japanese family crests</title>
+<meta name="description" content="A quiet white gallery where Japanese family crests hang framed and draw themselves when you turn to them. 白い展示室で、家紋が描かれていくようすを楽しめます。" />
+<meta property="og:title" content="百紋 Hyakumon" />
+<meta property="og:description" content="A gallery of Japanese family crests, each drawn before your eyes with compass and ruler. 家紋の展示室。" />
+<meta property="og:image" content="https://hyakumon.com/og.png" />
+<meta property="og:url" content="https://hyakumon.com/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d3281d'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E7%99%BE%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#f3f1ec" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="core.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="view" aria-label="Gallery 展示室"><div id="rig"><div id="world"></div></div></div>
+<div id="veil"></div>
+
+<header class="bar" id="bar" hidden>
+  <a class="brand" href="./" aria-label="Hyakumon 百紋"><span lang="ja">百紋</span></a>
+  <div class="room" id="room"></div>
+  <span class="spacer"></span>
+  <button class="tool" id="open-finder" type="button"><span class="en">Directory</span> <span class="ja" lang="ja">館内案内</span></button>
+  <button class="tool" id="open-settings" type="button" aria-haspopup="true"><span class="en">Settings</span> <span class="ja" lang="ja">設定</span></button>
+  <button class="tool" id="open-signin" type="button"><span class="en">Sign in</span> <span class="ja" lang="ja">ログイン</span></button>
+</header>
+<div class="settings" id="settings" hidden></div>
+
+<section class="strip" id="strip" hidden>
+  <button class="step" type="button" data-act="previous" aria-label="Previous crest 前の紋" title="Previous crest 前の紋">←</button>
+  <div class="strip-main" aria-live="polite">
+    <div class="pl-name" id="name"></div>
+    <div class="caption" id="caption" hidden></div>
+    <p class="hint" id="hint"><span class="en">Drag to look around. Tap a crest to step closer.</span> <span class="ja" lang="ja">ドラッグで見まわせます。紋をタップすると近づきます。</span></p>
+  </div>
+  <div class="strip-actions" id="actions" hidden>
+    <span id="fav-slot"></span>
+    <button class="again" id="again" type="button" aria-label="Draw again もう一度描く" title="Draw again もう一度描く">↻</button>
+    <button class="again" id="back" type="button" aria-label="Step closer or back 近づく・下がる" title="Step closer or back 近づく・下がる">↕</button>
+  </div>
+  <button class="step" type="button" data-act="next" aria-label="Next crest 次の紋" title="Next crest 次の紋">→</button>
+</section>
+
+<!-- the entrance: an exhibition poster -->
+<section id="splash" aria-label="Entrance 入口">
+  <div class="poster">
+    <p class="p-top"><span lang="ja">家紋の展示室</span><span>The crest gallery</span><span class="p-no">№ 001 — 914</span></p>
+    <div class="sun"><div class="crest" id="splash-crest"></div></div>
+    <h1 class="p-title"><span lang="ja">百紋</span><small>HYAKUMON</small></h1>
+    <p class="p-tag"><span lang="ja">百紋は一見に如かず</span><span>A hundred crests, each drawn before your eyes with compass and ruler.</span><span lang="ja">コンパスと定規で、紋が目の前で描かれます。</span></p>
+    <dl class="p-figures">
+      <div><dt>914</dt><dd>crests <span lang="ja">家紋</span></dd></div>
+      <div><dt>147</dt><dd>galleries <span lang="ja">展示室</span></dd></div>
+      <div><dt>7</dt><dd>wings <span lang="ja">棟</span></dd></div>
+    </dl>
+    <p class="p-note" id="splash-note"></p>
+    <button class="enter" id="enter" type="button"><span class="ja" lang="ja">入館する</span><span class="en">Enter the gallery</span><b aria-hidden="true">→</b></button>
+  </div>
+</section>
+
+<dialog id="finder"></dialog>
+<dialog id="signin"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
