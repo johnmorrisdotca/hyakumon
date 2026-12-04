@@ -34,7 +34,7 @@ export default {
   "corner.full": "This crest, full screen",
   "grid.label": "The crests in this room",
   "grid.back": "Back to the room",
-  "grid.works": "{n} works",
+  "grid.works": "Works: {n}",
   "grid.from": "The crest you were at",
   "big.label": "Full screen",
 
