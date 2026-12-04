@@ -4,9 +4,16 @@ The preview pictures (public/og/) are made apart, by concepts/2/scripts/make-og-
 import re, shutil, subprocess, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 src, out = root / "concepts" / "2", root / "public"
+# a language with a gap in its words, or a string left in the code, stops the release here
+subprocess.run(["node", str(src / "scripts" / "check-i18n.mjs")], check=True)
 for f in src.iterdir():
     if f.is_file() and f.suffix in {".html", ".js", ".css"}:
         shutil.copy2(f, out / f.name)
+shutil.rmtree(out / "i18n", ignore_errors=True)
+(out / "i18n").mkdir()
+for f in (src / "i18n").glob("*.js"):
+    if f.name != "pseudo.js":
+        shutil.copy2(f, out / "i18n" / f.name)
 page = out / "index.html"
 s = page.read_text()
 s = re.sub(r"<title>[^<]*</title>", "<title>百紋 Hyakumon — a gallery of Japanese family crests</title>", s, count=1)

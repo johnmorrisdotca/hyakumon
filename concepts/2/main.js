@@ -1,22 +1,26 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, SHARE_ICON, bi, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, writeCrest, writeHash } from "./core.js";
+import { Camera, Player, SHARE_ICON, book, captionText, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
 import { HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
+import { mountLanguage } from "./picker.js";
+import { lang, numeral, onLang, t, translatePage } from "./i18n/index.js";
+import { MARKS } from "./names.js";
+import { samuraiBays } from "./plan.js";
 
 const INKS = [
-  { en: "Black", ja: "黒", color: "#141414" },
-  { en: "Red", ja: "赤", color: "#d3281d" },
-  { en: "Cobalt blue", ja: "青", color: "#1d47a8" },
-  { en: "Grey", ja: "灰色", color: "#6b6964" },
+  { key: "black", color: "#141414" },
+  { key: "red", color: "#d3281d" },
+  { key: "cobalt", color: "#1d47a8" },
+  { key: "grey", color: "#6b6964" },
 ];
 const PAPERS = [
-  { en: "White", ja: "白", color: "#fbfaf7" },
-  { en: "Cream", ja: "クリーム色", color: "#f3ecd9" },
-  { en: "Pale grey", ja: "うすい灰色", color: "#e7e6e2" },
-  { en: "Pale pink", ja: "うすい桃色", color: "#f6e3dc" },
+  { key: "white", color: "#fbfaf7" },
+  { key: "cream", color: "#f3ecd9" },
+  { key: "paleGrey", color: "#e7e6e2" },
+  { key: "palePink", color: "#f6e3dc" },
 ];
 
 const HALF = 800, TOP = -330, FLOOR = 230, MID = (TOP + FLOOR) / 2, FRAME = 300, WORK_Y = -44;
@@ -35,7 +39,7 @@ const at = (wall, t, inset, y) => ({ x: -wall.nx * HALF + wall.tx * t + wall.nx 
 
 const $ = (id) => document.getElementById(id);
 const world = $("world");
-const settings = createSettings("hyakumon.whiteroom.settings");
+const settings = createSettings();
 const cat = loadCatalogue();
 
 // ---------- the rooms, in the order the doors lead through them ----------
@@ -47,29 +51,25 @@ for (const family of cat.families) {
   for (let part = 0; part < parts; part++)
     rooms.push({
       kind: "gallery", go: family.id, family, layout: EIGHT, no: pad(family.no), floorMark: family.ja,
-      ja: family.ja + (parts > 1 ? ` ${part + 1}/${parts}` : ""), en: family.en, sub: `${chapter.en} <span lang="ja">${chapter.ja}</span>`,
+      title: () => family.ja + (parts > 1 ? ` ${part + 1}/${parts}` : ""), titleLang: "ja", desc: () => cat.familyDesc(family), sub: () => cat.chapterName(chapter),
       works: family.crests.slice(part * 8, part * 8 + 8).map((id, i) => ({ id, code: `${pad(family.no)}–${pad(part * 8 + i + 1, 2)}` })),
     });
 }
 for (let floor = 1; floor <= 10; floor++)
   rooms.push({
     kind: "tower", go: `tower/${floor}`, layout: TEN, no: `${floor}F`, floorMark: `${floor}F`, floor,
-    ja: `複雑な紋の塔 ${floor}階`, en: `Tower of Complexity, floor ${floor}`, sub: bi("Each floor is harder to draw than the one below.", "上の階ほど、描くのがむずかしい紋です。"),
+    title: () => t("room.tower", { floor }), desc: () => "", sub: () => t("room.towerSub"),
     works: TOWER.slice((floor - 1) * 10, floor * 10).map((stats, i) => ({ id: stats.id, stats, code: `${floor}F–${pad(i + 1, 2)}` })),
   });
 {
   // houses are hung together: a house's crests are never split between two rooms
-  const bays = [[]];
-  for (const house of HOUSES) {
-    if (bays.at(-1).length + house.crests.length > 8) bays.push([]);
-    for (const id of house.crests) bays.at(-1).push({ id, house });
-  }
+  const bays = samuraiBays(HOUSES);
   let n = 0;
   bays.forEach((works, i) =>
     rooms.push({
-      kind: "samurai", go: `samurai/${i + 1}`, layout: EIGHT, no: "侍", floorMark: "侍",
-      ja: `侍の間 ${i + 1}/${bays.length}`, en: "Hall of Samurai", sub: bi("Crests of warrior houses", "武家の家紋"),
-      works: works.map((w) => ({ ...w, code: `侍–${pad(++n, 2)}` })),
+      kind: "samurai", go: `samurai/${i + 1}`, layout: EIGHT, no: MARKS.samurai, floorMark: MARKS.samurai,
+      title: () => t("room.samurai", { n: i + 1, total: bays.length }), desc: () => "", sub: () => t("room.samuraiSub"),
+      works: works.map((w) => ({ ...w, code: `${MARKS.samurai}–${pad(++n, 2)}` })),
     }),
   );
 }
@@ -77,11 +77,11 @@ for (let floor = 1; floor <= 10; floor++)
 // worked out here, not typed: the 24 motifs with the most versions in the crest books, each in its plain form (the family's
 // base crest), the most-drawn first. The first of each eight is drawn in the round window.
 const classics = [...cat.families].sort((a, b) => b.crests.length - a.crests.length).slice(0, 24);
-rooms.push({ kind: "hall", go: "pavilion", layout: EIGHT, no: "金", floorMark: "金", ja: "黄金の間", en: "The Golden Room", sub: bi("A golden room built inside the white gallery. Step in.", "白い展示室の中に建てた黄金の間です。どうぞ中へ。"), works: [] });
+rooms.push({ kind: "hall", go: "pavilion", layout: EIGHT, no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] });
 const inner = [0, 1, 2].map((i) => ({
-  kind: "pavilion", go: `pavilion/${i + 1}`, layout: GOLD, no: "金", floorMark: "", inside: true,
-  ja: `黄金の間 第${["一", "二", "三"][i]}室`, en: `The Golden Room, room ${i + 1}`, sub: bi("The best-loved motifs, each in its plain form", "いちばん親しまれてきた紋を、もとの形で"),
-  works: classics.slice(i * 8, i * 8 + 8).map((f, k) => ({ id: f.base, code: `金–${pad(i * 8 + k + 1, 2)}`, round: k === 1 })),
+  kind: "pavilion", go: `pavilion/${i + 1}`, layout: GOLD, no: MARKS.golden, floorMark: "", inside: true,
+  title: () => t("room.goldenInside", { n: numeral(i + 1) }), desc: () => "", sub: () => t("room.goldenInsideSub"),
+  works: classics.slice(i * 8, i * 8 + 8).map((f, k) => ({ id: f.base, code: `${MARKS.golden}–${pad(i * 8 + k + 1, 2)}`, round: k === 1 })),
 }));
 // in each room the round window is the middle of the north wall, so the first of the eight goes there
 for (const r of inner) [r.works[0], r.works[1]] = [{ ...r.works[1], round: false }, { ...r.works[0], round: true }];
@@ -94,16 +94,35 @@ function beyond(from, step) {
   return inner[inner.indexOf(from) + step] ?? main.find((r) => r.kind === "hall");
 }
 
-/** The room and the work an address names: "kiri", "kiri/gosan-no-kiri", "tower/3", "samurai/2/mitsuba-aoi". */
-function find(path) {
-  const [first, second, third] = String(path ?? "").split("/");
+/** The room and the work a room key names: "kiri", "kiri/gosan-no-kiri", "tower/3", "samurai/2/mitsuba-aoi", "pavilion/1". */
+function find(go) {
+  const [first, second, third] = String(go ?? "").split("/");
   if (first === "tower" || first === "samurai" || first === "pavilion") {
-    const room = rooms.find((r) => r.go === `${first}/${second}`) ?? rooms.find((r) => r.go === first) ?? rooms.find((r) => r.kind === first);
+    const room = second ? rooms.find((r) => r.go === `${first}/${second}`) : rooms.find((r) => r.go === first) ?? rooms.find((r) => r.kind === first);
     return room && { room, id: third ?? null };
   }
   if (!cat.family[first]) return null;
   const room = rooms.find((r) => r.go === first && (!second || r.works.some((w) => w.id === second)));
   return room && { room, id: second ?? null };
+}
+
+// ---------- the addresses ----------
+// /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<crest>,
+// and the views /book, /directory, /credits, /works. The entrance is /.
+
+const OVERLAYS = ["book", "directory", "credits", "works"];
+/** The address of a room, or of a work in it. */
+const pathOf = (r, id = null) => {
+  const base = r.kind === "gallery" ? `/gallery/${r.go}` : r.kind === "hall" ? "/golden" : r.kind === "pavilion" ? `/golden/${r.go.split("/")[1]}` : `/${r.go}`;
+  return id ? `${base}/${id}` : base;
+};
+/** The room an address names, with its work: null when it names none. */
+function lookup(pathname) {
+  const [first, a, b] = pathname.split("/").filter(Boolean);
+  if (first === "gallery") return a ? find(a + (b ? `/${b}` : "")) ?? find(a) : null;
+  if (first === "tower" || first === "samurai") return find([first, a, b].filter(Boolean).join("/"));
+  if (first === "golden") return find(["pavilion", a, b].filter(Boolean).join("/"));
+  return null;
 }
 
 // ---------- state ----------
@@ -123,24 +142,29 @@ const wait = (ms) => new Promise((done) => setTimeout(done, reduced.matches ? 0 
 
 // ---------- what is written beside a work, and under it in the strip ----------
 
+const desc = (text) => (text ? `<span class="desc">${esc(text)}</span>` : "");
 function nameHtml(work) {
   const n = cat.name(work.id);
-  if (work.house) return `<b>${work.code}</b><span class="ja" lang="ja">${esc(work.house.ja)}</span><span class="kana" lang="ja">${esc(work.house.reading)}</span><span class="en">${esc(work.house.en)}</span>${work.house.note ? `<span class="sub"><span lang="ja">${esc(work.house.note.ja)}</span> ${esc(work.house.note.en)}</span>` : ""}<span class="sub"><span lang="ja">${esc(n.ja)}</span> ${esc(n.en)}</span>`;
-  return `<b>${work.code}</b><span class="ja" lang="ja">${esc(n.ja)}</span><span class="kana" lang="ja">${esc(n.reading)}</span><span class="en">${esc(n.en)}</span>`;
+  if (work.house) {
+    const h = work.house;
+    const note = h.note ? `<span class="sub"><span lang="ja">${esc(h.note.ja)}</span> ${lang() === "ja" ? "" : esc(h.note.en)}</span>` : "";
+    return `<b>${work.code}</b><span class="ja" lang="ja">${esc(h.ja)}</span><span class="kana" lang="ja">${esc(h.reading)}</span>${desc(cat.houseDesc(h))}${note}<span class="sub"><span lang="ja">${esc(n.ja)}</span> ${esc(n.desc)}</span>`;
+  }
+  return `<b>${work.code}</b><span class="ja" lang="ja">${esc(n.ja)}</span><span class="kana" lang="ja">${esc(n.reading)}</span>${desc(n.desc)}`;
 }
 function labelHtml(work) {
   let more = complexityLine(cat, work.id);
   if (work.stats) {
     const s = work.stats;
-    more += `<span class="counts">${bi("arcs", "弧")} ${thousands(s.arcs)} · ${bi("circles", "円")} ${thousands(s.circles)} · ${bi("lines", "直線")} ${thousands(s.lines)}<br />${bi("compass widths", "コンパスの幅")} ${thousands(s.widths)}</span>`;
+    more += `<span class="counts">${t("stat.arcs")} ${thousands(s.arcs)} · ${t("stat.circles")} ${thousands(s.circles)} · ${t("stat.lines")} ${thousands(s.lines)}<br />${t("stat.widths")} ${thousands(s.widths)}</span>`;
   }
-  if (work.house) more = `<span class="notes">${bi("Notes coming", "解説は準備中")}</span>`;
+  if (work.house) more = `<span class="notes">${t("stat.notes")}</span>`;
   return nameHtml(work) + more;
 }
 
 // ---------- building a room ----------
 
-function buildRoom(next, id) {
+function buildRoom(next, id, closer) {
   for (const w of works) w.player.halt();
   room = next;
   world.innerHTML = "";
@@ -151,34 +175,34 @@ function buildRoom(next, id) {
 
   const tall = room.kind !== "gallery";
   works = room.works.map((data, index) => {
-    const [side, t] = layout.slots[index];
+    const [side, pos] = layout.slots[index];
     const wall = WALLS[side];
     // in the pavilion a work is a hanging scroll, or the round window
     const [w, h] = room.kind !== "pavilion" ? [FRAME, FRAME] : data.round ? [430, 430] : [240, 372];
-    const spot = at(wall, t, 4, WORK_Y);
+    const spot = at(wall, pos, 4, WORK_Y);
     const node = place(piece(data.round ? "work window" : "work", `<div class="mat"><div class="sheet"><div class="crest"></div></div></div>`), { ...spot, w, h });
     const work = { ...data, kind: "work", index, node, wall, w, h, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
     node.dataset.index = index;
     const height = tall ? 190 : 140;
-    work.label = place(piece("label", labelHtml(work)), { ...at(wall, t + w / 2 + (room.kind === "pavilion" ? 86 : 96), 2, WORK_Y + h / 2 - height / 2), w: 150, h: height });
+    work.label = place(piece("label", labelHtml(work)), { ...at(wall, pos + w / 2 + (room.kind === "pavilion" ? 86 : 96), 2, WORK_Y + h / 2 - height / 2), w: 150, h: height });
     work.label.classList.toggle("is-kept", book.has(work.id));
-    world.append(place(piece("glow"), { ...at(wall, t, 1, WORK_Y - 20), w: 760, h: 540 }), node, work.label);
+    world.append(place(piece("glow"), { ...at(wall, pos, 1, WORK_Y - 20), w: 760, h: 540 }), node, work.label);
     work.player = new Player(node.querySelector(".crest"), work.id, settings, (caption) => faced === work && showCaption($("caption"), caption, settings));
     work.player.still();
     return work;
   });
 
   doors = [["on", 1], ["back", -1]].map(([name, step]) => {
-    const [side, t] = layout[name];
+    const [side, pos] = layout[name];
     const wall = WALLS[side];
     const target = beyond(room, step);
     const stairs = room.kind === "tower" && target.kind === "tower";
-    const spot = at(wall, t, 1, FLOOR - 218);
+    const spot = at(wall, pos, 1, FLOOR - 218);
     const node = place(piece(stairs ? `door stairs ${step > 0 ? "up" : "down"}` : "door"), { ...spot, w: 250, h: 436 });
     const out = room.inside && !target.inside;
-    const words = out ? bi("Way out, to the white gallery", "出口：白い展示室へ") : stairs ? (step > 0 ? bi("Stairs up", "上の階へ") : bi("Stairs down", "下の階へ")) : step > 0 ? bi("Next room", "次の部屋") : bi("Previous room", "前の部屋");
-    const sign = piece("sign", `<b>${stairs ? (step > 0 ? "↑" : "↓") : step > 0 ? "→" : "←"} ${target.no}</b><span class="ja" lang="ja">${target.ja}</span><span>${target.en}</span><span>${words}</span>`);
-    world.append(node, place(sign, layout.signAbove ? { ...at(wall, t + 30, 2, FLOOR - 436 - 60), w: 300, h: 104 } : { ...at(wall, t - Math.sign(t) * 232, 2, WORK_Y + 54), w: 184, h: 118 }));
+    const words = out ? t("door.out") : stairs ? t(step > 0 ? "door.up" : "door.down") : t(step > 0 ? "door.next" : "door.previous");
+    const sign = piece("sign", `<b>${stairs ? (step > 0 ? "↑" : "↓") : step > 0 ? "→" : "←"} ${target.no}</b><span class="ja"${target.titleLang ? ` lang="${target.titleLang}"` : ""}>${esc(target.title())}</span>${desc(target.desc())}<span>${words}</span>`);
+    world.append(node, place(sign, layout.signAbove ? { ...at(wall, pos + 30, 2, FLOOR - 436 - 60), w: 300, h: 104 } : { ...at(wall, pos - Math.sign(pos) * 232, 2, WORK_Y + 54), w: 184, h: 118 }));
     node.dataset.door = name;
     return { kind: "door", name, node, wall, step, target, stairs, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
   });
@@ -186,7 +210,7 @@ function buildRoom(next, id) {
   if (room.kind === "hall") {
     // the pavilion's front stands out from the north wall, on a low deck, with returns back to the wall
     const K = 0.74;
-    const front = place(piece("front", `<i class="eave"></i><span class="plaque" lang="ja">黄金の間</span><div class="bays"><i class="side"><b></b></i><div class="leaves"><i></i><i></i></div><i class="side"><b></b></i></div><i class="sill"></i>`), { y: FLOOR - 255 * K, z: -HALF + 170, w: 1020, h: 510 });
+    const front = place(piece("front", `<i class="eave"></i><span class="plaque" lang="ja">${MARKS.plaque}</span><div class="bays"><i class="side"><b></b></i><div class="leaves"><i></i><i></i></div><i class="side"><b></b></i></div><i class="sill"></i>`), { y: FLOOR - 255 * K, z: -HALF + 170, w: 1020, h: 510 });
     front.style.transform += ` scale(${K})`;
     front.dataset.door = "in";
     world.append(
@@ -194,18 +218,18 @@ function buildRoom(next, id) {
       place(piece("front-side"), { x: -470 * K, y: FLOOR - 205 * K, z: -HALF + 85, ry: 90, w: 170, h: 410 * K }),
       place(piece("front-side"), { x: 470 * K, y: FLOOR - 205 * K, z: -HALF + 85, ry: -90, w: 170, h: 410 * K }),
       place(piece("deck"), { y: FLOOR - 1, z: -HALF + 240, rx: 90, w: 1100 * K, h: 140 }),
-      place(piece("sign", `<b lang="ja">黄金の間</b><span>The Golden Room</span><span>${bi("A period room. Step inside.", "中へどうぞ。")}</span>`), { ...at(WALLS.n, 500, 2, WORK_Y + 40), w: 190, h: 110 }),
+      place(piece("sign", `<b lang="ja">${MARKS.plaque}</b>${lang() === "ja" ? "" : `<span>${t("room.golden")}</span>`}<span>${t("room.goldenSign")}</span>`), { ...at(WALLS.n, 500, 2, WORK_Y + 40), w: 190, h: 110 }),
     );
     doors.push({ kind: "door", name: "in", node: front, wall: WALLS.n, step: 1, target: inner[0], stairs: false, slides: true, x: 0, z: -HALF + 170, yaw: 0 });
   }
 
-  $("room").innerHTML = `<span class="room-ja" lang="ja"><b>${room.no}</b>${room.ja}</span><span class="room-en">${room.en} · ${room.sub}</span>`;
+  $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${esc(room.title())}</span><span class="room-en">${esc([room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
   likes.readRoom(room.works.map((w) => w.id));
   leave();
   close = false;
   const start = works.find((w) => w.id === id) ?? works[room.kind === "pavilion" ? 1 : 0] ?? doors.at(-1);
   camera.go({ pitch: 0 }, true);
-  face(start, small() || Boolean(id), true);
+  face(start, closer ?? (small() || Boolean(id)), true);
 }
 
 // ---------- looking, stepping up, stepping back ----------
@@ -240,7 +264,7 @@ function arrive() {
   if (!room || dragging || busy || gridOpen) return;
   const turn = (yaw) => Math.abs(((yaw - camera.now.yaw + 540) % 360) - 180);
   const work = close && aim?.kind === "work" ? aim : works.find((w) => turn(w.yaw) < 7 && !close && camera.now.pitch < 10);
-  writeHash(room.kind === "gallery" ? room.go + (work ? "/" + work.id : "") : room.go + (work ? "/" + work.id : ""));
+  address(pathOf(room, work?.id));
   if (!work) return leave();
   if (work === faced) return;
   leave();
@@ -281,6 +305,7 @@ async function through(door) {
   $("veil").classList.add("on");
   await wait(door.stairs ? 620 : 460);
   busy = false;
+  address(pathOf(door.target), true);
   buildRoom(door.target, null);
   if (door.step < 0 && works.length && !(door.target.kind === "hall")) face(works.at(-1), small(), true);
   if (door.stairs && !reduced.matches) {
@@ -313,7 +338,7 @@ function act(name) {
   if (name === "construction") return toggleConstruction();
   if (name === "grid") return openGrid();
   if (name === "big") return openBig();
-  if (name === "poster" && current()) return poster.open(current().id, { label: bi("Back to the gallery", "展示室にもどる"), onBack: () => {} });
+  if (name === "poster" && current()) return poster.open(current().id, { label: "book.backToGallery", onBack: () => {} });
 }
 
 // ---------- the whole room at once: the visual index you find by looking up ----------
@@ -325,14 +350,14 @@ function openGrid() {
   leave();
   close = false;
   camera.go({ x: 0, y: 0, z: 0, pitch: 64 });
-  $("grid-title").innerHTML = `<b>${room.no}</b><span lang="ja">${room.ja}</span><span class="en">${room.en}</span><small>${bi(`${works.length} works`, `${works.length}点`)}</small>`;
+  $("grid-title").innerHTML = `<b>${room.no}</b><span class="ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}>${esc(room.title())}</span>${desc(room.desc())}<small>${t("grid.works", { n: works.length })}</small>`;
   const tiles = $("tiles");
   tiles.className = `tiles n${works.length > 8 ? 10 : 8}`;
   tiles.innerHTML = works
     .map((w, i) => {
       const n = cat.name(w.id);
-      const head = w.house ? `<span class="ja" lang="ja">${esc(w.house.ja)}</span><span class="en">${esc(w.house.en)} · <span lang="ja">${esc(n.ja)}</span></span>` : `<span class="ja" lang="ja">${esc(n.ja)}</span><span class="en">${esc(n.en)}</span>`;
-      return `<button type="button" class="tile${w === from ? " from" : ""}" data-index="${i}" style="--i:${i}"><span class="tile-sheet"><span class="crest"></span></span><span class="tile-name"><b>${w.code}</b>${head}${w === from ? `<em>${bi("The crest you were at", "さっきの紋")}</em>` : ""}</span></button>`;
+      const head = w.house ? `<span class="ja" lang="ja">${esc(w.house.ja)}</span><span class="desc">${cat.houseDesc(w.house) ? `${esc(cat.houseDesc(w.house))} · ` : ""}<span lang="ja">${esc(n.ja)}</span></span>` : `<span class="ja" lang="ja">${esc(n.ja)}</span>${desc(n.desc)}`;
+      return `<button type="button" class="tile${w === from ? " from" : ""}" data-index="${i}" style="--i:${i}"><span class="tile-sheet"><span class="crest"></span></span><span class="tile-name"><b>${w.code}</b>${head}${w === from ? `<em>${t("grid.from")}</em>` : ""}</span></button>`;
     })
     .join("");
   tiles.querySelectorAll(".crest").forEach((host, i) => new Player(host, works[i].id, settings).still());
@@ -435,18 +460,18 @@ function renderBook() {
   const mine = by(bookChapter);
   const families = chapter.families.filter((f) => mine.some((e) => cat.familyOf[e.id] === f.id));
   const page = !kept.length
-    ? `<div class="book-empty"><p lang="ja">まだ白紙です</p><p>${bi("Your book is empty. Press the ribbon on a crest you want to keep, and it is written in here.", "気に入った紋のリボンを押すと、ここに書きこまれます。")}</p></div>`
+    ? `<div class="book-empty"><p class="blank">${t("book.blank")}</p><p>${t("book.empty")}</p></div>`
     : !mine.length
-      ? `<div class="book-empty quiet"><p>${bi("Nothing kept in this chapter yet.", "この章には、まだありません。")}</p></div>`
+      ? `<div class="book-empty quiet"><p>${t("book.nothing")}</p></div>`
       : families
           .map(
             (f) =>
-              `<section><h4><i>${pad(f.no)}</i><span lang="ja">${esc(f.ja)}</span><span>${esc(f.en)}</span></h4>` +
+              `<section><h4><i>${pad(f.no)}</i><span lang="ja">${esc(f.ja)}</span>${cat.familyDesc(f) ? `<span>${esc(cat.familyDesc(f))}</span>` : ""}</h4>` +
               mine
                 .filter((e) => cat.familyOf[e.id] === f.id)
                 .map((e) => {
                   const n = cat.name(e.id);
-                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.en)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="Poster ポスター" title="This crest as a poster この紋のポスター"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="Share 共有" title="Share this crest この家紋を共有">${SHARE_ICON}</button></span></div>`;
+                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.desc)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="${t("book.poster")}" title="${t("strip.poster")}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="${t("share.label")}" title="${t("strip.share")}">${SHARE_ICON}</button></span></div>`;
                 })
                 .join("") +
               `</section>`,
@@ -454,12 +479,12 @@ function renderBook() {
           .join("");
   bookDialog.innerHTML = `<div class="book">
     <div class="page left">
-      <header><h2 lang="ja">紋帳</h2><p>${bi("My crest book", "わたしの紋帳")}</p><small>${bi(`${kept.length} crests kept`, `${kept.length}種`)}</small></header>
-      <nav aria-label="Chapters 章">${cat.chapters.map((c) => `<button type="button" data-chapter="${c.id}" aria-pressed="${c.id === bookChapter}"><b>${c.no}</b><span lang="ja">${c.ja}</span><span class="en">${c.en}</span><i>${by(c.id).length || "·"}</i></button>`).join("")}</nav>
-      <footer>${bi("Kept in this browser.", "このブラウザに保存しています。")}</footer>
+      <header><h2>${t("book.title")}</h2><p>${t("book.mine")}</p><small>${t("book.count", { n: kept.length })}</small></header>
+      <nav aria-label="${t("book.chapters")}">${cat.chapters.map((c) => `<button type="button" data-chapter="${c.id}" aria-pressed="${c.id === bookChapter}"><b>${c.no}</b><span class="nm">${esc(cat.chapterName(c))}</span><i>${by(c.id).length || "·"}</i></button>`).join("")}</nav>
+      <footer>${t("book.saved")}</footer>
     </div>
     <div class="page right">
-      <header><h3><b>${chapter.no}</b><span lang="ja">${chapter.ja}</span><span>${chapter.en}</span></h3><button type="button" class="book-close" aria-label="Close 閉じる">×</button></header>
+      <header><h3><b>${chapter.no}</b><span class="nm">${esc(cat.chapterName(chapter))}</span></h3><button type="button" class="book-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
       <div class="entries">${page}</div>
     </div>
   </div>`;
@@ -478,7 +503,8 @@ bookDialog.addEventListener("click", (event) => {
   const asPoster = event.target.closest("[data-poster]");
   if (asPoster) {
     bookDialog.close();
-    return poster.open(asPoster.dataset.poster, { label: bi("Back to your book", "紋帳にもどる"), onBack: openBook });
+    dropOverlay();
+    return poster.open(asPoster.dataset.poster, { label: "book.backToBook", onBack: openBook });
   }
   const entry = event.target.closest("[data-go]");
   if (entry) {
@@ -487,10 +513,7 @@ bookDialog.addEventListener("click", (event) => {
   }
 });
 bookDialog.addEventListener("keydown", (event) => event.key === "Enter" && event.target.closest?.("[data-go]")?.click());
-const openBook = () => {
-  renderBook();
-  bookDialog.showModal();
-};
+const openBook = () => openOverlay("book");
 $("open-book").addEventListener("click", openBook);
 let toastTimer = 0;
 /** A quiet word at the top. It is a popover, so it also shows over an open dialog such as the book. */
@@ -518,13 +541,13 @@ function say(html, pulse = false) {
   }, 2200);
 }
 async function share(id) {
-  if ((await shareCrest(cat, id)) === "copied") say(bi("Link copied", "リンクをコピーしました"));
+  if ((await shareCrest(cat, id)) === "copied") say(t("share.copied"));
 }
 book.on((id, kept) => {
   syncBookCount();
   works.find((w) => w.id === id)?.label.classList.toggle("is-kept", kept);
   if (bookDialog.open) renderBook();
-  say(kept ? bi("Kept in your crest book", "紋帳に入れました") : bi("Taken out of your crest book", "紋帳から外しました"), kept);
+  say(t(kept ? "strip.keptToast" : "strip.unkeptToast"), kept);
 });
 
 // ---------- hands ----------
@@ -681,28 +704,72 @@ settings.on((name) => {
 
 mountSettings($("open-settings"), $("settings"), settings, { inks: INKS, papers: PAPERS });
 mountSignIn($("open-signin"), $("signin"));
+mountLanguage($("langs"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder"), cat, {
-  onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? pages.open(path) : goTo(path)),
-  halls: [
-    { id: "tower", mark: "塔", ja: "複雑な紋の塔", en: "Tower of Complexity", note: "1F–10F", tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, html: `<i>${r.no}</i>${bi(`Floor ${r.floor}`, `${r.floor}階`)}` })) },
-    { id: "pavilion", mark: "金", ja: "黄金の間", en: "The Golden Room", note: bi("a golden room inside the white gallery", "白い展示室の中の黄金の間"), tags: [{ go: "pavilion", html: `<i lang="ja">金</i>${bi("From outside", "外から見る")}` }, ...inner.map((r, i) => ({ go: r.go, html: `<i lang="ja">金</i>${bi(`Inside, room ${i + 1}`, `中 第${["一", "二", "三"][i]}室`)}` }))] },
-    { id: "samurai", mark: "侍", ja: "侍の間", en: "Hall of Samurai", note: `${HOUSES.length}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, html: `<i lang="ja">侍</i><span lang="ja">${esc(h.ja)}</span><span class="en">${esc(h.en)}</span>` }))) },
-    { id: "about", mark: "館", ja: "この館について", en: "About", note: "", tags: [{ go: "credits", html: `<i>i</i>${bi("Credits", "クレジット")}` }, { go: "works", html: `<i>W</i>${bi("Other works", "ほかの作品")}` }] },
+  onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
+  halls: () => [
+    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: "1F–10F", tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
+    { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: t("finder.goldenNote"), tags: [{ go: "pavilion", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
+    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${esc(h.ja)}</span>${desc(cat.houseDesc(h))}` }))) },
+    { id: "about", mark: MARKS.about, name: t("finder.about"), note: "", tags: [{ go: "credits", html: `<i>i</i>${t("page.credits")}` }, { go: "works", html: `<i>W</i>${t("page.works")}` }] },
   ],
 });
-$("open-finder").addEventListener("click", () => finder.open(room?.go, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind));
+$("open-finder").addEventListener("click", () => openOverlay("directory"));
 
 // ---------- the two wall-text pages ----------
 
 const pages = mountPages($("page"));
-for (const b of document.querySelectorAll("[data-page]")) b.addEventListener("click", () => pages.open(b.dataset.page));
+for (const b of document.querySelectorAll("[data-page]")) b.addEventListener("click", () => openOverlay(b.dataset.page));
 
-// ---------- the entrance ----------
+// ---------- the views that open over a room: the book, the directory and the two pages ----------
+// Each has its own address. Opening one pushes it, so Back closes it; a view reached by a link or by Forward is closed the same way,
+// and one that is the first thing in the history is closed by writing the room's address over it, so Back never leaves the site.
 
-function goTo(path) {
-  const found = find(path);
-  if (!found) return;
+let overlay = null, bgPath = "/";
+const overlayDialog = { book: bookDialog, directory: $("finder"), credits: $("page"), works: $("page") };
+const OPENERS = {
+  book: () => {
+    renderBook();
+    if (!bookDialog.open) bookDialog.showModal();
+  },
+  directory: () => finder.open(room?.go, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind),
+  credits: () => pages.open("credits"),
+  works: () => pages.open("works"),
+};
+/** The page's own address, unless a view is open over it: then it is only remembered, for when the view closes. */
+function address(path, push = false) {
+  bgPath = path;
+  if (!overlay) setPage(path, push);
+}
+function openOverlay(name, { push = true, initial = false } = {}) {
+  const was = overlay;
+  overlay = { name, pushed: was ? was.pushed : push || !initial };
+  setPage(`/${name}`, push && !was);
+  OPENERS[name]();
+}
+/** The view's history entry is about to be taken over by another view: it no longer closes by going back. */
+function dropOverlay() {
+  if (!overlay) return;
+  overlay = null;
+  setPage(bgPath);
+}
+for (const [name, dialog] of Object.entries(overlayDialog))
+  dialog.addEventListener("close", () => {
+    if (!overlay || overlay.name !== name) return;
+    const { pushed } = overlay;
+    overlay = null;
+    if (pushed) history.back();
+    else setPage(bgPath);
+  });
+const closeOverlays = () => {
+  overlay = null;
+  for (const dialog of new Set(Object.values(overlayDialog))) if (dialog.open) dialog.close();
+};
+
+// ---------- moving about ----------
+
+function showRoom(found, push) {
   const splash = $("splash");
   if (!splash.hidden) {
     splashPlayer.halt();
@@ -717,11 +784,29 @@ function goTo(path) {
   }
   closeBig();
   poster.close(false);
+  address(pathOf(found.room), push);
   buildRoom(found.room, found.id);
 }
 
+/** Goes to a room key ("kiri/gosan-no-kiri"). A new room is pushed on the history; another work in the same room only replaces. */
+function goTo(go, { push = true } = {}) {
+  const found = find(go);
+  if (!found) return;
+  if (overlay) {
+    overlay = null;
+    push = false;
+    setPage(bgPath);
+  }
+  if (room === found.room && $("splash").hidden) {
+    const work = found.id && works.find((w) => w.id === found.id);
+    if (work && work !== current()) face(work, true);
+    return;
+  }
+  showRoom(found, push);
+}
+
 /** Back to the entrance poster, which goes on from the crest you were looking at. */
-function goHome() {
+function goHome({ push = true } = {}) {
   const from = current()?.id;
   leave();
   for (const w of works) w.player.halt();
@@ -732,10 +817,12 @@ function goHome() {
   splash.hidden = false;
   requestAnimationFrame(() => splash.classList.remove("opening"));
   if (from) splashPlayer.id = from;
+  address("/", push);
   playSplash();
 }
 $("home").addEventListener("click", (event) => {
   event.preventDefault();
+  dropOverlay();
   goHome();
 });
 // drilling down: the crest in the sun, on its wall
@@ -746,8 +833,12 @@ $("sun").addEventListener("keydown", (event) => (event.key === "Enter" || event.
 const SPLASH = ["hidari-mitsu-tomoe", "kikyo", "maru-ni-chigai-takanoha", "ume-bachi", "janome"].filter((id) => cat.crests[id]);
 let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.5, loop: false, guides: true, pen: false, options: { widths: false } }) };
+const noteName = (id) => {
+  const n = cat.name(id);
+  return `${desc(n.desc)}<span lang="ja">${esc(n.ja)}</span>`;
+};
 const splashPlayer = new Player($("splash-crest"), SPLASH[0], splashSettings, (caption) => {
-  if (caption) $("splash-note").innerHTML = `<span>${caption.en}</span><span lang="ja">${caption.ja}</span>`;
+  if (caption) $("splash-note").innerHTML = `<span>${esc(captionText(caption))}</span>`;
 });
 /** The big plate number beside the sun: the crest's number in the catalogue, with its id and its place in the galleries. */
 function showNumber(id) {
@@ -756,12 +847,10 @@ function showNumber(id) {
 }
 const playSplash = () => {
   showNumber(splashPlayer.id);
-  writeCrest(splashPlayer.id);
   splashPlayer.play();
 };
 splashPlayer.onEnd = () => {
-  const n = cat.name(splashPlayer.id);
-  $("splash-note").innerHTML = `<span>${n.en}</span><span lang="ja">${n.ja}</span>`;
+  $("splash-note").innerHTML = noteName(splashPlayer.id);
   if (reduced.matches) return;
   splashPlayer.again = setTimeout(() => {
     splashPlayer.id = SPLASH[++turn % SPLASH.length];
@@ -785,7 +874,7 @@ async function shuffle() {
   let frame = frames[start];
   // slow, then a blur of crests, then slow again: each cut is clean, and the sun gives a small tick with it
   for (let i = 0; i < frames.length && !run.stop && !$("splash").hidden; i++) {
-    const t = i / (frames.length - 1), pace = Math.sin(Math.PI * t);
+    const phase = i / (frames.length - 1), pace = Math.sin(Math.PI * phase);
     frame = frames[(start + i) % frames.length];
     host.innerHTML = frame.svg;
     showNumber(frame.id);
@@ -793,8 +882,7 @@ async function shuffle() {
     sun.classList.remove("tick");
     void sun.offsetWidth;
     sun.classList.add("tick");
-    const n = cat.name(frame.id);
-    $("splash-note").innerHTML = `<span>${n.en}</span><span lang="ja">${n.ja}</span>`;
+    $("splash-note").innerHTML = noteName(frame.id);
     await new Promise((done) => setTimeout(done, 330 - 285 * pace));
   }
   sun.classList.remove("fast", "tick");
@@ -807,27 +895,81 @@ setInterval(() => performance.now() - lastTouch > 9000 && shuffle(), 60000);
 // for a look at it without the wait: dispatch "hyakumon:shuffle" on the window
 addEventListener("hyakumon:shuffle", shuffle);
 
+// ---------- another language ----------
+
+onLang(() => {
+  translatePage(document);
+  if (room) {
+    const work = current();
+    buildRoom(room, work?.id ?? null, close);
+  } else if (!$("splash").hidden) {
+    showNumber(splashPlayer.id);
+    if (splashPlayer.state === "still") $("splash-note").innerHTML = noteName(splashPlayer.id);
+  }
+});
+
+// ---------- the address the page was opened at, and Back and Forward ----------
+
 applyLook();
 syncBookCount();
 document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
 $("enter").addEventListener("click", () => goTo("tomoe"));
-const hash = decodeURIComponent(location.hash.slice(1));
-const card = new URLSearchParams(location.search).get("card");
-const linked = decodeURIComponent(location.pathname).match(/^\/mon\/([^/]+?)(?:\.html)?\/?$/)?.[1];
-if (card && cat.crests[card]) {
-  // the clean sheet the preview pictures are taken of
-  document.documentElement.classList.add("card");
-  $("splash").hidden = true;
-  poster.open(card, { label: "", card: true }).then(() => (document.body.dataset.card = "ready"));
-} else if (linked && cat.crests[linked]) {
-  // a crest's own link: its poster, drawing, and the way back leads to the entrance
-  $("splash").hidden = true;
-  splashPlayer.id = linked;
-  poster.open(linked, { label: bi("Back to the entrance", "入口へもどる"), onBack: goHome });
-} else if (find(hash)) {
-  $("splash").hidden = true;
-  goTo(hash);
-} else {
-  playSplash();
-  if (["credits", "works"].includes(hash)) pages.open(hash);
+
+const showPoster = (id) => poster.open(id, { label: "chrome.toEntrance", onBack: () => goHome() });
+
+/** Shows what the address names. `initial` is the first showing, when the entrance is drawn under whatever is named. */
+function route({ initial = false } = {}) {
+  syncPage();
+  const pathname = decodeURIComponent(location.pathname).replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  const [first, second] = pathname.split("/").filter(Boolean);
+  const named = OVERLAYS.includes(first) && !second ? first : null;
+  if (!initial) {
+    if (focus.isOpen()) focus.close();
+    closeBig();
+    if (poster.isOpen() && !(first === "mon" && poster.current() === second)) poster.close(false);
+    if (overlay && overlay.name !== named) closeOverlays();
+  }
+  if (first === "mon" && second && cat.crests[second]) {
+    if (initial) {
+      $("splash").hidden = true;
+      splashPlayer.id = second;
+    }
+    if (!poster.isOpen() || poster.current() !== second) showPoster(second);
+    return;
+  }
+  const found = lookup(pathname);
+  if (found) {
+    if (initial) $("splash").hidden = true;
+    return goTo(found.id ? `${found.room.go}/${found.id}` : found.room.go, { push: false });
+  }
+  if (named) {
+    if (initial) playSplash();
+    if (overlay?.name !== named) openOverlay(named, { push: false, initial });
+    return;
+  }
+  if (initial) playSplash();
+  else if (room || poster.isOpen() || $("splash").hidden) goHome({ push: false });
+  if (pathname !== "/") address("/");
 }
+addEventListener("popstate", () => route());
+
+(function start() {
+  const params = new URLSearchParams(location.search);
+  const card = params.get("card");
+  if (card && cat.crests[card]) {
+    // the clean sheet the preview pictures are taken of
+    document.documentElement.classList.add("card");
+    $("splash").hidden = true;
+    poster.open(card, { label: "", card: true }).then(() => (document.body.dataset.card = "ready"));
+    return;
+  }
+  // an old address, #room/crest or #credits, is taken to its own path
+  const old = decodeURIComponent(location.hash.slice(1));
+  if (old && location.pathname === "/") {
+    const found = find(old);
+    setPage(OVERLAYS.includes(old) ? `/${old}` : found ? pathOf(found.room, found.id) : "/");
+  }
+  route({ initial: true });
+})();
+translatePage(document);
+document.documentElement.classList.remove("pending");

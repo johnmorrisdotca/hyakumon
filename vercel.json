@@ -23,5 +23,15 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
   ],
-  "rewrites": [{ "source": "/mon/:id", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/mon/:id", "destination": "/" },
+    { "source": "/gallery/:path*", "destination": "/" },
+    { "source": "/tower/:path*", "destination": "/" },
+    { "source": "/samurai/:path*", "destination": "/" },
+    { "source": "/golden/:path*", "destination": "/" },
+    { "source": "/book", "destination": "/" },
+    { "source": "/directory", "destination": "/" },
+    { "source": "/credits", "destination": "/" },
+    { "source": "/works", "destination": "/" }
+  ]
 }

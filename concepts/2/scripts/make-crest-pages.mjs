@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(here, "../../../public");
 const { default: cat } = await import("../catalogue.js");
+const { HOUSES } = await import("../halls.js");
+const { samuraiBays } = await import("../plan.js");
 
 const ORIGIN = "https://hyakumon.com";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -57,10 +59,21 @@ for (const id of ids) {
   writeFileSync(path.join(publicDir, "mon", `${id}.html`), page);
 }
 
+// the rooms, as the site's own paths (see pathOf in main.js)
+const rooms = [
+  ...cat.families.map((f) => `/gallery/${f.id}`),
+  ...Array.from({ length: 10 }, (_, i) => `/tower/${i + 1}`),
+  ...samuraiBays(HOUSES).map((_, i) => `/samurai/${i + 1}`),
+  "/golden",
+  "/golden/1",
+  "/golden/2",
+  "/golden/3",
+  "/credits",
+  "/works",
+];
+const addresses = [`${ORIGIN}/`, ...rooms.map((p) => `${ORIGIN}${p}`), ...ids.map((id) => `${ORIGIN}/mon/${id}`)];
 writeFileSync(
   path.join(publicDir, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    [`${ORIGIN}/`, ...ids.map((id) => `${ORIGIN}/mon/${id}`)].map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n") +
-    `\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + addresses.map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n") + `\n</urlset>\n`,
 );
-console.log(`public/mon: ${ids.length} pages, public/sitemap.xml: ${ids.length + 1} addresses`);
+console.log(`public/mon: ${ids.length} pages, public/sitemap.xml: ${addresses.length} addresses`);

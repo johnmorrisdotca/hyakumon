@@ -4,11 +4,13 @@
 import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/animate.js";
 import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/load.js";
 import catalogue from "./catalogue.js";
+import { describe, lang, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
+import { prefs } from "./store.js";
+import { BRAND, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-export const bi = (en, ja) => `<span class="en">${en}</span> <span class="ja" lang="ja">${ja}</span>`;
 export const el = (html) => {
   const t = document.createElement("template");
   t.innerHTML = html.trim();
@@ -16,18 +18,17 @@ export const el = (html) => {
 };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const pad = (n, width = 3) => String(n).padStart(width, "0");
-export const thousands = (n) => Number(n).toLocaleString("en-US");
-export const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+export const thousands = number;
 /** A crest's complexity as one quiet line: the score, its rank among all the crests when asked for, and a thin meter. */
 export const complexity = (cat, id, { rank = true, bar = true } = {}) =>
-  `<span class="cx"><span class="en">Complexity</span> <span class="ja" lang="ja">複雑さ</span> <b>${thousands(cat.score(id))}</b>` +
-  (rank ? `<span class="cx-rank"><span class="en">${ordinal(cat.rank(id))} of ${cat.count}</span> <span class="ja" lang="ja">第${cat.rank(id)}位 / ${cat.count}</span></span>` : "") +
+  `<span class="cx"><span>${t("cx.name")}</span> <b>${thousands(cat.score(id))}</b>` +
+  (rank ? `<span class="cx-rank">${t("cx.rank", { ordinal: ordinal(cat.rank(id)), total: cat.count })}</span>` : "") +
   (bar ? `<em style="--meter:${cat.meter(id)}%"></em>` : "") +
   `</span>`;
 /** The same for a wall label: at rest only the thin meter and a tiny score; opened, one line that never wraps. */
 export const complexityLine = (cat, id) =>
-  `<span class="cx-line" title="Complexity 複雑さ"><em style="--meter:${cat.meter(id)}%"></em><i>${thousands(cat.score(id))}</i>` +
-  `<span class="cx-full"><span class="en">Complexity</span> <span class="ja" lang="ja">複雑さ</span> <b>${thousands(cat.score(id))}</b> · ${cat.rank(id)} / ${cat.count}</span></span>`;
+  `<span class="cx-line" title="${t("cx.name")}"><em style="--meter:${cat.meter(id)}%"></em><i>${thousands(cat.score(id))}</i>` +
+  `<span class="cx-full"><span>${t("cx.name")}</span> <b>${thousands(cat.score(id))}</b> · ${cat.rank(id)} / ${cat.count}</span></span>`;
 
 // ---------- catalogue ----------
 
@@ -48,38 +49,47 @@ export function loadCatalogue() {
   ranked.forEach((id, i) => (ranks[id] = i > 0 && cat.score(ranked[i - 1]) === cat.score(id) ? ranks[ranked[i - 1]] : i + 1));
   cat.rank = (id) => ranks[id] ?? 0;
   cat.count = ranked.length;
+  // The Japanese name and its reading are a work's title in every language. `desc` is what the visitor's language calls it: nothing in Japanese, where the title says it.
+  const said = (kind, id, base) => (lang() === "ja" ? "" : describe(kind, id, base));
   cat.name = (id) => {
     const [en, ja, reading] = cat.crests[id] ?? [id, id, ""];
-    return { en, ja, reading };
+    return { en, ja, reading, desc: said("crests", id, { en, ja }) };
   };
+  cat.familyDesc = (family) => said("families", family.id, family);
+  cat.chapterName = (chapter) => describe("chapters", chapter.id, chapter);
+  cat.houseDesc = (house) => said("houses", house.ja, house);
   return cat;
 }
 
 // ---------- the address bar ----------
-// The page keeps one address of its own (a room's #room/crest, or the crest in the entrance sun). A view that shows
-// one crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
+// The page keeps one address of its own (a room, a work in it, a view such as /book, or / for the entrance). A view that shows one
+// crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
+// A link that carried ?lang= keeps it in the address, so what is shared carries the language too.
 
 export const crestPath = (id) => `/mon/${id}`;
-export const crestUrl = (id) => `https://hyakumon.com${crestPath(id)}`;
-let page = null;
+export const crestUrl = (id) => `${ORIGIN}${crestPath(id)}${lang() === "en" ? "" : `?lang=${lang()}`}`;
+let page = location.pathname;
+let linked = linkLanguage;
 const covers = [];
-const apply = () => {
-  const url = covers.length ? crestPath(covers.at(-1).id) : page;
-  if (url == null) return;
+const addressOf = (path) => path + (linked ? `?lang=${lang()}` : "");
+const apply = (push = false) => {
+  const path = covers.length ? crestPath(covers.at(-1).id) : page;
+  if (path == null || addressOf(path) === location.pathname + location.search) return;
   try {
-    history.replaceState(null, "", url);
+    history[push ? "pushState" : "replaceState"](null, "", addressOf(path));
   } catch {
     /* a sandboxed frame may refuse: the address is only a convenience */
   }
 };
-export const writeHash = (path) => {
-  page = `${location.pathname.startsWith("/mon/") ? "/" : location.pathname}${location.search}#${path}`;
-  apply();
+/** The page's own address. A new room or view is pushed, so Back returns to the one before; moving between works in a room replaces. */
+export const setPage = (path, push = false) => {
+  page = path;
+  apply(push);
 };
-export const writeCrest = (id) => {
-  page = crestPath(id);
-  apply();
-};
+/** Takes the address the browser already shows (Back, Forward) as the page's own, without writing it. */
+export const syncPage = () => (page = location.pathname);
+export const dropLink = () => (linked = false);
+onLang(() => linked && apply());
 /** A view that shows one crest takes the address. Give the result back to `uncover` when the view closes, and to `recover` when it shows another crest. */
 export const cover = (id) => {
   const held = { id };
@@ -102,7 +112,7 @@ export async function shareCrest(cat, id) {
   const n = cat.name(id), url = crestUrl(id);
   try {
     if (navigator.share) {
-      await navigator.share({ title: `${n.ja} ${n.en}｜百紋 Hyakumon`, url });
+      await navigator.share({ title: `${n.ja} ${n.desc}${TITLE_BAR}${BRAND} Hyakumon`.replace("  ", " "), url });
       return "shared";
     }
   } catch (error) {
@@ -144,16 +154,23 @@ const save = (key, value) => {
   }
 };
 
-const DEFAULTS = { speed: 1, guides: true, captions: "both", trigger: "faced", loop: false, pen: false, finish: "clean", ink: 0, paper: 0 };
+const DEFAULTS = { speed: 1, guides: true, captions: "auto", trigger: "faced", loop: false, pen: false, finish: "clean", ink: 0, paper: 0 };
+/** Step notes ("auto" until the visitor chooses) are written in the visitor's language where the package has it: English or Japanese. */
+const captionMode = (chosen) => (chosen === "auto" ? (lang() === "ja" ? "ja" : "en") : chosen);
 
-export function createSettings(key) {
-  const values = { ...DEFAULTS, ...store(key, {}) };
+/** The visitor's settings. Only what they changed is saved (in the one preferences record), so a default applies only where nothing was chosen. */
+export function createSettings() {
+  const chosen = { ...prefs.get("settings", {}) };
   const listeners = new Set();
   return {
-    get: () => values,
+    get: () => {
+      const values = { ...DEFAULTS, ...chosen };
+      values.captions = captionMode(values.captions);
+      return values;
+    },
     set(name, value) {
-      values[name] = value;
-      save(key, values);
+      chosen[name] = value;
+      prefs.set("settings", { ...chosen });
       for (const fn of listeners) fn(name, value);
     },
     on: (fn) => listeners.add(fn),
@@ -192,6 +209,15 @@ export const likes = {
   },
 };
 
+const relabelers = new Set();
+onLang(() => {
+  for (const fn of relabelers) fn.owner.isConnected ? fn() : relabelers.delete(fn);
+});
+const watchLabel = (button, sync) => {
+  sync.owner = button;
+  relabelers.add(sync);
+};
+
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.6 3 12.4 3 8.9 3 6.3 5 4.5 7.3 4.5c1.9 0 3.6 1.1 4.7 3 1.1-1.9 2.8-3 4.7-3C19 4.5 21 6.3 21 8.9c0 3.5-2.5 6.7-9 11.6z"/></svg>`;
 
 /** A quiet heart. Beside it, the count, only when a real one is known. */
@@ -200,7 +226,7 @@ export function likeButton(id) {
   const sync = () => {
     const on = likes.has(id);
     button.setAttribute("aria-pressed", String(on));
-    button.setAttribute("aria-label", on ? "Liked. Take it back いいねを取り消す" : "Like いいね");
+    button.setAttribute("aria-label", t(on ? "strip.liked" : "strip.like"));
     button.title = button.getAttribute("aria-label");
     const n = button.querySelector(".like-n");
     n.hidden = !likes.counts.has(id);
@@ -211,6 +237,7 @@ export function likeButton(id) {
     likes.toggle(id);
   });
   likes.on((changed) => (changed === id || changed === null) && button.isConnected && sync());
+  watchLabel(button, sync);
   sync();
   return button;
 }
@@ -243,7 +270,7 @@ export function keepButton(id) {
   const sync = () => {
     const on = book.has(id);
     button.setAttribute("aria-pressed", String(on));
-    button.setAttribute("aria-label", on ? "In your crest book. Take it out 紋帳から外す" : "Keep in your crest book 紋帳に入れる");
+    button.setAttribute("aria-label", t(on ? "strip.kept" : "strip.keep"));
     button.title = button.getAttribute("aria-label");
   };
   button.addEventListener("click", (event) => {
@@ -251,6 +278,7 @@ export function keepButton(id) {
     book.toggle(id);
   });
   book.on((changed) => changed === id && button.isConnected && sync());
+  watchLabel(button, sync);
   sync();
   return button;
 }
@@ -395,6 +423,9 @@ export class Player {
   }
 }
 
+/** A step's caption in the visitor's language: Japanese for Japanese, and the package's English for every other language until it has more. */
+export const captionText = (caption) => (lang() === "ja" ? caption.ja : caption.en);
+
 /** Writes a step's caption into an element, in the languages the settings ask for. */
 export function showCaption(target, caption, settings) {
   const mode = settings.get().captions;
@@ -446,32 +477,37 @@ export const fillMarks = (root) => {
 
 export function mountSettings(button, panel, settings, { inks, papers }) {
   const rows = [
-    ["speed", "Speed", "速さ", [[0.5, "Slow", "ゆっくり"], [1, "Normal", "ふつう"], [2, "Fast", "速い"]]],
-    ["guides", "Guide lines", "補助線", [[true, "Show", "見せる"], [false, "Hide", "隠す"]]],
-    ["pen", "Pen follows the lines", "ペンが線をたどる", [[false, "Off", "オフ"], [true, "On", "オン"]]],
-    ["captions", "Step notes", "手順の説明", [["off", "Off", "なし"], ["en", "English", "英語"], ["ja", "Japanese", "日本語"], ["both", "Both", "両方"]]],
-    ["trigger", "Start drawing", "描きはじめるとき", [["faced", "When I face it", "正面に来たら"], ["click", "When I press ↻", "↻を押したら"]]],
-    ["loop", "Repeat", "くり返し", [[false, "Off", "オフ"], [true, "On", "オン"]]],
-    ["finish", "Finished crest", "仕上がり", [["clean", "Clean", "清書"], ["construction", "With construction", "補助線つき"]]],
+    ["speed", [[0.5, "slow"], [1, "normal"], [2, "fast"]]],
+    ["guides", [[true, "show"], [false, "hide"]]],
+    ["pen", [[false, "off"], [true, "on"]]],
+    ["captions", [["off", "off"], ["en", "en"], ["ja", "ja"], ["both", "both"]]],
+    ["trigger", [["faced", "faced"], ["click", "click"]]],
+    ["loop", [[false, "off"], [true, "on"]]],
+    ["finish", [["clean", "clean"], ["construction", "construction"]]],
   ];
-  panel.innerHTML =
-    `<h2>${bi("How crests draw", "描き方の設定")}</h2>` +
-    rows
-      .map(
-        ([name, en, ja, options]) =>
-          `<div class="set-row"><div class="set-name">${bi(en, ja)}</div><div class="seg" role="radiogroup" aria-label="${en} ${ja}" data-name="${name}">` +
-          options.map(([value, oen, oja]) => `<button type="button" role="radio" data-value='${JSON.stringify(value)}'>${bi(oen, oja)}</button>`).join("") +
-          `</div></div>`,
-      )
-      .join("") +
-    [["ink", "Ink", "墨の色", inks], ["paper", "Paper", "紙の色", papers]]
-      .map(
-        ([name, en, ja, list]) =>
-          `<div class="set-row"><div class="set-name">${bi(en, ja)}</div><div class="seg swatches" role="radiogroup" aria-label="${en} ${ja}" data-name="${name}">` +
-          list.map((o, i) => `<button type="button" role="radio" data-value="${i}" title="${o.en} ${o.ja}" aria-label="${o.en} ${o.ja}" style="--swatch:${o.color}"></button>`).join("") +
-          `</div></div>`,
-      )
-      .join("");
+  const swatch = (area, key) => (area === "ink" ? t(`ink.${key}`) : t(`paper.${key}`));
+  const optionKey = (name, option) => (option === "on" || option === "off") && name !== "captions" ? `settings.${option}` : `settings.${name}.${option}`;
+  const build = () => {
+    panel.innerHTML =
+      `<h2>${t("settings.title")}</h2>` +
+      rows
+        .map(
+          ([name, options]) =>
+            `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
+            options.map(([value, option]) => `<button type="button" role="radio" data-value='${JSON.stringify(value)}'>${t(optionKey(name, option))}</button>`).join("") +
+            `</div></div>`,
+        )
+        .join("") +
+      [["ink", inks, "ink"], ["paper", papers, "paper"]]
+        .map(
+          ([name, list, area]) =>
+            `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg swatches" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
+            list.map((o, i) => `<button type="button" role="radio" data-value="${i}" title="${swatch(area, o.key)}" aria-label="${swatch(area, o.key)}" style="--swatch:${o.color}"></button>`).join("") +
+            `</div></div>`,
+        )
+        .join("");
+    sync();
+  };
   const sync = () => {
     for (const group of panel.querySelectorAll(".seg"))
       for (const b of group.children) b.setAttribute("aria-checked", String(JSON.parse(b.dataset.value) === settings.get()[group.dataset.name]));
@@ -492,37 +528,41 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
   });
   document.addEventListener("pointerdown", (event) => !panel.hidden && !panel.contains(event.target) && !button.contains(event.target) && toggle(false));
   document.addEventListener("keydown", (event) => event.key === "Escape" && toggle(false));
+  onLang(build);
   toggle(false);
-  sync();
+  build();
 }
 
 // ---------- the sign-in placeholder ----------
 
 export function mountSignIn(button, dialog) {
-  dialog.innerHTML = `<form method="dialog" class="signin">
-    <h2>${bi("Sign in", "ログイン")}</h2>
-    <p>${bi("Sign-in is coming soon.", "ログインは準備中です。")}</p>
-    <p>${bi("For now, your crest book and your likes are kept in this browser only.", "いまのところ、紋帳といいねはこのブラウザの中だけに保存されます。")}</p>
-    <button class="btn">${bi("Close", "閉じる")}</button></form>`;
+  const build = () =>
+    (dialog.innerHTML = `<form method="dialog" class="signin">
+    <h2>${t("chrome.signIn")}</h2>
+    <p>${t("signin.soon")}</p>
+    <p>${t("signin.local")}</p>
+    <button class="btn">${t("chrome.close")}</button></form>`);
+  onLang(build);
+  build();
   button.addEventListener("click", () => dialog.showModal());
   dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
 }
 
 // ---------- the directory: a museum sign board, a list, and a search ----------
 
-/** `halls` are the wings that are not chapters: { id, mark, ja, en, note, tags: [{ go, html }] }. A row's `data-go` is where it leads. */
-export function mountFinder(dialog, cat, { halls = [], onGo }) {
-  let view = "sign", chapter = cat.chapters[0].id, query = "", here = null;
+/** `halls()` gives the wings that are not chapters: { id, mark, name, note, tags: [{ go, html }] }. A row's `data-go` is where it leads. */
+export function mountFinder(dialog, cat, { halls = () => [], onGo }) {
+  let view = prefs.get("finder", "sign") === "list" ? "list" : "sign", chapter = cat.chapters[0].id, query = "", here = null;
   dialog.innerHTML = `<div class="finder">
     <header class="finder-head">
-      <h2><b lang="ja">館内案内</b><span>Directory</span></h2>
-      <input type="search" class="finder-search" placeholder="Search: name, reading, romaji　名前・読み・ローマ字" aria-label="Search crests 紋をさがす" />
-      <div class="views" role="group" aria-label="View 表示">
-        <button type="button" data-view="sign">${bi("Sign", "案内板")}</button><button type="button" data-view="list">${bi("List", "一覧")}</button>
+      <h2><b></b></h2>
+      <input type="search" class="finder-search" />
+      <div class="views" role="group">
+        <button type="button" data-view="sign"></button><button type="button" data-view="list"></button>
       </div>
-      <button type="button" class="finder-close" aria-label="Close 閉じる">×</button>
+      <button type="button" class="finder-close">×</button>
     </header>
-    <nav class="chips" aria-label="Wings 棟"></nav>
+    <nav class="chips"></nav>
     <p class="finder-lead"></p>
     <div class="register"></div>
   </div>`;
@@ -530,62 +570,77 @@ export function mountFinder(dialog, cat, { halls = [], onGo }) {
   const lead = dialog.querySelector(".finder-lead");
   const register = dialog.querySelector(".register");
   const search = dialog.querySelector(".finder-search");
+  const words = () => {
+    dialog.querySelector("h2 b").textContent = t("chrome.directory");
+    search.placeholder = t("finder.search");
+    search.setAttribute("aria-label", t("finder.searchLabel"));
+    const views = dialog.querySelector(".views");
+    views.setAttribute("aria-label", t("finder.view"));
+    views.querySelector("[data-view=sign]").textContent = t("finder.sign");
+    views.querySelector("[data-view=list]").textContent = t("finder.list");
+    const close = dialog.querySelector(".finder-close");
+    close.setAttribute("aria-label", t("chrome.close"));
+    close.title = t("chrome.close");
+    chips.setAttribute("aria-label", t("finder.wings"));
+  };
   const range = (c) => `${pad(c.families[0].no)}–${pad(c.families.at(-1).no)}`;
   const row = (go, inner, cls = "") => `<div class="row${cls}" role="button" tabindex="0" data-go="${go}">${inner}</div>`;
+  const desc = (text) => (text ? `<span class="desc">${esc(text)}</span>` : "");
   const crestRow = (id) => {
     const n = cat.name(id);
     const f = cat.family[cat.familyOf[id]];
-    return row(`${f.id}/${id}`, `${mark(id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.en)}</span><span class="row-n"><i>${pad(f.no)}</i> <span lang="ja">${esc(f.ja)}</span></span>`);
+    return row(`${f.id}/${id}`, `${mark(id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.desc)}</span><span class="row-n"><i>${pad(f.no)}</i> <span lang="ja">${esc(f.ja)}</span></span>`);
   };
   const crestList = (ids) => {
     register.className = "register crests";
     register.innerHTML = ids.map(crestRow).join("");
   };
   const hall = (h) =>
-    `<section class="wing wing-hall"><header><b lang="ja">${h.mark}</b><span class="ja" lang="ja">${h.ja}</span><span class="en">${h.en}</span><small>${h.note}</small></header><div class="wing-rooms">` +
-    h.tags.map((t) => row(t.go, t.html, t.go === here ? " tag here" : " tag")).join("") +
+    `<section class="wing wing-hall"><header><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span><small>${h.note}</small></header><div class="wing-rooms">` +
+    h.tags.map((tag) => row(tag.go, tag.html, tag.go === here ? " tag here" : " tag")).join("") +
     `</div></section>`;
   const render = () => {
     for (const b of dialog.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view && !query));
     const listing = view === "list" && !query;
+    const wings = halls();
     chips.hidden = !listing;
     chips.innerHTML = !listing
       ? ""
-      : cat.chapters.map((c) => `<button type="button" class="chip" data-chapter="${c.id}" aria-pressed="${c.id === chapter}"><b>${c.no}</b><span class="ja" lang="ja">${c.ja}</span><span class="en">${c.en}</span></button>`).join("") +
-        halls.map((h) => `<button type="button" class="chip" data-chapter="${h.id}" aria-pressed="${h.id === chapter}"><b lang="ja">${h.mark}</b><span class="ja" lang="ja">${h.ja}</span><span class="en">${h.en}</span></button>`).join("");
-    const aHall = halls.find((h) => h.id === chapter);
+      : cat.chapters.map((c) => `<button type="button" class="chip" data-chapter="${c.id}" aria-pressed="${c.id === chapter}"><b>${c.no}</b><span class="nm">${esc(cat.chapterName(c))}</span></button>`).join("") +
+        wings.map((h) => `<button type="button" class="chip" data-chapter="${h.id}" aria-pressed="${h.id === chapter}"><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span></button>`).join("");
+    const aHall = wings.find((h) => h.id === chapter);
     if (query) {
       const q = query.toLowerCase().replace(/[\s-]+/g, "");
       const hits = Object.keys(cat.crests).filter((id) => {
         const [en, ja, reading] = cat.crests[id];
-        return [id, en, ja, reading, cat.family[cat.familyOf[id]].en].some((s) => s.toLowerCase().replace(/[\s-]+/g, "").includes(q));
+        return [id, en, ja, reading, cat.family[cat.familyOf[id]].en, cat.name(id).desc].some((s) => s.toLowerCase().replace(/[\s-]+/g, "").includes(q));
       });
-      lead.innerHTML = bi(`${hits.length} crests found`, `${hits.length}件`);
+      lead.textContent = t("finder.found", { n: hits.length });
       crestList(hits.slice(0, 90));
     } else if (view === "sign") {
-      lead.innerHTML = `<span class="legend"><i class="dot"></i>${bi("You are here", "現在地")}</span>${bi("Choose a gallery.", "行きたい展示室をえらんでください。")}`;
+      lead.innerHTML = `<span class="legend"><i class="dot"></i>${t("finder.here")}</span>${t("finder.choose")}`;
       register.className = "register board";
       register.innerHTML =
         cat.chapters
           .map(
             (c) =>
-              `<section class="wing"><header><b>${c.no}</b><span class="ja" lang="ja">${c.ja}</span><span class="en">${c.en}</span><small>${range(c)}</small></header><div class="wing-rooms">` +
-              c.families.map((f) => row(f.id, `<i>${pad(f.no)}</i><span lang="ja">${esc(f.ja)}</span><span class="en">${esc(f.en)}</span>`, f.id === here ? " tag here" : " tag")).join("") +
+              `<section class="wing"><header><b>${c.no}</b><span class="nm">${esc(cat.chapterName(c))}</span><small>${range(c)}</small></header><div class="wing-rooms">` +
+              c.families.map((f) => row(f.id, `<i>${pad(f.no)}</i><span lang="ja">${esc(f.ja)}</span>${desc(cat.familyDesc(f))}`, f.id === here ? " tag here" : " tag")).join("") +
               `</div></section>`,
           )
           .join("") +
-        halls.map(hall).join("") +
-        `<section class="wing wing-hall"><header><b lang="ja">帳</b><span class="ja" lang="ja">紋帳</span><span class="en">Your crest book</span></header><div class="wing-rooms">${row("book", `<i>${book.list().length}</i>${bi("Open your book", "紋帳をひらく")}`, " tag")}</div></section>`;
+        wings.map(hall).join("") +
+        `<section class="wing wing-hall"><header><b lang="ja">${MARKS.book}</b><span class="nm">${t("finder.book")}</span></header><div class="wing-rooms">${row("book", `<i>${book.list().length}</i>${t("finder.openBook")}`, " tag")}</div></section>`;
     } else if (aHall) {
-      lead.innerHTML = bi(aHall.en, aHall.ja);
+      lead.textContent = aHall.name;
       register.className = "register board";
       register.innerHTML = hall(aHall);
     } else {
       const c = cat.chapter[chapter];
       const total = c.families.reduce((sum, f) => sum + f.crests.length, 0);
-      lead.innerHTML = bi(`Wing ${c.no}, ${c.en}: galleries ${range(c)}, ${total} crests`, `第${c.no}棟 ${c.ja}：展示室 ${range(c)}、${total}種`);
+      lead.textContent = t("finder.wing", { no: c.no, name: cat.chapterName(c), range: range(c), total });
       register.className = "register";
-      register.innerHTML = c.families.map((f) => row(f.id, `${mark(f.base)}<span class="row-ja" lang="ja">${esc(f.ja)}<small>${esc(f.reading)}</small></span><span class="row-en">${esc(f.en)}</span><span class="row-n"><i>${pad(f.no)}</i></span>`)).join("");
+      register.innerHTML = c.families.map((f) => row(f.id, `${mark(f.base)}<span class="row-ja" lang="ja">${esc(f.ja)}<small>${esc(f.reading)}</small></span><span class="row-en">${esc(cat.familyDesc(f))}</span><span class="row-n"><i>${pad(f.no)}</i></span>`)).join("");
     }
     register.scrollTop = 0;
     fillMarks(register);
@@ -601,6 +656,7 @@ export function mountFinder(dialog, cat, { halls = [], onGo }) {
     const b = event.target.closest("[data-view]");
     if (!b) return;
     view = b.dataset.view;
+    prefs.set("finder", view);
     query = search.value = "";
     render();
   });
@@ -620,13 +676,18 @@ export function mountFinder(dialog, cat, { halls = [], onGo }) {
   for (const type of ["click", "dblclick", "keydown"]) register.addEventListener(type, choose);
   dialog.querySelector(".finder-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+  words();
+  onLang(() => {
+    words();
+    if (dialog.open) render();
+  });
   return {
     /** `at` is the `go` of the room the visitor stands in; `chapterId` the wing to show in the list. */
     open(at, chapterId) {
       here = at ?? null;
       if (chapterId) chapter = chapterId;
       query = search.value = "";
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       render();
     },
   };

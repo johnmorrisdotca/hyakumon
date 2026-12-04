@@ -6,7 +6,7 @@ John chose this concept. This file covers what was added to it. The first round,
 python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
 ```
 
-Addresses: `#kiri`, `#kiri/gosan-no-kiri`, `#tower/7`, `#samurai/2`, `#pavilion`, `#pavilion/1`, `#credits`, `#works`, and `/mon/<id>` for one crest (see the last section).
+Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/directory`, `/credits`, `/works`, and `/mon/<id>` for one crest. Old `#room/crest` links are taken to their paths. Serve it with `node concepts/2/scripts/serve.mjs <port>` after `python3 scripts/release.py`.
 
 ## Works in a sandboxed frame
 
@@ -179,6 +179,9 @@ After the tower: seven rooms, a little more formal (a dark rail on the walls, a 
 | `halls.js`, `scripts/make-halls.mjs` | The tower's 100 and the houses, and the script that writes them |
 | `pages.js`, `works.js`, `scripts/make-works.mjs` | The credits and Other works pages, the list of works, and the script that writes it |
 | `catalogue.js` | Chapters, families and, for each crest, its names, number, score and meter from the manifest |
+| `i18n/` | `languages.js` (the eight registered languages, two on), `index.js` (`t`, `setLang`, `describe`), one file of phrases per language (`en.js`, `ja.js`), `pseudo.js` (a long-text test language, not released) |
+| `picker.js`, `store.js`, `names.js`, `plan.js` | The language chooser; the one record of a visitor's choices; the names and kanji marks that are the same in every language; how the Samurai houses are split between rooms |
+| `scripts/check-i18n.mjs` | Fails on a gap in a language or a string left in the code; run by `scripts/release.py` |
 
 ## Not done, or not checked
 
@@ -198,6 +201,9 @@ After the tower: seven rooms, a little more formal (a dark rail on the walls, a 
 | 紋帳に入れました / 紋帳から外しました | Kept in your crest book / Taken out of your crest book |
 | 紋帳をひらく / 紋帳にもどる | Open your book / Back to your book |
 | まだ白紙です | (The book is) still blank |
+| 言語 | Language (the chooser's title) |
+| デスクトップ | Desktop (a wallpaper size) |
+| 系統 | family (the label under a crest's family on its poster) |
 | 気に入った紋のリボンを押すと、ここに書きこまれます。 | Press the ribbon on a crest you want to keep, and it is written in here. |
 | この章には、まだありません。 | Nothing kept in this chapter yet. |
 | ○種 / ○点 | ○ crests kept / ○ works |
@@ -285,7 +291,7 @@ The Japanese word given for each repository name, with the meaning shown: 家紋
 
 ## A link for every crest
 
-- **Address.** Wherever one crest is on show (the entrance sun, a crest's poster, focus mode), the address is that crest's own link, `/mon/<id>`, written with `replaceState` so the back button is not filled. When the view is left the page's own address is back: the entrance's crest, or a wall's `#room/crest`. Walls keep `#room/crest`, and old links to them still work. `cover`, `uncover` and `writeCrest` in `core.js` are the whole of it.
+- **Address.** Wherever one crest is on show (the entrance sun, a crest's poster, focus mode), the address is that crest's own link, `/mon/<id>`, written with `replaceState` so the back button is not filled. When the view is left the page's own address is back: `/`, or a wall's path (`/gallery/<family>/<crest>`). Old `#room/crest` links are taken to their paths. `cover` and `uncover` in `core.js` are the whole of it; the entrance keeps `/`.
 - **Opening a link.** `/mon/<id>` opens that crest's poster, drawing; "Back to the entrance" and Esc lead to the entrance, "See it on the wall" to its wall. An id that is not a crest shows the entrance.
 - **Share.** `shareCrest` in `core.js` shares `https://hyakumon.com/mon/<id>` with the phone's share sheet, or copies it and says "Link copied".
 - **Pages and pictures, made by the release.** `python3 scripts/release.py` copies this folder into `public/` and runs `scripts/make-crest-pages.mjs`: one `public/mon/<id>.html` per crest (its own title, description, canonical address and preview tags) and `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` (1200 × 630, from `/?card=<id>`, the poster without its buttons); it skips pictures that exist, so give `--force` after the poster's look changes, or `--only id,id` for a few.
