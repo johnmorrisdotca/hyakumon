@@ -11,7 +11,11 @@
       ]
     },
     {
-      "source": "/(.*)\\.(css|js|json|svg|png|webp|woff2|txt|xml)",
+      "source": "/(.*)\\.(css|js|json)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/(.*)\\.(svg|png|webp|woff2|txt|xml)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     },
     {
