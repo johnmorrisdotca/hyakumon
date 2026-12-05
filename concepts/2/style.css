@@ -706,6 +706,7 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 .langs-grid button { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 4px; text-align: left; font-size: 26px; font-weight: 700; line-height: 1.15; border-bottom: 1px solid var(--ui-line); }
 .langs-grid button::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: transparent; }
 .langs-grid button[aria-checked="true"]::before { background: var(--red); }
+.langs-grid hata-flag { flex: none; height: 18px; box-shadow: 0 0 0 1px var(--ui-line); }
 .langs-grid button:hover, .langs-grid button:focus-visible { background: #141414; color: #fbfaf7; outline: 0; }
 @keyframes lang-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes lang-sheet { from { transform: translateY(100%); } }
