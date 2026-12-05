@@ -138,6 +138,15 @@ const camera = new Camera($("view"), $("rig"), { rate: 5, onSettle: () => arrive
 const near = (yaw) => yaw + 360 * Math.round((camera.to.yaw - yaw) / 360);
 const small = () => camera.w <= 720;
 const piece = (cls, html = "") => el(`<div class="piece ${cls}">${html}</div>`);
+// A wall, the floor or the ceiling. On a phone each is painted small and scaled up, by `k`: at full size and three pixels
+// to the point, one floor is a picture too large for a phone's browser to keep, and the whole room goes blank.
+const LIGHT = matchMedia("(pointer: coarse)").matches;
+function surface(cls, html, spot, k) {
+  if (!LIGHT) return place(piece(cls, html), spot);
+  const node = place(el(`<div class="piece"><div class="${cls}" style="width:${spot.w}px;height:${spot.h}px;zoom:${1 / k}">${html}</div></div>`), { ...spot, w: spot.w / k, h: spot.h / k });
+  node.style.transform += ` scale(${k})`;
+  return node;
+}
 const wait = (ms) => new Promise((done) => setTimeout(done, reduced.matches ? 0 : ms));
 
 // ---------- what is written beside a work, and under it in the strip ----------
@@ -170,8 +179,8 @@ function buildRoom(next, id, closer) {
   world.innerHTML = "";
   world.className = room.kind;
   const { layout } = room;
-  for (const wall of Object.values(WALLS)) world.append(place(piece("wall"), { ...at(wall, 0, 0, MID), w: HALF * 2, h: FLOOR - TOP }));
-  world.append(place(piece("floor", `<span class="floor-mark" lang="ja">${room.floorMark}</span>`), { y: FLOOR, rx: 90, w: HALF * 2, h: HALF * 2 }), place(piece("ceiling"), { y: TOP, rx: 90, w: HALF * 2, h: HALF * 2 }));
+  for (const wall of Object.values(WALLS)) world.append(surface("wall", "", { ...at(wall, 0, 0, MID), w: HALF * 2, h: FLOOR - TOP }, 2));
+  world.append(surface("floor", `<span class="floor-mark" lang="ja">${room.floorMark}</span>`, { y: FLOOR, rx: 90, w: HALF * 2, h: HALF * 2 }, 4), surface("ceiling", "", { y: TOP, rx: 90, w: HALF * 2, h: HALF * 2 }, 4));
 
   const tall = room.kind !== "gallery";
   works = room.works.map((data, index) => {
