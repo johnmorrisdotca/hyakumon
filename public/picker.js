@@ -2,6 +2,8 @@
 // Any element with [data-lang-button] is such a control. The panel is a dialog, so Esc and a click outside close it.
 import { languages, lang, onLang, setLang, shortName, t } from "./i18n/index.js";
 
+const FLAGS = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hata@1.33.0/dist/element-define.js";
+
 const GLOBE = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg>`;
 
 /** The inside of a control: a small globe and the current language's short name. */
@@ -12,7 +14,7 @@ export function mountLanguage(dialog) {
     dialog.innerHTML = `<div class="langs">
       <header><h2>${t("lang.title")}</h2><button type="button" class="langs-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
       <div class="langs-grid" role="radiogroup" aria-label="${t("lang.title")}">${languages()
-        .map((l) => `<button type="button" role="radio" lang="${l.code}" data-code="${l.code}" aria-checked="${l.code === lang()}"><span>${l.name}</span></button>`)
+        .map((l) => `<button type="button" role="radio" lang="${l.code}" data-code="${l.code}" aria-checked="${l.code === lang()}"><hata-flag code="${l.flag}" shape="4:3" aria-hidden="true"></hata-flag><span>${l.name}</span></button>`)
         .join("")}</div>
     </div>`;
   };
@@ -26,6 +28,7 @@ export function mountLanguage(dialog) {
   };
   document.addEventListener("click", (event) => {
     if (!event.target.closest?.("[data-lang-button]") || dialog.open) return;
+    import(FLAGS);
     build();
     dialog.showModal();
     dialog.querySelector("[aria-checked=true]")?.focus();

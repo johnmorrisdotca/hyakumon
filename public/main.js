@@ -197,14 +197,15 @@ function buildRoom(next, id, closer) {
     const wall = WALLS[side];
     const target = beyond(room, step);
     const stairs = room.kind === "tower" && target.kind === "tower";
-    const spot = at(wall, pos, 1, FLOOR - 218);
+    const spot = at(wall, pos, 3, FLOOR - 218);
     const node = place(piece(stairs ? `door stairs ${step > 0 ? "up" : "down"}` : "door"), { ...spot, w: 250, h: 436 });
     const out = room.inside && !target.inside;
     const words = out ? t("door.out") : stairs ? t(step > 0 ? "door.up" : "door.down") : t(step > 0 ? "door.next" : "door.previous");
     const sign = piece("sign", `<b>${stairs ? (step > 0 ? "↑" : "↓") : step > 0 ? "→" : "←"} ${target.no}</b><span class="ja"${target.titleLang ? ` lang="${target.titleLang}"` : ""}>${esc(target.title())}</span>${desc(target.desc())}<span>${words}</span>`);
-    world.append(node, place(sign, layout.signAbove ? { ...at(wall, pos + 30, 2, FLOOR - 436 - 60), w: 300, h: 104 } : { ...at(wall, pos - Math.sign(pos) * 232, 2, WORK_Y + 54), w: 184, h: 118 }));
+    world.append(node, place(sign, layout.signAbove ? { ...at(wall, pos + 30, 4, FLOOR - 436 - 60), w: 300, h: 104 } : { ...at(wall, pos - Math.sign(pos) * 232, 4, WORK_Y + 54), w: 184, h: 118 }));
     node.dataset.door = name;
-    return { kind: "door", name, node, wall, step, target, stairs, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
+    sign.dataset.door = name;
+    return { kind: "door", name, node, sign, wall, step, target, stairs, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
   });
 
   if (room.kind === "hall") {
@@ -654,6 +655,8 @@ const release = (event) => {
     if (work === faced && (work.player.hurry() || work.player.finish())) return;
     return work === faced && close ? undefined : face(work, true);
   }
+  const sign = hit.closest?.(".sign[data-door]");
+  if (sign) return face(doors.find((d) => d.sign === sign), close || small());
   const door = hit.closest?.(".door, .front");
   if (door) return through(doors.find((d) => d.node === door));
   if (close && aim) face(aim, false);

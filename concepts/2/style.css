@@ -62,6 +62,7 @@
 
 .door { cursor: pointer; background: linear-gradient(90deg, rgb(0 0 0 / 0.16), transparent 16%, transparent 84%, rgb(0 0 0 / 0.16)), linear-gradient(180deg, #d9d6cf, #ecebe7 55%, #dedbd4 88%, #c9c6bf 88.2%, #d6d3cc); box-shadow: 0 0 0 3px #fbfaf7, 0 0 0 4px rgb(0 0 0 / 0.2); }
 .sign { display: grid; align-content: end; justify-items: start; gap: 2px; color: #141414; font-size: 10.5px; line-height: 1.35; letter-spacing: 0.04em; }
+.sign[data-door] { cursor: pointer; }
 .sign b { white-space: nowrap; font-size: 40px; line-height: 1; font-weight: 800; color: var(--red); letter-spacing: 0; }
 .sign .ja { font-size: 22px; font-weight: 700; }
 
