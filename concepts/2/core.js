@@ -1,14 +1,14 @@
 // The parts under the gallery: the crest package, the catalogue, settings, likes, the directory and the camera.
 // Everything runs in the browser. Nothing is fetched and no remote image is used: the only requests are
 // module imports of the package's own files from the CDN, so the page also works inside a sandboxed frame.
-import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/animate.js";
-import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/load.js";
+import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.1.0/dist/animate.js";
+import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.1.0/dist/load.js";
 import catalogue from "./catalogue.js";
-import { describe, lang, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
+import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { prefs } from "./store.js";
 import { BRAND, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 
-export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.0.0/dist/";
+export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.1.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 export const el = (html) => {
@@ -420,7 +420,7 @@ export class Player {
       while (i + 1 < times.length && times[i + 1] <= t && !(keep && i + 1 > lastBeforeRubOut(source))) i++;
       if (i !== last && i >= 0) {
         last = i;
-        this.onCaption?.({ i: i + 1, n: times.length, en: stepCaption(source.steps[i], source, "en"), ja: stepCaption(source.steps[i], source, "ja") });
+        this.onCaption?.({ i: i + 1, n: times.length, own: stepCaption(source.steps[i], source, lang() === "ja" ? "en" : lang()), ja: stepCaption(source.steps[i], source, "ja") });
       }
       if (keep && t >= total) {
         clearInterval(this.clock);
@@ -440,8 +440,8 @@ export class Player {
   }
 }
 
-/** A step's caption in the visitor's language: Japanese for Japanese, and the package's English for every other language until it has more. */
-export const captionText = (caption) => (lang() === "ja" ? caption.ja : caption.en);
+/** A step's caption in the visitor's language. `own` is that language's line, or the English one for a Japanese visitor, who has `ja`. */
+export const captionText = (caption) => (lang() === "ja" ? caption.ja : caption.own);
 
 /** Writes a step's caption into an element, in the languages the settings ask for. */
 export function showCaption(target, caption, settings) {
@@ -453,7 +453,7 @@ export function showCaption(target, caption, settings) {
   target.hidden = false;
   target.innerHTML =
     `<span class="cap-n">${caption.i}<i>/</i>${caption.n}</span>` +
-    (mode !== "ja" ? `<span class="cap-en">${esc(caption.en)}</span>` : "") +
+    (mode !== "ja" ? `<span class="cap-en">${esc(caption.own)}</span>` : "") +
     (mode !== "en" ? `<span class="cap-ja" lang="ja">${esc(caption.ja)}</span>` : "");
 }
 
@@ -505,6 +505,8 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
   ];
   const swatch = (area, key) => (area === "ink" ? t(`ink.${key}`) : t(`paper.${key}`));
   const optionKey = (name, option) => (option === "on" || option === "off") && name !== "captions" ? `settings.${option}` : `settings.${name}.${option}`;
+  // The step notes' first line is in the visitor's own language, so outside English and Japanese that button carries the language's name.
+  const label = (name, option) => (name === "captions" && option === "en" && !["en", "ja"].includes(lang()) && languages().find((l) => l.code === lang())?.name) || t(optionKey(name, option));
   const build = () => {
     panel.innerHTML =
       `<h2>${t("settings.title")}</h2>` +
@@ -512,7 +514,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
         .map(
           ([name, options]) =>
             `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
-            options.map(([value, option]) => `<button type="button" role="radio" data-value='${JSON.stringify(value)}'>${t(optionKey(name, option))}</button>`).join("") +
+            options.map(([value, option]) => `<button type="button" role="radio" data-value='${JSON.stringify(value)}'>${label(name, option)}</button>`).join("") +
             `</div></div>`,
         )
         .join("") +
