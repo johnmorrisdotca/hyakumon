@@ -550,7 +550,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .p-number > span { grid-column: 1 / -1; }
 .p-number > span:nth-of-type(1) { margin-top: 6px; text-transform: uppercase; }
 .p-number [lang="ja"] { font-family: var(--ui-font-ja); letter-spacing: 0.04em; }
-.crest-poster .p-number { top: auto; bottom: 96px; }
+.crest-poster .p-number { top: auto; bottom: 96px; z-index: 1; }
 .crest-poster .p-note { right: 40px; }
 @media (max-width: 720px) {
   .p-number { order: 1; align-self: flex-end; grid-template-columns: auto auto auto auto; align-items: baseline; column-gap: 8px; margin-top: -4px; }

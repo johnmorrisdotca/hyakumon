@@ -205,7 +205,8 @@ function buildRoom(next, id, closer) {
     world.append(node, place(sign, layout.signAbove ? { ...at(wall, pos + 30, 4, FLOOR - 436 - 60), w: 300, h: 104 } : { ...at(wall, pos - Math.sign(pos) * 232, 4, WORK_Y + 54), w: 184, h: 118 }));
     node.dataset.door = name;
     sign.dataset.door = name;
-    return { kind: "door", name, node, sign, wall, step, target, stairs, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
+    // w, h and cy frame the door with its sign when it is walked up to
+    return { kind: "door", name, node, sign, wall, step, target, stairs, w: 700, h: 520, cy: FLOOR - 230, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
   });
 
   if (room.kind === "hall") {
@@ -237,13 +238,13 @@ function buildRoom(next, id, closer) {
 
 function face(target, closer = close, instant = false) {
   aim = target;
-  close = closer && target.kind === "work";
+  close = closer && target.w !== undefined;
   leave(target);
   if (!close) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(target.yaw) }, instant);
   const top = 70, bottom = small() ? 160 : 130;
   const space = Math.max(200, camera.h - top - bottom);
   const distance = Math.min(HALF * 2 - 160, Math.max((target.h * 1.12 * camera.p) / space, (target.w * camera.p) / (camera.w * 0.84)));
-  camera.go({ x: target.x + target.wall.nx * distance, z: target.z + target.wall.nz * distance, y: WORK_Y - ((top + space / 2 - camera.h / 2) * distance) / camera.p, pitch: 0, yaw: near(target.wall.yaw) }, instant);
+  camera.go({ x: target.x + target.wall.nx * distance, z: target.z + target.wall.nz * distance, y: (target.cy ?? WORK_Y) - ((top + space / 2 - camera.h / 2) * distance) / camera.p, pitch: 0, yaw: near(target.wall.yaw) }, instant);
 }
 
 function leave(keep) {
@@ -579,8 +580,8 @@ function toggleConstruction() {
   showConstruction(shown);
 }
 $("show-construction").addEventListener("click", toggleConstruction);
-// a double click on the work in front draws it again
-$("view").addEventListener("dblclick", (event) => faced && event.target.closest?.(".work") === faced.node && act("again"));
+// a double click on the work in front draws it again (the view holds the pointer, so the work is found under it)
+$("view").addEventListener("dblclick", (event) => faced && document.elementFromPoint(event.clientX, event.clientY)?.closest(".work") === faced.node && act("again"));
 $("again").addEventListener("click", () => act("again"));
 $("back").addEventListener("click", () => act("enter"));
 $("name").addEventListener("click", () => (faced ?? aim)?.kind === "work" && face(faced ?? aim, true));
@@ -654,7 +655,7 @@ const release = (event) => {
     return work === faced && close ? undefined : face(work, true);
   }
   const sign = hit.closest?.(".sign[data-door]");
-  if (sign) return face(doors.find((d) => d.sign === sign), close || small());
+  if (sign) return face(doors.find((d) => d.sign === sign), true);
   const door = hit.closest?.(".door, .front");
   if (door) return through(doors.find((d) => d.node === door));
   if (close && aim) face(aim, false);
