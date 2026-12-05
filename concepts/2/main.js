@@ -10,8 +10,6 @@ import { lang, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { MARKS } from "./names.js";
 import { samuraiBays } from "./plan.js";
 
-const GUIDES_ICON = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1"/><path d="M2.5 10h15M10 2.5v15"/></svg>`;
-
 const INKS = [
   { key: "black", color: "#141414" },
   { key: "red", color: "#d3281d" },
@@ -182,7 +180,7 @@ function buildRoom(next, id, closer) {
     // in the pavilion a work is a hanging scroll, or the round window
     const [w, h] = room.kind !== "pavilion" ? [FRAME, FRAME] : data.round ? [430, 430] : [240, 372];
     const spot = at(wall, pos, 4, WORK_Y);
-    const node = place(piece(data.round ? "work window" : "work", `<div class="mat"><div class="sheet"><div class="crest"></div></div><button type="button" class="frame-guides" tabindex="-1" aria-pressed="false" aria-label="${t("strip.construction")}" title="${t("strip.construction")}">${GUIDES_ICON}</button></div>`), { ...spot, w, h });
+    const node = place(piece(data.round ? "work window" : "work", `<div class="mat"><div class="sheet"><div class="crest"></div></div></div>`), { ...spot, w, h });
     const work = { ...data, kind: "work", index, node, wall, w, h, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
     node.dataset.index = index;
     const height = tall ? 190 : 140;
@@ -255,7 +253,7 @@ function leave(keep) {
   if (faced.player.state === "playing") faced.player.still();
   faced = null;
   shown = settings.get().finish === "construction";
-  markShown();
+  $("show-construction").setAttribute("aria-pressed", String(shown));
   $("name").innerHTML = "";
   $("name").hidden = true;
   $("caption").hidden = true;
@@ -272,7 +270,6 @@ function arrive() {
   if (work === faced) return;
   leave();
   faced = work;
-  markShown();
   work.node.classList.add("is-faced");
   // stepped up close, the label says its complexity in full; from the middle of the room it keeps to the thin bar
   work.label.classList.toggle("near", close);
@@ -338,7 +335,7 @@ function act(name) {
   if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim, !close);
   if (name === "up") return openGrid();
   if (name === "back" && aim && close) return face(aim, false);
-  if (name === "again") { shown = settings.get().finish === "construction"; markShown(); return faced?.player.play(); }
+  if (name === "again") { shown = settings.get().finish === "construction"; $("show-construction").setAttribute("aria-pressed", String(shown)); return faced?.player.play(); }
   if (name === "construction") return toggleConstruction();
   if (name === "grid") return openGrid();
   if (name === "big") return openBig();
@@ -573,21 +570,17 @@ $("strip").addEventListener("click", (event) => {
   const b = event.target.closest("[data-act]");
   if (b) act(b.dataset.act);
 });
-// the construction: the finished crest with every guide still on the paper, shown or hidden by the button in the frame, the one in the strip, or C.
+// the construction: the finished crest with every guide still on the paper, shown or hidden by the button in the strip, or C.
 const showConstruction = (on) => faced?.player.showConstruction(on);
 function toggleConstruction() {
   if (!faced) return;
   shown = !shown;
-  markShown();
+  $("show-construction").setAttribute("aria-pressed", String(shown));
   showConstruction(shown);
 }
 $("show-construction").addEventListener("click", toggleConstruction);
-function markShown() {
-  $("show-construction").setAttribute("aria-pressed", String(shown));
-  for (const work of works) work.node.querySelector(".frame-guides")?.setAttribute("aria-pressed", String(work === faced && shown));
-}
 // a double click on the work in front draws it again
-$("view").addEventListener("dblclick", (event) => faced && event.target.closest?.(".work") === faced.node && !event.target.closest(".frame-guides") && act("again"));
+$("view").addEventListener("dblclick", (event) => faced && event.target.closest?.(".work") === faced.node && act("again"));
 $("again").addEventListener("click", () => act("again"));
 $("back").addEventListener("click", () => act("enter"));
 $("name").addEventListener("click", () => (faced ?? aim)?.kind === "work" && face(faced ?? aim, true));
@@ -653,7 +646,6 @@ const release = (event) => {
   const hit = document.elementFromPoint(event.clientX, event.clientY) ?? target;
   const label = hit.closest?.(".label");
   if (label) return label.classList.toggle("open");
-  if (faced && hit.closest?.(".frame-guides") && faced.node.contains(hit)) return toggleConstruction();
   const node = hit.closest?.(".work");
   if (node) {
     const work = works[+node.dataset.index];
@@ -704,7 +696,7 @@ settings.on((name) => {
   if (name === "captions" && settings.get().captions === "off") $("caption").hidden = true;
   if (name === "finish") {
     shown = settings.get().finish === "construction";
-    markShown();
+    $("show-construction").setAttribute("aria-pressed", String(shown));
     if (faced && faced.player.state !== "playing") faced.player.still();
     return;
   }
