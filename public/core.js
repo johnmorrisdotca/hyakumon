@@ -154,7 +154,7 @@ const save = (key, value) => {
   }
 };
 
-const DEFAULTS = { speed: 1, guides: true, captions: "auto", trigger: "faced", loop: false, pen: false, finish: "clean", ink: 0, paper: 0 };
+const DEFAULTS = { speed: 1, guides: true, fill: true, captions: "auto", trigger: "faced", loop: false, pen: false, finish: "clean", ink: 0, paper: 0 };
 /** Step notes ("auto" until the visitor chooses) are written in the visitor's language where the package has it: English or Japanese. */
 const captionMode = (chosen) => (chosen === "auto" ? (lang() === "ja" ? "ja" : "en") : chosen);
 
@@ -301,8 +301,9 @@ const lastBeforeRubOut = (c) => {
   while (last >= 0 && c.steps[last].op === "fade") last--;
   return last;
 };
-const constructionSvg = (c) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false });
-const finishedSvg = (c, s) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c) : staticSvg(c, s.still));
+// with `fill` off ("Outline only" in the settings) every shape is drawn as its outline
+const constructionSvg = (c, s) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false, fill: s.fill });
+const finishedSvg = (c, s) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
 
 /** How long the construction lines take to fade in or out when they are shown or hidden, in milliseconds (the same in core.css). */
 const GUIDE_TOGGLE_MS = 900;
@@ -346,7 +347,7 @@ export class Player {
     if (on) {
       if (this.state !== "construction") {
         this.host.classList.add("guides-out");
-        this.host.innerHTML = constructionSvg(c);
+        this.host.innerHTML = constructionSvg(c, this.settings.get());
         this.state = "construction";
         void this.host.offsetWidth;
       }
@@ -355,7 +356,7 @@ export class Player {
       this.host.classList.add("guides-out");
       await pause(GUIDE_TOGGLE_MS);
       if (turn !== this.turn || this.state !== "construction") return true;
-      this.host.innerHTML = staticSvg(c, this.settings.get().still);
+      this.host.innerHTML = staticSvg(c, { ...this.settings.get().still, fill: this.settings.get().fill });
       this.host.classList.remove("guides-out");
       this.state = "still";
     }
@@ -409,7 +410,7 @@ export class Player {
     // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
     const keep = s.finish === "construction" && lastBeforeRubOut(source) < source.steps.length - 1;
     const total = keep ? times[lastBeforeRubOut(source) + 1] : durationOf(source);
-    this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
+    this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
     this.state = "playing";
     const began = performance.now();
     let last = -2;
@@ -423,7 +424,7 @@ export class Player {
       }
       if (keep && t >= total) {
         clearInterval(this.clock);
-        this.host.innerHTML = constructionSvg(source);
+        this.host.innerHTML = constructionSvg(source, s);
         this.state = "still";
         this.onEnd?.();
         if (s.loop) this.again = setTimeout(() => token === this.token && this.play(), 4200);
@@ -495,6 +496,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
   const rows = [
     ["speed", [[0.5, "slow"], [1, "normal"], [2, "fast"]]],
     ["guides", [[true, "show"], [false, "hide"]]],
+    ["fill", [[true, "filled"], [false, "outline"]]],
     ["pen", [[false, "off"], [true, "on"]]],
     ["captions", [["off", "off"], ["en", "en"], ["ja", "ja"], ["both", "both"]]],
     ["trigger", [["faced", "faced"], ["click", "click"]]],
