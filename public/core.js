@@ -304,6 +304,8 @@ const lastBeforeRubOut = (c) => {
 const constructionSvg = (c) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false });
 const finishedSvg = (c, s) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c) : staticSvg(c, s.still));
 
+/** How long the construction lines take to fade in or out when they are shown or hidden, in milliseconds (the same in core.css). */
+const GUIDE_TOGGLE_MS = 900;
 /** How long the wait before a drawing begins is, in milliseconds. */
 const ANTICIPATION = 700;
 let drawings = 0;
@@ -322,6 +324,8 @@ export class Player {
     this.host.classList.remove("anticipate");
     this.host.style.transition = "";
     this.host.style.opacity = "";
+    this.turn = (this.turn ?? 0) + 1;
+    this.host.classList.remove("guides-fade", "guides-out");
   }
   async still() {
     const token = ++this.token;
@@ -336,11 +340,23 @@ export class Player {
     if (this.state !== "still" && this.state !== "construction") return false;
     const c = await construction(this.id);
     if (!c || (this.state !== "still" && this.state !== "construction")) return false;
+    // the lines fade in over the finished crest, and fade out before it is put back
+    const turn = (this.turn = (this.turn ?? 0) + 1);
+    this.host.classList.add("guides-fade");
     if (on) {
-      this.host.innerHTML = constructionSvg(c);
-      this.state = "construction";
+      if (this.state !== "construction") {
+        this.host.classList.add("guides-out");
+        this.host.innerHTML = constructionSvg(c);
+        this.state = "construction";
+        void this.host.offsetWidth;
+      }
+      this.host.classList.remove("guides-out");
     } else {
+      this.host.classList.add("guides-out");
+      await pause(GUIDE_TOGGLE_MS);
+      if (turn !== this.turn || this.state !== "construction") return true;
       this.host.innerHTML = staticSvg(c, this.settings.get().still);
+      this.host.classList.remove("guides-out");
       this.state = "still";
     }
     return true;

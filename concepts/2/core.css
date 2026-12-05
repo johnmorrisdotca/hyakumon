@@ -60,6 +60,8 @@ html.pending body > * { visibility: hidden; }
 
 /* construction lines over a crest: lighter and finer than the package draws them */
 svg > g[class$="-gs"] path, svg > path[opacity=".55"] { stroke-width: 0.6; stroke-opacity: 0.72; }
+.guides-fade > svg > :is(path[opacity=".55"], g, circle, text) { transition: opacity 0.9s ease; }
+.guides-fade.guides-out > svg > :is(path[opacity=".55"], g, circle, text) { opacity: 0; }
 
 /* dialogs */
 dialog { border: 0; padding: 0; color: var(--ui-panel-fg); background: var(--ui-panel); max-width: none; max-height: none; }
