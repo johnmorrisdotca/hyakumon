@@ -44,9 +44,24 @@ try {
   await desktop.locator("#room-plan").waitFor();
   await desktop.keyboard.press("PageUp");
   await desktop.waitForURL(/\/tower\/10(?:\/|\?|$)/);
-  await phone.goto(`${origin}/building?lang=ja`);
-  assert.equal(await phone.locator(".building-title h1").textContent(), "館内図");
-  console.log("Desktop and phone building views saved. Floors, coverage, links, Tower walk and Japanese verified.");
+  for (const [lang, title] of [["ja", "館内図"], ["fr", "Plan du musée"], ["zh-Hans", "馆内导览图"]]) {
+    await phone.goto(`${origin}/building?lang=${lang}`);
+    await phone.locator(".building-plan").waitFor();
+    await phone.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
+    assert.equal(await phone.locator(".building-title h1").textContent(), title);
+    const overflowing = await phone.evaluate(async () => {
+      await document.fonts.ready;
+      const labels = document.querySelectorAll(".building-title > *, .building-drawing-head > *, .building-legend span, .building-side h2, .building-coverage dt");
+      return [document.documentElement, ...labels]
+        .filter((element) => element.scrollWidth > element.clientWidth)
+        .map((element) => element === document.documentElement ? "page" : element.textContent);
+    });
+    assert.deepEqual(overflowing, [], `${lang} labels fit the phone layout`);
+    if (port === 8930) {
+      await phone.screenshot({ path: fileURLToPath(new URL(`../concepts/shots/building-words-${lang}.png`, import.meta.url)), fullPage: true });
+    }
+  }
+  console.log("Desktop and phone building views saved. Floors, coverage, links, Tower walk and localized phone layouts verified.");
 } finally {
   await browser?.close();
   server.close();
