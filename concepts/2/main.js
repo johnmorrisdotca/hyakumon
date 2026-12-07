@@ -6,7 +6,7 @@ import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
-import { lang, numeral, onLang, t, translatePage } from "./i18n/index.js";
+import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { MARKS } from "./names.js";
 import { GALLERY_CAPACITY, museumPlan } from "./plan.js";
 
@@ -118,6 +118,14 @@ const pathOf = (r, id = null) => {
   return r.kind === "gallery" ? `/gallery/${r.go}/${id}` : `${r.path}/${id}`;
 };
 /** The room an address names, with its work: null when it names none. */
+function planPath(r, id) {
+  const params = new URLSearchParams();
+  if (r) params.set("room", r.key);
+  if (r && id) params.set("crest", id);
+  if (linkLanguage) params.set("lang", lang());
+  return params.size ? `/building?${params}` : "/building";
+}
+
 function lookup(pathname) {
   const [first, a, b] = pathname.split("/").filter(Boolean);
   if (first === "gallery") return a ? find(a + (b ? `/${b}` : "")) ?? find(a) : null;
@@ -235,6 +243,7 @@ function buildRoom(next, id, closer) {
     doors.push({ kind: "door", name: "in", node: front, wall: WALLS.n, step: 1, target: inner[0], stairs: false, slides: true, x: 0, z: -HALF + 170, yaw: 0 });
   }
 
+  $("room-plan").href = planPath(room, id);
   $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${esc(room.title())}</span><span class="room-en">${esc([room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
   likes.readRoom(room.works.map((w) => w.id));
   leave();
@@ -277,6 +286,7 @@ function arrive() {
   const turn = (yaw) => Math.abs(((yaw - camera.now.yaw + 540) % 360) - 180);
   const work = close && aim?.kind === "work" ? aim : works.find((w) => turn(w.yaw) < 7 && !close && camera.now.pitch < 10);
   address(pathOf(room, work?.id));
+  $("room-plan").href = planPath(room, work?.id);
   if (!work) return leave();
   if (work === faced) return;
   leave();
@@ -719,6 +729,7 @@ mountSignIn($("open-signin"), $("signin"));
 mountLanguage($("langs"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder"), cat, {
+  planLink: () => planPath(room, current()?.id),
   onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
     { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / 10)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
@@ -924,6 +935,9 @@ onLang(() => {
 
 applyLook();
 syncBookCount();
+$("splash-crest-count").textContent = thousands(cat.count);
+$("splash-gallery-count").textContent = thousands(plan.filter((r) => r.kind === "gallery").length);
+$("splash-wing-count").textContent = thousands(cat.chapters.length);
 document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
 $("enter").addEventListener("click", () => goTo("tomoe"));
 

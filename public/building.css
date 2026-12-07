@@ -1,0 +1,79 @@
+html.has-building, .has-building body { height: auto; min-height: 100%; overflow: auto; }
+.has-building body { background: #f4f2eb; }
+.building-page { width: min(100% - 64px, 1320px); margin: auto; padding-bottom: 40px; }
+.building-header { min-height: 68px; display: flex; align-items: center; gap: 22px; border-bottom: 1px solid #b8b4ab; font-size: 13px; font-weight: 700; }
+.building-header a { color: inherit; text-decoration: none; }
+.building-header a:hover, .building-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.building-header .building-brand { display: grid; place-items: center; width: 38px; height: 38px; margin-right: auto; border-radius: 100%; color: white; background: #bf3127; text-decoration: none; font-size: 12px; }
+.building-header .lang-btn { display: inline-flex; align-items: center; gap: 5px; }
+.building-header .lang-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+.building-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 34px 0 25px; }
+.building-title h1 { margin: 0; font-size: clamp(35px, 5.3vw, 76px); line-height: 0.98; letter-spacing: -0.055em; font-weight: 800; }
+.building-title p { margin: 0 0 3px; color: #4c4943; font-size: 13px; font-variant-numeric: tabular-nums; }
+.building-floors { display: grid; grid-template-columns: repeat(10, minmax(43px, 64px)); gap: 4px; margin: 0 0 14px; overflow-x: auto; padding: 2px 2px 4px; }
+.building-floors button { min-height: 42px; border: 1px solid #c6c1b8; color: #4b4740; background: #f8f6f0; font-weight: 750; font-variant-numeric: tabular-nums; }
+.building-floors button:hover { border-color: #34302b; }
+.building-floors [aria-pressed=true] { background: #272821; border-color: #272821; color: #fff; }
+.building-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: 20px; align-items: start; }
+.building-drawing, .building-side { border: 1px solid #c9c4b7; background: #fbf9f3; }
+.building-drawing-head { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #dedace; padding: 10px 18px; }
+.building-drawing-head h2, .building-side h2 { margin: 0; font-size: 16px; font-weight: 800; }
+.building-drawing-head > span { color: #5a564e; font-size: 12px; font-variant-numeric: tabular-nums; }
+.building-plan { display: block; width: 100%; height: min(58vh, 665px); min-height: 360px; background: #f4f0e4; }
+.building-plan #grid-lines path { fill: none; stroke: #d4cdbb; stroke-width: 0.12; }
+.building-plan #reserve-lines path { fill: none; stroke: #aaa18c; stroke-width: 0.22; }
+.map-room { --fill: #ebe6d6; --line: #8a8476; }
+.map-room polygon { fill: var(--fill); stroke: var(--line); stroke-width: 0.19; }
+a.map-room { cursor: pointer; }
+a.map-room:hover polygon, a.map-room.selected polygon { stroke: #932215; stroke-width: 0.42; fill: #ebad9a; }
+.map-gallery { --fill: #cad4bd; --line: #69775b; }
+.map-tower, .map-samurai, .map-pavilion, .map-hall { --fill: #e4cb99; --line: #8a7148; }
+.map-entrance, .map-book { --fill: #d8dfd5; }
+.map-stair, .map-lift { --fill: #a7aaa0; --line: #56594d; }
+.map-reserve polygon { fill: url(#reserve-lines); }
+.map-code, .map-north text, .map-scale text { fill: #262721; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-weight: 750; }
+.map-north text, .map-scale text { font-size: 1.95px; }
+.map-north path, .map-scale path { fill: none; stroke: #292820; stroke-width: 0.28; }
+.map-outline { fill: none; stroke: #38382f; stroke-width: 0.34; pointer-events: none; }
+.map-door { fill: none; stroke: #fbf9ef; stroke-width: 0.56; pointer-events: none; }
+.map-door.entry { stroke: #bf3127; stroke-width: 0.76; }
+.map-here { fill: #bd2d20; stroke: #fbf9ef; stroke-width: 0.24; pointer-events: none; }
+.building-legend { display: flex; flex-wrap: wrap; padding: 11px 18px; gap: 8px 18px; font-size: 11px; border-top: 1px solid #dedace; }
+.building-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.building-legend i, .building-dot { display: inline-block; width: 10px; height: 10px; }
+.legend-gallery { background: #cad4bd; border: 1px solid #69775b; }
+.legend-reserve { border: 1px solid #aaa18c; background: repeating-linear-gradient(135deg, transparent 0 2px, #aaa18c 2px 3px); }
+.legend-core { background: #a7aaa0; border: 1px solid #56594d; }
+.building-dot { background: #bd2d20; border-radius: 50%; width: 8px; height: 8px; margin-right: 4px; }
+.building-side > * { padding: 16px 16px 18px; }
+.building-side > * + * { border-top: 1px solid #d5d0c2; }
+.building-detail label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 750; }
+.building-detail select { width: 100%; min-height: 42px; margin: 0; padding: 6px 9px; border: 1px solid #b8b4ab; border-radius: 0; font: inherit; font-size: 14px; background: #f8f6f0; color: #292820; }
+.building-room-info { margin: 11px 0; font-size: 12px; }
+.building-open { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 7px 9px; background: #272821; color: white; font-size: 13px; font-weight: 700; text-decoration: none; }
+.building-section { display: block; width: 100%; margin-top: 16px; }
+.building-section path, .building-section rect { stroke: #626458; stroke-width: 0.5; }
+.building-section rect { fill: #d0d4c4; }
+.building-section rect.selected { fill: #ca5242; stroke: #a13c2b; }
+.building-section text { fill: #33342e; font-size: 5.5px; font-weight: 700; }
+.building-coverage dl { margin: 8px 0 0; }
+.building-coverage dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; gap: 10px; }
+.building-coverage dl div + div { border-top: 1px solid #d9d5c7; }
+.building-coverage dt { font-size: 13px; }
+.building-coverage dd { margin: 0; font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+@media (max-width: 790px) {
+  .building-grid { grid-template-columns: 1fr; gap: 12px; }
+  .building-page { width: calc(100% - 28px); }
+  .building-header { min-height: 55px; gap: 15px; }
+  .building-title { display: block; margin: 23px 0 15px; }
+  .building-title p { margin: 9px 0 0; }
+  .building-floors { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 9px; }
+  .building-floors button { min-height: 37px; }
+  .building-drawing-head { min-height: 46px; padding: 8px 12px; }
+  .building-plan { height: min(65vw, 440px); min-height: 250px; }
+  .building-legend { padding: 9px 12px; gap: 6px 10px; }
+  .building-side { display: grid; grid-template-columns: 1fr 1fr; }
+  .building-side .building-detail { grid-column: 1 / -1; }
+  .building-side .building-coverage { border-left: 1px solid #d5d0c2; }
+  .building-side > * { min-width: 0; padding: 13px 12px; }
+}

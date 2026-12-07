@@ -571,7 +571,7 @@ export function mountSignIn(button, dialog) {
 // ---------- the directory: a museum sign board, a list, and a search ----------
 
 /** `halls()` gives the wings that are not chapters: { id, mark, name, note, tags: [{ go, html }] }. A row's `data-go` is where it leads. */
-export function mountFinder(dialog, cat, { halls = () => [], onGo }) {
+export function mountFinder(dialog, cat, { halls = () => [], planLink, onGo }) {
   let view = prefs.get("finder", "sign") === "list" ? "list" : "sign", chapter = cat.chapters[0].id, query = "", here = null;
   dialog.innerHTML = `<div class="finder">
     <header class="finder-head">
@@ -580,6 +580,7 @@ export function mountFinder(dialog, cat, { halls = () => [], onGo }) {
       <div class="views" role="group">
         <button type="button" data-view="sign"></button><button type="button" data-view="list"></button>
       </div>
+      <a class="finder-plan" href="/building"></a>
       <button type="button" class="finder-close">×</button>
     </header>
     <nav class="chips"></nav>
@@ -598,6 +599,7 @@ export function mountFinder(dialog, cat, { halls = () => [], onGo }) {
     views.setAttribute("aria-label", t("finder.view"));
     views.querySelector("[data-view=sign]").textContent = t("finder.sign");
     views.querySelector("[data-view=list]").textContent = t("finder.list");
+    dialog.querySelector(".finder-plan").textContent = t("building.title");
     const close = dialog.querySelector(".finder-close");
     close.setAttribute("aria-label", t("chrome.close"));
     close.title = t("chrome.close");
@@ -621,6 +623,7 @@ export function mountFinder(dialog, cat, { halls = () => [], onGo }) {
     `</div></section>`;
   const render = () => {
     for (const b of dialog.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view && !query));
+    dialog.querySelector(".finder-plan").href = planLink?.() ?? "/building";
     const listing = view === "list" && !query;
     const wings = halls();
     chips.hidden = !listing;

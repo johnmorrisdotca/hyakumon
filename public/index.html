@@ -38,6 +38,7 @@
 
 <!-- two small view controls, out of the way: the whole room as tiles, and this work full screen -->
 <div class="corner" id="corner" hidden>
+  <a id="room-plan" href="/building" data-label="building.title" aria-label="Museum plan" title="Museum plan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v6m2 0v8"/></svg></a>
   <button type="button" id="open-grid" data-label="corner.grid" data-key="G" aria-label="See every crest in this room" title="See every crest in this room (G)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></svg></button>
   <button type="button" id="open-focus" data-label="corner.focus" data-key="." aria-label="Focus mode" title="Focus mode (.)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.6"/></svg></button>
   <button type="button" id="open-big" data-label="corner.full" data-key="F" aria-label="This crest, full screen" title="This crest, full screen (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
@@ -88,9 +89,9 @@
     <p class="p-number" id="home-number" aria-live="off"></p>
     <p class="p-tag"><span data-t="splash.lead">Seeing is believing.</span><span data-t="splash.tag">A hundred crests, each drawn before your eyes with compass and ruler.</span></p>
     <dl class="p-figures">
-      <div><dt>914</dt><dd data-t="splash.crests">crests</dd></div>
-      <div><dt>147</dt><dd data-t="splash.galleries">galleries</dd></div>
-      <div><dt>7</dt><dd data-t="splash.wings">wings</dd></div>
+      <div><dt id="splash-crest-count">1003</dt><dd data-t="splash.crests">crests</dd></div>
+      <div><dt id="splash-gallery-count">208</dt><dd data-t="splash.galleries">galleries</dd></div>
+      <div><dt id="splash-wing-count">7</dt><dd data-t="splash.wings">wings</dd></div>
     </dl>
     <button class="p-note" id="splash-note" type="button" data-title="splash.wall" title="See it on the wall"></button>
     <button class="p-drill" id="drill" type="button"><span data-t="splash.wall">See it on the wall</span> <b aria-hidden="true">→</b></button>
@@ -107,6 +108,9 @@
 <dialog id="page"></dialog>
 <dialog id="signin"></dialog>
 <dialog id="langs"></dialog>
-<script type="module" src="main.js"></script>
+<script type="module">
+  if (/^\/building\/?$/.test(location.pathname)) import("./building-page.js");
+  else import("./main.js");
+</script>
 </body>
 </html>

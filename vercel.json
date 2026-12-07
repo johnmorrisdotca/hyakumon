@@ -30,6 +30,7 @@
     { "source": "/samurai/:path*", "destination": "/" },
     { "source": "/golden/:path*", "destination": "/" },
     { "source": "/book", "destination": "/" },
+    { "source": "/building", "destination": "/" },
     { "source": "/directory", "destination": "/" },
     { "source": "/credits", "destination": "/" },
     { "source": "/works", "destination": "/" }

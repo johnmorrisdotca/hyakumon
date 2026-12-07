@@ -210,5 +210,30 @@ export default {
   "works.demo": "Demo",
 
   // ---- the language chooser
-  "lang.title": "Sprache"
+  "lang.title": "Sprache",
+
+  "building.title": "Museum plan",
+  "building.floors": "Museum floors",
+  "building.totals": "{n} floors · {area} m² gross floor area",
+  "building.elevation": "+{z} m above entrance level",
+  "building.plan": "Floor {floor} plan",
+  "building.section": "Building elevation",
+  "building.north": "N",
+  "building.metres": "{n} m",
+  "building.roomPicker": "Rooms on this floor",
+  "building.openRoom": "Open room",
+  "building.reserve": "Reserved gallery",
+  "building.cores": "Stairs and lifts",
+  "building.coverage": "Collection coverage",
+  "building.onDisplay": "On display",
+  "building.waiting": "Awaiting a gallery",
+  "building.variants": "Variants in the collection",
+  "building.entrance": "Entrance hall",
+  "building.corridor": "Corridor",
+  "building.stair": "Stair",
+  "building.lift": "Lift",
+  "building.storage": "Storage and services",
+  "building.cafe": "Café",
+  "building.shop": "Museum shop",
+  "building.toilets": "Toilets",
 };

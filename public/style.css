@@ -205,8 +205,8 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 
 /* the two small view controls */
 .corner { position: fixed; z-index: 15; right: 16px; bottom: calc(126px + env(safe-area-inset-bottom)); display: grid; gap: 6px; }
-.corner button { width: 34px; height: 34px; display: grid; place-items: center; background: rgb(251 250 247 / 0.9); border: 1px solid rgb(20 20 20 / 0.45); opacity: 0.7; }
-.corner button:hover, .corner button:focus-visible { opacity: 1; border-color: #141414; }
+.corner :is(button, a) { width: 34px; height: 34px; display: grid; place-items: center; background: rgb(251 250 247 / 0.9); border: 1px solid rgb(20 20 20 / 0.45); opacity: 0.7; }
+.corner :is(button, a):is(:hover, :focus-visible) { opacity: 1; border-color: #141414; }
 .corner svg { width: 16px; height: 16px; fill: none; stroke: #141414; stroke-width: 1.4; }
 
 /* the whole room at once */
@@ -719,3 +719,5 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
   .langs-grid button { font-size: 22px; min-height: 58px; }
 }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
+
+.finder-plan { color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }

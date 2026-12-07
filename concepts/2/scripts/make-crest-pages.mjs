@@ -62,6 +62,7 @@ for (const id of ids) {
 // the rooms, as the site's own paths (see pathOf in main.js)
 const rooms = [
   ...museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES).map((room) => room.path),
+  "/building",
   "/credits",
   "/works",
 ];

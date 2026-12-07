@@ -210,5 +210,30 @@ export default {
   "works.demo": "デモ",
 
   // ---- the language chooser
-  "lang.title": "言語"
+  "lang.title": "言語",
+
+  "building.title": "館内図",
+  "building.floors": "館内の階",
+  "building.totals": "全{n}階・延べ床面積 {area} m²",
+  "building.elevation": "入口の床から +{z} m",
+  "building.plan": "{floor}階の平面図",
+  "building.section": "建物の立面図",
+  "building.north": "北",
+  "building.metres": "{n} m",
+  "building.roomPicker": "この階の部屋",
+  "building.openRoom": "部屋へ",
+  "building.reserve": "予備展示室",
+  "building.cores": "階段とエレベーター",
+  "building.coverage": "収蔵品の展示状況",
+  "building.onDisplay": "展示中",
+  "building.waiting": "展示待ち",
+  "building.variants": "収蔵品の異形",
+  "building.entrance": "入口ホール",
+  "building.corridor": "廊下",
+  "building.stair": "階段",
+  "building.lift": "エレベーター",
+  "building.storage": "収蔵庫・設備室",
+  "building.cafe": "カフェ",
+  "building.shop": "ミュージアムショップ",
+  "building.toilets": "トイレ",
 };
