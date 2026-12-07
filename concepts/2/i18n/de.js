@@ -213,7 +213,7 @@ export default {
   "lang.title": "Sprache",
 
   "building.title": "Museum plan",
-  "building.floors": "Museum floors",
+  "building.floors": "Choose a floor",
   "building.totals": "{n} floors · {area} m² gross floor area",
   "building.elevation": "+{z} m above entrance level",
   "building.plan": "Floor {floor} plan",
@@ -227,7 +227,7 @@ export default {
   "building.coverage": "Collection coverage",
   "building.onDisplay": "On display",
   "building.waiting": "Awaiting a gallery",
-  "building.variants": "Variants in the collection",
+  "building.variants": "Crests not in the 1892 book",
   "building.entrance": "Entrance hall",
   "building.corridor": "Corridor",
   "building.stair": "Stair",
