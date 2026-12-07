@@ -1,5 +1,12 @@
 // How the Hall of Samurai's houses are split between its rooms: a house's crests are never split, and a room holds at most eight.
-export function samuraiBays(houses) {
+export function samuraiBays(houses, register) {
+  if (register) {
+    const byName = new Map(houses.map((house) => [house.ja, house]));
+    return register.map((bay) => bay.flatMap((name) => {
+      const house = byName.get(name);
+      return house.crests.map((id) => ({ id, house }));
+    }));
+  }
   const bays = [[]];
   for (const house of houses) {
     if (bays.at(-1).length + house.crests.length > 8) bays.push([]);
@@ -11,13 +18,15 @@ export function samuraiBays(houses) {
 export const GALLERY_CAPACITY = 8;
 export const TOWER_CAPACITY = 10;
 
-export function museumPlan(catalogue, tower, houses, golden, bays = samuraiBays(houses)) {
+export function museumPlan(catalogue, tower, houses, golden, bayHouses) {
+  const bays = samuraiBays(houses, bayHouses);
+  const classics = golden ?? goldenCrests(catalogue);
   return [
     ...catalogue.families.flatMap((family, i) => Array.from(
       { length: Math.ceil(family.crests.length / GALLERY_CAPACITY) },
       (_, part) => ({
         kind: "gallery", family, number: i + 1, part, key: `gallery/${family.id}/${part + 1}`,
-        path: `/gallery/${family.id}`,
+        path: `/gallery/${family.id}${part ? `/${family.crests[part * GALLERY_CAPACITY]}` : ""}`,
         crests: family.crests.slice(part * GALLERY_CAPACITY, (part + 1) * GALLERY_CAPACITY),
       }),
     )),
@@ -32,7 +41,7 @@ export function museumPlan(catalogue, tower, houses, golden, bays = samuraiBays(
     { kind: "hall", key: "golden", path: "/golden", crests: [] },
     ...[0, 1, 2].map((i) => ({
       kind: "pavilion", number: i + 1, key: `golden/${i + 1}`, path: `/golden/${i + 1}`,
-      crests: (golden ?? goldenCrests(catalogue)).slice(i * GALLERY_CAPACITY, (i + 1) * GALLERY_CAPACITY),
+      crests: classics.slice(i * GALLERY_CAPACITY, (i + 1) * GALLERY_CAPACITY),
     })),
   ];
 }

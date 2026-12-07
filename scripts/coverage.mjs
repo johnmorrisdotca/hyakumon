@@ -44,7 +44,7 @@ export function coverage(manifest, plan) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const manifest = await readManifest(process.argv[2]);
-  const plan = museumPlan(catalogue, halls.TOWER, halls.HOUSES, halls.GOLDEN, halls.BAYS);
+  const plan = museumPlan(catalogue, halls.TOWER, halls.HOUSES, halls.GOLDEN, halls.BAY_HOUSES);
   const { locations, repeatedLocations, waitingByChapter, ...summary } = coverage(manifest, plan);
   console.log(JSON.stringify(process.argv.includes("--summary") ? summary : { ...summary, waitingByChapter, repeatedLocations, locations }, null, 2));
 }

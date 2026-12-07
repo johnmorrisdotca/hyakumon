@@ -1,14 +1,14 @@
 // The parts under the gallery: the crest package, the catalogue, settings, likes, the directory and the camera.
 // Everything runs in the browser. Nothing is fetched and no remote image is used: the only requests are
 // module imports of the package's own files from the CDN, so the page also works inside a sandboxed frame.
-import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.1.0/dist/animate.js";
-import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.1.0/dist/load.js";
+import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/animate.js";
+import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/load.js";
 import catalogue from "./catalogue.js";
 import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { prefs } from "./store.js";
 import { BRAND, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 
-export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.1.0/dist/";
+export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 export const el = (html) => {
@@ -38,7 +38,7 @@ export function loadCatalogue() {
   cat.chapter = Object.fromEntries(cat.chapters.map((c, i) => [c.id, Object.assign(c, { no: i + 1, families: cat.families.filter((f) => f.chapter === c.id) })]));
   cat.familyOf = {};
   for (const f of cat.families) for (const id of f.crests) cat.familyOf[id] = f.id;
-  // a crest's catalogue number is its `no` in the package manifest (1 to 914), kept as the fifth value of its entry
+  // a crest's catalogue number is its `no` in the package manifest, kept as the fifth value of its entry
   cat.no = (id) => cat.crests[id]?.[4] ?? 0;
   // complexity: the package's score (an integer with no fixed top) and its meter (0 to 100); the rank is worked out here,
   // among all the crests, the most complex first

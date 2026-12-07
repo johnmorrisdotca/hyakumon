@@ -1,7 +1,7 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
 import { Camera, Player, SHARE_ICON, book, captionText, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
-import { HOUSES, TOWER } from "./halls.js";
+import { BAY_HOUSES, GOLDEN, HALL_ALIASES, HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
@@ -44,7 +44,7 @@ const cat = loadCatalogue();
 
 // ---------- the rooms, in the order the doors lead through them ----------
 
-const plan = museumPlan(cat, TOWER, HOUSES);
+const plan = museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
 const samuraiCount = plan.filter((r) => r.kind === "samurai").length;
 let samuraiNumber = 0;
 const rooms = plan.map((r) => {
@@ -95,6 +95,11 @@ function find(go) {
   const [first, second, third] = String(go ?? "").split("/");
   if (first === "tower" || first === "samurai" || first === "pavilion") {
     const room = second ? rooms.find((r) => r.go === `${first}/${second}`) : rooms.find((r) => r.go === first) ?? rooms.find((r) => r.kind === first);
+    if (room && third && !room.crests.includes(third) && HALL_ALIASES[go] === third) {
+      const current = rooms.find((r) => r.kind === first && r.crests.includes(third));
+      if (current) return { room: current, id: third };
+      return find(`${cat.familyOf[third]}/${third}`);
+    }
     return room && { room, id: third ?? null };
   }
   if (!cat.family[first]) return null;
@@ -109,8 +114,8 @@ function find(go) {
 const OVERLAYS = ["book", "directory", "credits", "works"];
 /** The address of a room, or of a work in it. */
 const pathOf = (r, id = null) => {
-  const base = r.kind === "gallery" ? `/gallery/${r.go}` : r.kind === "hall" ? "/golden" : r.kind === "pavilion" ? `/golden/${r.go.split("/")[1]}` : `/${r.go}`;
-  return id ? `${base}/${id}` : base;
+  if (!id) return r.path;
+  return r.kind === "gallery" ? `/gallery/${r.go}/${id}` : `${r.path}/${id}`;
 };
 /** The room an address names, with its work: null when it names none. */
 function lookup(pathname) {
@@ -716,7 +721,7 @@ const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder"), cat, {
   onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
-    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: "1F–10F", tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
+    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / 10)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
     { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: t("finder.goldenNote"), tags: [{ go: "pavilion", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
     { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${esc(h.ja)}</span>${desc(cat.houseDesc(h))}` }))) },
     { id: "about", mark: MARKS.about, name: t("finder.about"), note: "", tags: [{ go: "credits", html: `<i>i</i>${t("page.credits")}` }, { go: "works", html: `<i>W</i>${t("page.works")}` }] },

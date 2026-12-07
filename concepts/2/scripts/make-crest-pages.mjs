@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(here, "../../../public");
 const { default: cat } = await import("../catalogue.js");
-const { HOUSES } = await import("../halls.js");
-const { samuraiBays } = await import("../plan.js");
+const { BAY_HOUSES, GOLDEN, HOUSES, TOWER } = await import("../halls.js");
+const { museumPlan } = await import("../plan.js");
 
 const ORIGIN = "https://hyakumon.com";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -61,13 +61,7 @@ for (const id of ids) {
 
 // the rooms, as the site's own paths (see pathOf in main.js)
 const rooms = [
-  ...cat.families.map((f) => `/gallery/${f.id}`),
-  ...Array.from({ length: 10 }, (_, i) => `/tower/${i + 1}`),
-  ...samuraiBays(HOUSES).map((_, i) => `/samurai/${i + 1}`),
-  "/golden",
-  "/golden/1",
-  "/golden/2",
-  "/golden/3",
+  ...museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES).map((room) => room.path),
   "/credits",
   "/works",
 ];

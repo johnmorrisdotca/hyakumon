@@ -1,0 +1,26 @@
+import { writeFileSync } from "node:fs";
+import previous from "../concepts/2/catalogue.js";
+import { readManifest } from "./manifest.mjs";
+
+const manifest = await readManifest(process.argv[2] ?? previous.version);
+const byId = new Map(manifest.crests.map((c) => [c.id, c]));
+const familyById = new Map(manifest.families.map((f) => [f.id, f]));
+const families = [];
+for (const old of previous.families) {
+  const current = familyById.get(old.id);
+  if (!current) throw new Error(`Existing motif family is missing: ${old.id}`);
+  for (const id of old.crests)
+    if (byId.get(id)?.family !== old.id) throw new Error(`Existing gallery address needs a migration: ${old.id}/${id}`);
+  families.push({ ...current, crests: [...old.crests] });
+  familyById.delete(old.id);
+}
+for (const family of familyById.values()) families.push({ ...family, crests: [] });
+const galleryById = new Map(families.map((f) => [f.id, f]));
+const seen = new Set(previous.families.flatMap((f) => f.crests));
+for (const c of manifest.crests) if (!seen.has(c.id)) galleryById.get(c.family).crests.push(c.id);
+const crests = Object.fromEntries(manifest.crests.map((c) => [c.id, [
+  c.name.en, c.name.ja, c.name.reading, c.stats.grade, c.no, c.stats.score, c.stats.meter, c.origin,
+]]));
+const output = { version: manifest.version, chapters: manifest.chapters, families, crests };
+writeFileSync(new URL("../concepts/2/catalogue.js", import.meta.url), `// Written by scripts/make-catalogue.mjs from the package manifest.\nexport default ${JSON.stringify(output)};\n`);
+console.log(`${manifest.version}: ${manifest.crests.length} crests in ${families.length} families`);

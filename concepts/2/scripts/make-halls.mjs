@@ -1,19 +1,18 @@
-// Writes halls.js: the Tower of Complexity's 100 crests and the Hall of Samurai's houses.
-// Both come from the published manifest of @johnmorrisdotca/kamon-crests and are never typed by hand.
-//   node scripts/make-halls.mjs
+// Updates the Tower, Hall of Samurai and Golden Room from the package and the existing exhibit register.
 import { writeFileSync } from "node:fs";
+import catalogue from "../catalogue.js";
+import * as previous from "../halls.js";
+import { samuraiBays, TOWER_CAPACITY } from "../plan.js";
+import opening from "../../../scripts/opening-rooms.json" with { type: "json" };
+import { readManifest } from "../../../scripts/manifest.mjs";
 
-const VERSION = "0.37.0";
-const { crests } = await (await fetch(`https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@${VERSION}/dist/manifest.json`)).json();
-
-// The tower: the most complex crest of each motif family, the 100 highest of those, lowest first (floor 1 is the first ten).
-const best = {};
-for (const c of crests) if (!best[c.family] || c.stats.score > best[c.family].stats.score) best[c.family] = c;
-const tower = Object.values(best)
-  .sort((a, b) => b.stats.score - a.stats.score)
-  .slice(0, 100)
-  .reverse()
-  .map(({ id, stats: s }) => ({ id, score: s.score, meter: s.meter, arcs: s.arcs, circles: s.circles, lines: s.lines, widths: s.widths }));
+const { version, crests } = await readManifest(process.argv[2] ?? catalogue.version);
+if (version !== catalogue.version) throw new Error("Update the catalogue before updating the halls");
+const byId = new Map(crests.map((c) => [c.id, c]));
+const tower = previous.TOWER.map(({ id }) => {
+  const { stats: s } = byId.get(id);
+  return { id, score: s.score, meter: s.meter, arcs: s.arcs, circles: s.circles, lines: s.lines, widths: s.widths };
+}).sort((a, b) => a.score - b.score);
 
 // The hall: the houses the manifest names on a crest (`families`), warrior houses only.
 // Left out, by the name the manifest gives: shrines, the Imperial House, the government, court families, a lineage that is
@@ -38,7 +37,44 @@ for (const c of crests)
 const yamanaka = houses.get("山中鹿介");
 if (yamanaka) Object.assign(yamanaka, { en: "Yamanaka", ja: "山中氏", reading: "やまなかし", note: { en: "Yamanaka Shikanosuke", ja: "山中鹿介" } });
 
-writeFileSync(new URL("../halls.js", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${VERSION}. Do not edit by hand.\nexport const TOWER = ${JSON.stringify(tower)};\nexport const HOUSES = ${JSON.stringify([...houses.values()])};\nexport const LEFT_OUT = ${JSON.stringify([...leftOut.values()])};\n`);
-console.log(`${tower.length} tower crests, scores ${tower[0].score} to ${tower.at(-1).score}`);
-console.log(`${houses.size} houses:`, [...houses.values()].map((h) => `${h.en} ${h.ja} (${h.crests.length})`).join(", "));
-console.log(`left out:`, [...leftOut.values()].map((h) => `${h.en} ${h.ja}`).join(", "));
+const golden = previous.GOLDEN ?? [1, 2, 3].flatMap((n) => opening[`golden/${n}`]);
+const oldBays = previous.BAY_HOUSES ?? samuraiBays(previous.HOUSES).map((bay) => [...new Set(bay.map((w) => w.house.ja))]);
+const currentHouses = new Map([...houses.values()].map((house) => [house.ja, house]));
+const oldSizes = new Map(previous.HOUSES.map((house) => [house.ja, house.crests.length]));
+const assigned = new Set();
+const bays = oldBays.map((bay) => {
+  let count = 0;
+  const byGrowth = [...bay].sort((a, b) =>
+    (currentHouses.get(a)?.crests.length ?? 0) - oldSizes.get(a) -
+    ((currentHouses.get(b)?.crests.length ?? 0) - oldSizes.get(b)));
+  for (const id of byGrowth) {
+    const size = currentHouses.get(id)?.crests.length ?? 0;
+    if (!size || count + size > 8) continue;
+    assigned.add(id);
+    count += size;
+  }
+  return bay.filter((id) => assigned.has(id));
+});
+for (const [id, house] of currentHouses) {
+  if (assigned.has(id)) continue;
+  if (house.crests.length > 8) throw new Error(`House ${id} needs a larger bay`);
+  if (bays.length === oldBays.length || bays.at(-1).reduce((n, h) => n + currentHouses.get(h).crests.length, 0) + house.crests.length > 8) bays.push([]);
+  bays.at(-1).push(id);
+}
+const aliases = { ...previous.HALL_ALIASES };
+const towerFloor = new Map(tower.map((crest, i) => [crest.id, Math.floor(i / TOWER_CAPACITY) + 1]));
+const samuraiFloor = bays.map((bay) => bay.flatMap((id) => currentHouses.get(id).crests));
+const oldRooms = {
+  ...Object.fromEntries(previous.TOWER.map(({ id }, i) => [`tower/${Math.floor(i / TOWER_CAPACITY) + 1}/${id}`, id])),
+  ...Object.fromEntries(oldBays.flatMap((bay, i) => bay.flatMap((name) => previous.HOUSES.find((h) => h.ja === name).crests.map((id) => [`samurai/${i + 1}/${id}`, id])))),
+};
+for (const [address, id] of Object.entries(oldRooms)) {
+  const [kind, number] = address.split("/");
+  const stillThere = kind === "tower" ? towerFloor.get(id) === Number(number) : samuraiFloor[Number(number) - 1].includes(id);
+  if (!stillThere) aliases[address] = id;
+}
+
+const exports = { TOWER: tower, HOUSES: [...houses.values()], LEFT_OUT: [...leftOut.values()], GOLDEN: golden, BAY_HOUSES: bays, HALL_ALIASES: aliases };
+writeFileSync(new URL("../halls.js", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${version}. Do not edit by hand.\n` +
+  Object.entries(exports).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`).join(""));
+console.log(`${tower.length} tower crests, ${houses.size} houses across ${bays.length} bays, ${golden.length} Golden Room crests`);
