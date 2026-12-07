@@ -59,7 +59,7 @@ a.map-room:hover polygon, a.map-room.selected polygon { stroke: #932215; stroke-
 .building-coverage dl { margin: 8px 0 0; }
 .building-coverage dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; gap: 10px; }
 .building-coverage dl div + div { border-top: 1px solid #d9d5c7; }
-.building-coverage dt { font-size: 13px; }
+.building-coverage dt { font-size: 13px; text-wrap: balance; }
 .building-coverage dd { margin: 0; font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
 @media (max-width: 790px) {
   .building-grid { grid-template-columns: 1fr; gap: 12px; }
