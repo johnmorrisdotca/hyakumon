@@ -86,7 +86,7 @@ function floorDrawing(floor) {
       const path = door.along === "x" ? `M${a - d},${b}h${door.width}` : `M${a},${b - d}v${door.width}`;
       return `<path d="${path}" class="map-door${door.kind === "entry" ? " entry" : ""}"/>`;
     }).join("")}
-    <g class="map-north" transform="translate(${u - 2} ${y - 1})"><path d="M0 5V0L-1.2 1.4M0 0l1.2 1.4"/><text y="-1.8">${esc(t("building.north"))}</text></g>
+    <g class="map-north" transform="translate(${u + 4} ${y})"><path d="M0 5V0L-1.2 1.4M0 0l1.2 1.4"/><text y="-1.8">${esc(t("building.north"))}</text></g>
     <g class="map-scale" transform="translate(${x} ${v + 4})"><path d="M0 -1V0H${building.grid * 2}V-1"/><text x="${building.grid}" y="2.8">${esc(t("building.metres", { n: number(building.grid * 2) }))}</text></g>
   </svg>`;
 }
