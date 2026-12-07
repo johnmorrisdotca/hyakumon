@@ -571,7 +571,7 @@ export function mountSignIn(button, dialog) {
 // ---------- the directory: a museum sign board, a list, and a search ----------
 
 /** `halls()` gives the wings that are not chapters: { id, mark, name, note, tags: [{ go, html }] }. A row's `data-go` is where it leads. */
-export function mountFinder(dialog, cat, { halls = () => [], planLink, onGo }) {
+export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTags, onGo }) {
   let view = prefs.get("finder", "sign") === "list" ? "list" : "sign", chapter = cat.chapters[0].id, query = "", here = null;
   dialog.innerHTML = `<div class="finder">
     <header class="finder-head">
@@ -605,7 +605,15 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, onGo }) {
     close.title = t("chrome.close");
     chips.setAttribute("aria-label", t("finder.wings"));
   };
-  const range = (c) => `${pad(c.families[0].no)}–${pad(c.families.at(-1).no)}`;
+  const range = (c) => {
+    const groups = [];
+    for (const no of c.families.map((f) => f.no).sort((a, b) => a - b)) {
+      const last = groups.at(-1);
+      if (last && no === last[1] + 1) last[1] = no;
+      else groups.push([no, no]);
+    }
+    return groups.map(([first, last]) => first === last ? pad(first) : `${pad(first)}–${pad(last)}`).join(", ");
+  };
   const row = (go, inner, cls = "") => `<div class="row${cls}" role="button" tabindex="0" data-go="${go}">${inner}</div>`;
   const desc = (text) => (text ? `<span class="desc">${esc(text)}</span>` : "");
   const crestRow = (id) => {
@@ -619,7 +627,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, onGo }) {
   };
   const hall = (h) =>
     `<section class="wing wing-hall"><header><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span><small>${h.note}</small></header><div class="wing-rooms">` +
-    h.tags.map((tag) => row(tag.go, tag.html, tag.go === here ? " tag here" : " tag")).join("") +
+    h.tags.map((tag) => row(tag.go, tag.html, (tag.key ?? tag.go) === here ? " tag here" : " tag")).join("") +
     `</div></section>`;
   const render = () => {
     for (const b of dialog.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view && !query));
@@ -648,7 +656,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, onGo }) {
           .map(
             (c) =>
               `<section class="wing"><header><b>${c.no}</b><span class="nm">${esc(cat.chapterName(c))}</span><small>${range(c)}</small></header><div class="wing-rooms">` +
-              c.families.map((f) => row(f.id, `<i>${pad(f.no)}</i><span lang="ja">${esc(f.ja)}</span>${desc(cat.familyDesc(f))}`, f.id === here ? " tag here" : " tag")).join("") +
+              galleryTags(c).map((tag) => row(tag.go, tag.html, tag.key === here ? " tag floor-tag here" : " tag floor-tag")).join("") +
               `</div></section>`,
           )
           .join("") +

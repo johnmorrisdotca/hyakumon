@@ -2,9 +2,13 @@
 
 The museum is a concrete-frame building on a 7.2 m grid. Seven wings branch off an east–west concourse. Open courts between the wings separate their stair discharges and bring light into the concourse. The south entrance opens onto the main hall, near the book room, shop, café and toilets. The Hall of Samurai lies west of the concourse. The Golden Room and its three period galleries lie east. The Tower rises above the southeast end, on the same footprint from its first floor up.
 
-The scheme has ten above-ground storeys. The podium has four, with roof terraces where smaller wings stop. The Tower reaches 48 m. The ground-floor slab covers 13,633.92 m² within a building envelope 201.6 m east–west by 172.8 m north–south. Gross slab area is 39,294.72 m² before subtracting shaft openings. Typical family galleries have a 7.2 × 7.2 m structural bay and space for eight framed works at 2.4 m per work. The Tower galleries occupy two bays and hold ten.
+The scheme has ten above-ground storeys. The podium has four, with stepped roofs where smaller wings stop. The Tower reaches 48 m. The ground-floor slab covers 13,633.92 m² within a building envelope 201.6 m east–west by 172.8 m north–south. Gross slab area is 39,294.72 m² before subtracting shaft openings. Typical family galleries have a 7.2 × 7.2 m structural bay and space for eight framed works at 2.4 m per work. The Tower galleries occupy two bays and hold ten.
 
 The concourse brings visitors to every wing. Each wing's central hallway serves galleries on both sides. Stairs and twin lifts connect occupied levels. The main lifts share a core with a service riser. Separate protected stairs on alternating sides of the hallway discharge directly to the open courts. The Tower has independent east and west stairs. Ground-floor exhibit routes use exterior doors and upper-floor routes use protected stairs. The geometry check measures a maximum of 25.33 m from an exhibit corner to the closest exit or stair door, against a 30 m design target. Occupancy, smoke control, fire separation, final discharge to the public way, accessibility, and the application of Japan's Building Standard Law Enforcement Order Articles 120–123 require design review for a real site. [Building Standard Law Enforcement Order](https://laws.e-gov.go.jp/law/325CO0000000338?occasion_date=20260401)
+
+## Collection coverage
+
+The 1.10.0 package has 1,003 crests, including 92 entries whose origin is variant. Each crest hangs in one of the 208 family galleries. The Tower, Hall of Samurai and Golden Room also display selections from the collection. Run `node scripts/coverage.mjs` for room-by-room placements, repeat appearances and any waiting crests. Supply a package version to compare the current exhibitions against a newer manifest.
 
 ## Geometry for the next stage
 
@@ -28,3 +32,7 @@ The simulation allocates crests by the observed proportions of the 148 motif fam
 | 5,000 | 695 | Two storeys each for Animals and Nature and sky, one for Patterns and shapes. Two annexes each for Plants and Objects and tools, one for Patterns and shapes. | 96,941 m² |
 
 Run `node scripts/growth.mjs` for the per-wing reserves, additions and address checks.
+
+## Checking the reference page
+
+The release runs the catalogue, geometry, growth, walk and dictionary checks before it writes the static site. With a browser test module available as `BROWSER_MODULE`, run `node scripts/check-building-page.mjs 8931` after the release to check the interactive page and save desktop and phone views in `concepts/shots/`.

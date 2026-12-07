@@ -45,10 +45,9 @@ function wingLayout(galleries, depth, previous) {
   for (const room of galleries) {
     if (placement[room.key]) continue;
     const prev = previous && placement[`gallery/${room.family.id}/${room.part}`];
-    if (prev) available.sort((a, b) =>
-      2 * Math.abs(a.level - prev.level) + Math.abs(a.row - prev.row) / depth -
-      (2 * Math.abs(b.level - prev.level) + Math.abs(b.row - prev.row) / depth));
-    placement[room.key] = available.shift();
+    const distance = (slot) => 2 * Math.abs(slot.level - prev.level) + Math.abs(slot.row - prev.row) / depth;
+    const nearest = prev ? available.reduce((best, slot, i) => distance(slot) < distance(available[best]) ? i : best, 0) : 0;
+    [placement[room.key]] = available.splice(nearest, 1);
   }
   return { depth, floors, placement, reserve: available.length };
 }

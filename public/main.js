@@ -8,7 +8,8 @@ import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { MARKS } from "./names.js";
-import { GALLERY_CAPACITY, museumPlan } from "./plan.js";
+import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
+import { galleryLayout, places, visitOrder, walkBetween } from "./walk.js";
 
 const INKS = [
   { key: "black", color: "#141414" },
@@ -31,10 +32,6 @@ const WALLS = {
   s: { nx: 0, nz: -1, tx: -1, tz: 0, ry: 180, yaw: 180 },
   w: { nx: 1, nz: 0, tx: 0, tz: -1, ry: 90, yaw: 270 },
 };
-// where works hang, clockwise from the north wall, and where the two doorways are: the way on (east) and the way back (west)
-const EIGHT = { slots: [["n", -480], ["n", 0], ["n", 480], ["e", -340], ["s", -480], ["s", 0], ["s", 480], ["w", 340]], on: ["e", 340], back: ["w", -340], signAbove: false };
-const GOLD = { slots: [["n", -520], ["n", 0], ["n", 520], ["e", -340], ["s", -520], ["s", 0], ["s", 520], ["w", 340]], on: ["e", 340], back: ["w", -340], signAbove: false };
-const TEN = { slots: [["n", -500], ["n", 0], ["n", 500], ["e", -520], ["e", -40], ["s", -500], ["s", 0], ["s", 500], ["w", 40], ["w", 520]], on: ["e", 490], back: ["w", -490], signAbove: true };
 const at = (wall, t, inset, y) => ({ x: -wall.nx * HALF + wall.tx * t + wall.nx * inset, z: -wall.nz * HALF + wall.tz * t + wall.nz * inset, y, ry: wall.ry });
 
 const $ = (id) => document.getElementById(id);
@@ -53,7 +50,7 @@ const rooms = plan.map((r) => {
     const parts = Math.ceil(family.crests.length / GALLERY_CAPACITY);
     const chapter = cat.chapter[family.chapter];
     return {
-      ...r, go: family.id, layout: EIGHT, no: pad(r.number), floorMark: family.ja,
+      ...r, go: family.id, no: pad(r.number), floorMark: family.ja,
       title: () => family.ja + (parts > 1 ? ` ${part + 1}/${parts}` : ""), titleLang: "ja", desc: () => cat.familyDesc(family), sub: () => cat.chapterName(chapter),
       works: crests.map((id, i) => ({ id, code: `${pad(r.number)}–${pad(part * GALLERY_CAPACITY + i + 1, 2)}` })),
     };
@@ -61,20 +58,20 @@ const rooms = plan.map((r) => {
   const n = r.number;
   if (r.kind === "tower")
     return {
-      ...r, go: r.key, layout: TEN, no: `${n}F`, floorMark: `${n}F`, floor: n,
+      ...r, go: r.key, no: `${n}F`, floorMark: `${n}F`, floor: n,
       title: () => t("room.tower", { floor: n }), desc: () => "", sub: () => t("room.towerSub"),
       works: r.stats.map((stats, i) => ({ id: stats.id, stats, code: `${n}F–${pad(i + 1, 2)}` })),
     };
   if (r.kind === "samurai")
     return {
-      ...r, go: r.key, layout: EIGHT, no: MARKS.samurai, floorMark: MARKS.samurai,
+      ...r, go: r.key, no: MARKS.samurai, floorMark: MARKS.samurai,
       title: () => t("room.samurai", { n, total: samuraiCount }), desc: () => "", sub: () => t("room.samuraiSub"),
       works: r.works.map((w) => ({ ...w, code: `${MARKS.samurai}–${pad(++samuraiNumber, 2)}` })),
     };
   if (r.kind === "hall")
-    return { ...r, go: "pavilion", layout: EIGHT, no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] };
+    return { ...r, go: "pavilion", no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] };
   return {
-    ...r, go: `pavilion/${n}`, layout: GOLD, no: MARKS.golden, floorMark: "", inside: true,
+    ...r, go: `pavilion/${n}`, no: MARKS.golden, floorMark: "", inside: true,
     title: () => t("room.goldenInside", { n: numeral(n) }), desc: () => "", sub: () => t("room.goldenInsideSub"),
     works: r.crests.map((id, i) => ({ id, code: `${MARKS.golden}–${pad((n - 1) * GALLERY_CAPACITY + i + 1, 2)}`, round: i === 1 })),
   };
@@ -82,12 +79,12 @@ const rooms = plan.map((r) => {
 const inner = rooms.filter((r) => r.inside);
 // in each room the round window is the middle of the north wall, so the first of the eight goes there
 for (const r of inner) [r.works[0], r.works[1]] = [{ ...r.works[1], round: false }, { ...r.works[0], round: true }];
-const main = rooms.filter((r) => !r.inside);
-rooms.forEach((room, index) => (room.index = index));
-/** The room a doorway leads to. The galleries are one ring; the pavilion's rooms lead on to each other and, at both ends, back out. */
+const byKey = new Map(rooms.map((room) => [room.key, room]));
+const walkingRooms = visitOrder.map((key) => byKey.get(key));
+walkingRooms.forEach((room, index) => (room.index = index));
+/** The next exhibit on the floor-by-floor walk. */
 function beyond(from, step) {
-  if (!from.inside) return main[(main.indexOf(from) + step + main.length) % main.length];
-  return inner[inner.indexOf(from) + step] ?? main.find((r) => r.kind === "hall");
+  return walkingRooms[(from.index + step + walkingRooms.length) % walkingRooms.length];
 }
 
 /** The room and the work a room key names: "kiri", "kiri/gosan-no-kiri", "tower/3", "samurai/2/mitsuba-aoi", "pavilion/1". */
@@ -187,13 +184,15 @@ function buildRoom(next, id, closer) {
   room = next;
   world.innerHTML = "";
   world.className = room.kind;
-  const { layout } = room;
+  const physical = places.get(room.key);
+  const { portals, slots } = galleryLayout(room.key);
   for (const wall of Object.values(WALLS)) world.append(surface("wall", "", { ...at(wall, 0, 0, MID), w: HALF * 2, h: FLOOR - TOP }, 2));
   world.append(surface("floor", `<span class="floor-mark" lang="ja">${room.floorMark}</span>`, { y: FLOOR, rx: 90, w: HALF * 2, h: HALF * 2 }, 4), surface("ceiling", "", { y: TOP, rx: 90, w: HALF * 2, h: HALF * 2 }, 4));
 
   const tall = room.kind !== "gallery";
   works = room.works.map((data, index) => {
-    const [side, pos] = layout.slots[index];
+    const [side, offset] = slots[index];
+    const pos = offset * HALF * 2;
     const wall = WALLS[side];
     // in the pavilion a work is a hanging scroll, or the round window
     const [w, h] = room.kind !== "pavilion" ? [FRAME, FRAME] : data.round ? [430, 430] : [240, 372];
@@ -210,21 +209,17 @@ function buildRoom(next, id, closer) {
     return work;
   });
 
-  doors = [["on", 1], ["back", -1]].map(([name, step]) => {
-    const [side, pos] = layout[name];
+  doors = portals.filter(({ edge }) => !(room.kind === "hall" && edge.to.kind === "pavilion")).map(({ edge, side, position }) => {
     const wall = WALLS[side];
-    const target = beyond(room, step);
-    const stairs = room.kind === "tower" && target.kind === "tower";
+    const target = byKey.get(edge.to.id);
+    const pos = position * HALF * 2;
     const spot = at(wall, pos, 3, FLOOR - 218);
-    const node = place(piece(stairs ? `door stairs ${step > 0 ? "up" : "down"}` : "door"), { ...spot, w: 250, h: 436 });
-    const out = room.inside && !target.inside;
-    const words = out ? t("door.out") : stairs ? t(step > 0 ? "door.up" : "door.down") : t(step > 0 ? "door.next" : "door.previous");
-    const sign = piece("sign", `<b>${stairs ? (step > 0 ? "↑" : "↓") : step > 0 ? "→" : "←"} ${target.no}</b><span class="ja"${target.titleLang ? ` lang="${target.titleLang}"` : ""}>${esc(target.title())}</span>${desc(target.desc())}<span>${words}</span>`);
-    world.append(node, place(sign, layout.signAbove ? { ...at(wall, pos + 30, 4, FLOOR - 436 - 60), w: 300, h: 104 } : { ...at(wall, pos - Math.sign(pos) * 232, 4, WORK_Y + 54), w: 184, h: 118 }));
-    node.dataset.door = name;
-    sign.dataset.door = name;
-    // w, h and cy frame the door with its sign when it is walked up to
-    return { kind: "door", name, node, sign, wall, step, target, stairs, w: 700, h: 520, cy: FLOOR - 230, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
+    const node = place(piece("door"), { ...spot, w: 250, h: 436 });
+    const title = room.inside && target?.kind === "hall" ? t("door.out") : target?.title() ?? t("building.corridor");
+    const sign = piece("sign", `<b>↗</b><span class="ja"${target?.titleLang ? ` lang="${target.titleLang}"` : ""}>${esc(title)}</span>`);
+    world.append(node, place(sign, { ...at(wall, pos, 4, FLOOR - 436 - 53), w: 290, h: 94 }));
+    sign.dataset.door = edge.door.id;
+    return { kind: "door", edge, node, sign, wall, w: 620, h: 520, cy: FLOOR - 230, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
   });
 
   if (room.kind === "hall") {
@@ -240,11 +235,12 @@ function buildRoom(next, id, closer) {
       place(piece("deck"), { y: FLOOR - 1, z: -HALF + 240, rx: 90, w: 1100 * K, h: 140 }),
       place(piece("sign", `<b lang="ja">${MARKS.plaque}</b>${lang() === "ja" ? "" : `<span>${t("room.golden")}</span>`}<span>${t("room.goldenSign")}</span>`), { ...at(WALLS.n, 500, 2, WORK_Y + 40), w: 190, h: 110 }),
     );
-    doors.push({ kind: "door", name: "in", node: front, wall: WALLS.n, step: 1, target: inner[0], stairs: false, slides: true, x: 0, z: -HALF + 170, yaw: 0 });
+    const { edge } = portals.find((portal) => portal.edge.to.kind === "pavilion");
+    doors.push({ kind: "door", edge, node: front, wall: WALLS.n, slides: true, x: 0, z: -HALF + 170, yaw: 0 });
   }
 
   $("room-plan").href = planPath(room, id);
-  $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${esc(room.title())}</span><span class="room-en">${esc([room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
+  $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${esc(room.title())}</span><span class="room-en">${esc([t("finder.floor", { floor: physical.level }), room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
   likes.readRoom(room.works.map((w) => w.id));
   leave();
   close = false;
@@ -313,8 +309,16 @@ function snap() {
   }
 }
 
-async function through(door) {
+async function through(door, step, target = door && byKey.get(door.edge.to.id)) {
   if (busy) return;
+  step ??= target && target.index < room.index ? -1 : 1;
+  target ??= beyond(room, step);
+  const from = places.get(room.key), to = places.get(target.key);
+  const route = walkBetween(from, to);
+  if (!route.length) return;
+  door ??= doors.find((option) => option.edge.door.id === route[0].door.id);
+  if (!door) return;
+
   busy = true;
   leave();
   close = false;
@@ -322,23 +326,27 @@ async function through(door) {
   camera.go({ x: door.x + door.wall.nx * (door.slides ? 330 : 150), z: door.z + door.wall.nz * (door.slides ? 330 : 150), y: 0, pitch: 0, yaw: near(door.wall.yaw) });
   await wait(door.slides ? 1000 : 650);
   if (door.slides) camera.go({ z: door.z + 60 });
-  // between two floors of the tower you climb: the view rises, or sinks, as the light closes over it
-  if (door.stairs) camera.go({ y: door.step > 0 ? -210 : 150, pitch: door.step > 0 ? 16 : -12, x: door.x - door.wall.nx * 40, z: door.z - door.wall.nz * 40 });
+  const riser = route.find((edge) => edge.kind === "stair" || edge.kind === "lift");
+  const up = to.level > from.level;
+  if (riser) camera.go({ y: up ? -210 : 150, pitch: up ? 16 : -12, x: door.x - door.wall.nx * 40, z: door.z - door.wall.nz * 40 });
+  const roomsOnWay = route.slice(0, -1).map((edge) => edge.to);
+  const passage = roomsOnWay.some((p) => p.kind === "corridor") ? t("building.corridor") : "";
+  const ascent = riser ? t(riser.kind === "lift" ? "building.lift" : up ? "door.up" : "door.down") : "";
+  $("walk-label").textContent = [passage, ascent, t("finder.floor", { floor: to.level }), t(step < 0 ? "door.previous" : "door.next")].filter(Boolean).join(" · ");
   $("veil").classList.add("on");
-  await wait(door.stairs ? 620 : 460);
+  await wait(riser ? 900 : 600);
   busy = false;
-  address(pathOf(door.target), true);
-  buildRoom(door.target, null);
-  if (door.step < 0 && works.length && !(door.target.kind === "hall")) face(works.at(-1), small(), true);
-  if (door.stairs && !reduced.matches) {
-    camera.now.y = door.step > 0 ? 170 : -170;
+  address(pathOf(target), true);
+  buildRoom(target, null);
+  if (step < 0 && works.length) face(works.at(-1), small(), true);
+  if (riser && !reduced.matches) {
+    camera.now.y = up ? 170 : -170;
     camera.go({ y: camera.to.y });
   }
   $("veil").classList.remove("on");
 }
 
-/** What the arrow keys step through: the way back, each work in turn, the way on. Past either end, you go through that door. */
-const ring = () => [doors[1], ...works, ...doors.slice(2), doors[0]];
+const ring = () => [...works, ...doors];
 
 function act(name) {
   if (busy || !room || bigOpen) return;
@@ -348,11 +356,10 @@ function act(name) {
     const stops = ring();
     const from = aim ? stops.indexOf(aim) : step > 0 ? 0 : stops.length - 1;
     const target = stops[from + step];
-    if (!target) return through(doors[step > 0 ? 0 : 1]);
+    if (!target) return through(null, step);
     return face(target, close || small());
   }
-  if (name === "nextRoom") return through(doors[0]);
-  if (name === "previousRoom") return through(doors[1]);
+  if (name === "nextRoom" || name === "previousRoom") return through(null, name === "nextRoom" ? 1 : -1);
   if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim, !close);
   if (name === "up") return openGrid();
   if (name === "back" && aim && close) return face(aim, false);
@@ -451,7 +458,7 @@ const everyCrest = cat.families.flatMap((f) => f.crests);
 /** From the entrance or a poster: the whole catalogue in the books' order, from this crest. From a wall: this room, then the rooms after it. */
 function focusOn(id, look) {
   if (look === "sun" || !room) return focus.open(everyCrest, everyCrest.indexOf(id), "sun");
-  const walk = [...rooms.slice(room.index), ...rooms.slice(0, room.index)].flatMap((r) => r.works.map((w) => w.id));
+  const walk = [...walkingRooms.slice(room.index), ...walkingRooms.slice(0, room.index)].flatMap((r) => r.works.map((w) => w.id));
   focus.open(walk, walk.indexOf(id), "sheet");
 }
 function startFocus() {
@@ -621,10 +628,16 @@ addEventListener("keydown", (event) => {
   if ((!room && !poster.isOpen()) || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, .settings")) return;
   if (poster.isOpen()) return event.key === "Escape" ? poster.close() : undefined;
   if (event.key === "Escape") return bigOpen ? closeBig() : gridOpen ? closeGrid(null) : undefined;
-  let name = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  const name = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (!name) return;
-  // in the tower, Page Up climbs and Page Down goes down
-  if (room.kind === "tower" && event.key.startsWith("Page")) name = event.key === "PageUp" ? "nextRoom" : "previousRoom";
+  // In the tower, these keys stay inside the stack, including at its ends.
+  if (room.kind === "tower" && event.key.startsWith("Page")) {
+    event.preventDefault();
+    const step = event.key === "PageUp" ? 1 : -1;
+    const target = byKey.get(`tower/${room.floor + step}`);
+    if (!gridOpen && !bigOpen && target) through(null, step, target);
+    return;
+  }
   if ((name === "enter") && event.target.closest?.("button, a, [role=button]")) return;
   event.preventDefault();
   if (bigOpen) return name === "again" ? bigPlayer?.play() : name === "big" || name === "back" ? closeBig() : undefined;
@@ -730,11 +743,16 @@ mountLanguage($("langs"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder"), cat, {
   planLink: () => planPath(room, current()?.id),
+  galleryTags: (chapter) => walkingRooms.filter((r) => r.family?.chapter === chapter.id).map((r) => ({
+    go: r.part ? `${r.go}/${r.crests[0]}` : r.go,
+    key: r.key,
+    html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${esc(r.family.ja)}</span>${desc(cat.familyDesc(r.family))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key).level })}</small>`,
+  })),
   onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
-    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / 10)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
-    { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: t("finder.goldenNote"), tags: [{ go: "pavilion", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
-    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${esc(h.ja)}</span>${desc(cat.houseDesc(h))}` }))) },
+    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / TOWER_CAPACITY)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, key: r.key, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
+    { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: `${t("finder.goldenNote")} · ${t("finder.floor", { floor: places.get("golden").level })}`, tags: [{ go: "pavilion", key: "golden", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, key: r.key, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
+    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length} · ${t("finder.floor", { floor: places.get(samuraiRooms[0].key).level })}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, key: r.key, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${esc(h.ja)}</span>${desc(cat.houseDesc(h))}` }))) },
     { id: "about", mark: MARKS.about, name: t("finder.about"), note: "", tags: [{ go: "credits", html: `<i>i</i>${t("page.credits")}` }, { go: "works", html: `<i>W</i>${t("page.works")}` }] },
   ],
 });
@@ -756,7 +774,7 @@ const OPENERS = {
     renderBook();
     if (!bookDialog.open) bookDialog.showModal();
   },
-  directory: () => finder.open(room?.go, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind),
+  directory: () => finder.open(room?.key, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind),
   credits: () => pages.open("credits"),
   works: () => pages.open("works"),
 };

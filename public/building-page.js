@@ -64,7 +64,7 @@ function floorDrawing(floor) {
   const [x, y, u, v] = wide(floor);
   const size = u - x > 40 ? 2 : 2.3;
   const pad = 8;
-  return `<svg class="building-plan" viewBox="${x - pad} ${y - pad} ${u - x + 2 * pad} ${v - y + 2 * pad}" aria-label="${esc(t("building.plan", { floor: floor.level }))}">
+  return `<svg class="building-plan" role="img" viewBox="${x - pad} ${y - pad} ${u - x + 2 * pad} ${v - y + 2 * pad}" aria-label="${esc(t("building.plan", { floor: floor.level }))}">
     <defs><pattern id="grid-lines" width="${building.grid}" height="${building.grid}" patternUnits="userSpaceOnUse"><path d="M${building.grid},0H0V${building.grid}"/></pattern>
     <pattern id="reserve-lines" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V2"/></pattern></defs>
     <rect x="${x - pad}" y="${y - pad}" width="${u - x + 2 * pad}" height="${v - y + 2 * pad}" fill="url(#grid-lines)"/>

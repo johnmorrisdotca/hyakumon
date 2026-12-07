@@ -46,12 +46,14 @@ function stable(before, after, previousPlan, plan) {
 export function growth() {
   const scores = catalogue.families.flatMap((family) => family.crests.map((id) =>
     ({ id, family: family.id, stats: { score: catalogue.crests[id][5] } })));
+  const towerIds = new Set(TOWER.map(({ id }) => id));
+  const alreadyHung = scores.filter(({ id }) => towerIds.has(id));
   const largest = TOWER.at(-1).score;
   const qualified = Array.from({ length: 10 }, (_, i) => ({
     id: `projection-tower-${i + 1}`, family: `projection-tower-${i + 1}`, stats: { score: largest + i + 1 },
   }));
-  assert.deepEqual(extendTower(TOWER, [...scores, ...qualified.slice(1)]), TOWER);
-  const extended = extendTower(TOWER, [...scores, ...qualified]);
+  assert.deepEqual(extendTower(TOWER, [...alreadyHung, ...qualified.slice(1)]), TOWER);
+  const extended = extendTower(TOWER, [...alreadyHung, ...qualified]);
   assert.deepEqual(extended.slice(0, TOWER.length), TOWER);
   assert.equal(extended.length, TOWER.length + 10);
   const towerPlan = museumPlan(catalogue, extended, HOUSES, GOLDEN, BAY_HOUSES);
@@ -60,25 +62,28 @@ export function growth() {
   assert.deepEqual(taller.floors.at(-1).outline, building.floors.at(-1).outline);
   checkBuilding(taller, towerPlan);
 
+  const current = Object.keys(catalogue.crests).length;
   let before = building, previousPlan = exhibitPlan;
   return [1000, 1500, 2500, 5000].map((total) => {
     const scaled = scaledCatalogue(total);
     const plan = museumPlan(scaled, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
     const galleries = plan.filter((room) => room.kind === "gallery");
     assert.equal(galleries.reduce((sum, room) => sum + room.crests.length, 0), total);
-    // The 1,000 control keeps the built geometry and leaves the three omitted works' wall positions free.
-    const controlPlan = total === 1000 ? exhibitPlan.map((room) => room.kind !== "gallery" ? room : ({
-      ...room, crests: room.crests.filter((id) => scaled.families.find((f) => f.id === room.family.id).crests.includes(id)),
+    // A control below the current collection keeps the built geometry and leaves omitted works' places free.
+    const control = total < current;
+    const scaledFamilies = new Map(scaled.families.map((f) => [f.id, new Set(f.crests)]));
+    const controlPlan = control ? exhibitPlan.map((room) => room.kind !== "gallery" ? room : ({
+      ...room, crests: room.crests.filter((id) => scaledFamilies.get(room.family.id).has(id)),
     })) : plan;
     const candidate = makeBuilding(controlPlan, before);
     checkBuilding(candidate, controlPlan);
-    stable(before, candidate, total === 1000 ? controlPlan : previousPlan, controlPlan);
+    stable(before, candidate, control ? controlPlan : previousPlan, controlPlan);
     const wings = Object.fromEntries(Object.entries(candidate.wings).map(([id, wing]) => [id, {
       floors: wing.floors - before.wings[id].floors,
       annexes: (wing.depth - before.wings[id].depth) / 6,
       reserve: wing.reserve,
     }]));
-    if (total !== 1000) [before, previousPlan] = [candidate, plan];
+    if (!control) [before, previousPlan] = [candidate, plan];
     return { total, galleries: controlPlan.filter((room) => room.kind === "gallery").length, wings, tower: TOWER.length / 10, area: candidate.area };
   });
 }

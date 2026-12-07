@@ -6,6 +6,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src, out = root / "concepts" / "2", root / "public"
 # a language with a gap in its words, or a string left in the code, stops the release here
 subprocess.run(["node", str(src / "scripts" / "check-i18n.mjs")], check=True)
+for check in ("check-coverage.mjs", "check-museum.mjs", "check-building.mjs", "growth.mjs", "check-walk.mjs"):
+    subprocess.run(["node", str(root / "scripts" / check)], check=True)
 for f in src.iterdir():
     if f.is_file() and f.suffix in {".html", ".js", ".css"}:
         shutil.copy2(f, out / f.name)
