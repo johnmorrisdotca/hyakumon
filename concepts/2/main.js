@@ -8,7 +8,7 @@ import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { MARKS } from "./names.js";
-import { samuraiBays } from "./plan.js";
+import { GALLERY_CAPACITY, museumPlan } from "./plan.js";
 
 const INKS = [
   { key: "black", color: "#141414" },
@@ -44,49 +44,45 @@ const cat = loadCatalogue();
 
 // ---------- the rooms, in the order the doors lead through them ----------
 
-const rooms = [];
-for (const family of cat.families) {
-  const parts = Math.ceil(family.crests.length / 8);
-  const chapter = cat.chapter[family.chapter];
-  for (let part = 0; part < parts; part++)
-    rooms.push({
-      kind: "gallery", go: family.id, family, layout: EIGHT, no: pad(family.no), floorMark: family.ja,
+const plan = museumPlan(cat, TOWER, HOUSES);
+const samuraiCount = plan.filter((r) => r.kind === "samurai").length;
+let samuraiNumber = 0;
+const rooms = plan.map((r) => {
+  if (r.kind === "gallery") {
+    const { family, part, crests } = r;
+    const parts = Math.ceil(family.crests.length / GALLERY_CAPACITY);
+    const chapter = cat.chapter[family.chapter];
+    return {
+      ...r, go: family.id, layout: EIGHT, no: pad(r.number), floorMark: family.ja,
       title: () => family.ja + (parts > 1 ? ` ${part + 1}/${parts}` : ""), titleLang: "ja", desc: () => cat.familyDesc(family), sub: () => cat.chapterName(chapter),
-      works: family.crests.slice(part * 8, part * 8 + 8).map((id, i) => ({ id, code: `${pad(family.no)}–${pad(part * 8 + i + 1, 2)}` })),
-    });
-}
-for (let floor = 1; floor <= 10; floor++)
-  rooms.push({
-    kind: "tower", go: `tower/${floor}`, layout: TEN, no: `${floor}F`, floorMark: `${floor}F`, floor,
-    title: () => t("room.tower", { floor }), desc: () => "", sub: () => t("room.towerSub"),
-    works: TOWER.slice((floor - 1) * 10, floor * 10).map((stats, i) => ({ id: stats.id, stats, code: `${floor}F–${pad(i + 1, 2)}` })),
-  });
-{
-  // houses are hung together: a house's crests are never split between two rooms
-  const bays = samuraiBays(HOUSES);
-  let n = 0;
-  bays.forEach((works, i) =>
-    rooms.push({
-      kind: "samurai", go: `samurai/${i + 1}`, layout: EIGHT, no: MARKS.samurai, floorMark: MARKS.samurai,
-      title: () => t("room.samurai", { n: i + 1, total: bays.length }), desc: () => "", sub: () => t("room.samuraiSub"),
-      works: works.map((w) => ({ ...w, code: `${MARKS.samurai}–${pad(++n, 2)}` })),
-    }),
-  );
-}
-// The Golden Room: a period room standing in one white gallery, and three gold rooms inside it. What hangs inside is
-// worked out here, not typed: the 24 motifs with the most versions in the crest books, each in its plain form (the family's
-// base crest), the most-drawn first. The first of each eight is drawn in the round window.
-const classics = [...cat.families].sort((a, b) => b.crests.length - a.crests.length).slice(0, 24);
-rooms.push({ kind: "hall", go: "pavilion", layout: EIGHT, no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] });
-const inner = [0, 1, 2].map((i) => ({
-  kind: "pavilion", go: `pavilion/${i + 1}`, layout: GOLD, no: MARKS.golden, floorMark: "", inside: true,
-  title: () => t("room.goldenInside", { n: numeral(i + 1) }), desc: () => "", sub: () => t("room.goldenInsideSub"),
-  works: classics.slice(i * 8, i * 8 + 8).map((f, k) => ({ id: f.base, code: `${MARKS.golden}–${pad(i * 8 + k + 1, 2)}`, round: k === 1 })),
-}));
+      works: crests.map((id, i) => ({ id, code: `${pad(r.number)}–${pad(part * GALLERY_CAPACITY + i + 1, 2)}` })),
+    };
+  }
+  const n = r.number;
+  if (r.kind === "tower")
+    return {
+      ...r, go: r.key, layout: TEN, no: `${n}F`, floorMark: `${n}F`, floor: n,
+      title: () => t("room.tower", { floor: n }), desc: () => "", sub: () => t("room.towerSub"),
+      works: r.stats.map((stats, i) => ({ id: stats.id, stats, code: `${n}F–${pad(i + 1, 2)}` })),
+    };
+  if (r.kind === "samurai")
+    return {
+      ...r, go: r.key, layout: EIGHT, no: MARKS.samurai, floorMark: MARKS.samurai,
+      title: () => t("room.samurai", { n, total: samuraiCount }), desc: () => "", sub: () => t("room.samuraiSub"),
+      works: r.works.map((w) => ({ ...w, code: `${MARKS.samurai}–${pad(++samuraiNumber, 2)}` })),
+    };
+  if (r.kind === "hall")
+    return { ...r, go: "pavilion", layout: EIGHT, no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] };
+  return {
+    ...r, go: `pavilion/${n}`, layout: GOLD, no: MARKS.golden, floorMark: "", inside: true,
+    title: () => t("room.goldenInside", { n: numeral(n) }), desc: () => "", sub: () => t("room.goldenInsideSub"),
+    works: r.crests.map((id, i) => ({ id, code: `${MARKS.golden}–${pad((n - 1) * GALLERY_CAPACITY + i + 1, 2)}`, round: i === 1 })),
+  };
+});
+const inner = rooms.filter((r) => r.inside);
 // in each room the round window is the middle of the north wall, so the first of the eight goes there
 for (const r of inner) [r.works[0], r.works[1]] = [{ ...r.works[1], round: false }, { ...r.works[0], round: true }];
-const main = rooms.slice();
-rooms.push(...inner);
+const main = rooms.filter((r) => !r.inside);
 rooms.forEach((room, index) => (room.index = index));
 /** The room a doorway leads to. The galleries are one ring; the pavilion's rooms lead on to each other and, at both ends, back out. */
 function beyond(from, step) {
