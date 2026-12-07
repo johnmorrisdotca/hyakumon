@@ -5,14 +5,16 @@ import * as previous from "../halls.js";
 import { samuraiBays, TOWER_CAPACITY } from "../plan.js";
 import opening from "../../../scripts/opening-rooms.json" with { type: "json" };
 import { readManifest } from "../../../scripts/manifest.mjs";
+import { extendTower } from "../../../scripts/tower-growth.mjs";
 
 const { version, crests } = await readManifest(process.argv[2] ?? catalogue.version);
 if (version !== catalogue.version) throw new Error("Update the catalogue before updating the halls");
 const byId = new Map(crests.map((c) => [c.id, c]));
-const tower = previous.TOWER.map(({ id }) => {
+const updated = previous.TOWER.map(({ id }) => {
   const { stats: s } = byId.get(id);
   return { id, score: s.score, meter: s.meter, arcs: s.arcs, circles: s.circles, lines: s.lines, widths: s.widths };
 }).sort((a, b) => a.score - b.score);
+const tower = extendTower(updated, crests);
 
 // The hall: the houses the manifest names on a crest (`families`), warrior houses only.
 // Left out, by the name the manifest gives: shrines, the Imperial House, the government, court families, a lineage that is
