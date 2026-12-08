@@ -69,6 +69,13 @@ function doorPosition(room, door) {
 }
 
 
+// A room is a square, 2 * HALF across. A work hangs with its wall label to its right, and the frame, the gap and the label are
+// centred together on a slot, so that the last label on a wall keeps clear of the corner.
+export const HALF = 900, LABEL = 150;
+export const hang = (kind, offset) => {
+  const gap = kind === "pavilion" ? 11 : 21;
+  return { gap, pos: offset * HALF * 2 - (gap + LABEL) / 2 };
+};
 // Fit approximate display positions in the existing walkthrough room around the plan's actual door walls.
 const slotsOnWalls = ["n", "e", "s", "w"].flatMap((wall) => [-0.319, 0, 0.319].map((offset) => [wall, offset]));
 export function galleryLayout(id) {
@@ -78,6 +85,6 @@ export function galleryLayout(id) {
     return { edge, side: room.kind === "hall" ? (side === "e" ? "n" : "s") : side, position };
   });
   const slots = slotsOnWalls.filter(([side, offset]) =>
-    portals.every((portal) => portal.side !== side || Math.abs(portal.position - offset) >= 0.168));
+    portals.every((portal) => portal.side !== side || Math.abs(portal.position - offset) >= 0.2));
   return { portals, slots };
 }

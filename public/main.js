@@ -9,7 +9,7 @@ import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { MARKS } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
-import { galleryLayout, places, visitOrder, walkBetween } from "./walk.js";
+import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
 
 const INKS = [
   { key: "black", color: "#141414" },
@@ -24,7 +24,7 @@ const PAPERS = [
   { key: "palePink", color: "#f6e3dc" },
 ];
 
-const HALF = 800, TOP = -330, FLOOR = 230, MID = (TOP + FLOOR) / 2, FRAME = 300, WORK_Y = -44;
+const TOP = -330, FLOOR = 230, MID = (TOP + FLOOR) / 2, FRAME = 300, WORK_Y = -44;
 // each wall: the normal pointing into the room, the direction that is "right" to someone facing it, and the yaw that faces it
 const WALLS = {
   n: { nx: 0, nz: 1, tx: 1, tz: 0, ry: 0, yaw: 0 },
@@ -192,16 +192,18 @@ function buildRoom(next, id, closer) {
   const tall = room.kind !== "gallery";
   works = room.works.map((data, index) => {
     const [side, offset] = slots[index];
-    const pos = offset * HALF * 2;
     const wall = WALLS[side];
     // in the pavilion a work is a hanging scroll, or the round window
     const [w, h] = room.kind !== "pavilion" ? [FRAME, FRAME] : data.round ? [430, 430] : [240, 372];
+    const { gap, pos } = hang(room.kind, offset);
     const spot = at(wall, pos, 4, WORK_Y);
     const node = place(piece(data.round ? "work window" : "work", `<div class="mat"><div class="sheet"><div class="crest"></div></div></div>`), { ...spot, w, h });
     const work = { ...data, kind: "work", index, node, wall, w, h, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
     node.dataset.index = index;
     const height = tall ? 190 : 140;
-    work.label = place(piece("label", labelHtml(work)), { ...at(wall, pos + w / 2 + (room.kind === "pavilion" ? 86 : 96), 2, WORK_Y + h / 2 - height / 2), w: 150, h: height });
+    const beside = at(wall, pos + w / 2 + gap + LABEL / 2, 2, WORK_Y + h / 2 - height / 2);
+    work.label = place(piece("label", labelHtml(work)), { ...beside, w: LABEL, h: height });
+    work.labelStop = { kind: "label", work, wall, x: beside.x, z: beside.z, cy: beside.y, w: LABEL * 1.4, h: height * 1.3 };
     work.label.classList.toggle("is-kept", book.has(work.id));
     world.append(place(piece("glow"), { ...at(wall, pos, 1, WORK_Y - 20), w: 760, h: 540 }), node, work.label);
     work.player = new Player(node.querySelector(".crest"), work.id, settings, (caption) => faced === work && showCaption($("caption"), caption, settings));
@@ -253,10 +255,12 @@ function buildRoom(next, id, closer) {
 
 function face(target, closer = close, instant = false) {
   aim = target;
-  close = closer && target.w !== undefined;
-  leave(target);
+  close = (closer || target.kind === "label") && target.w !== undefined;
+  const owner = target.work ?? target;
+  leave(owner);
+  owner.label?.classList.toggle("near", close);
   if (!close) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(target.yaw) }, instant);
-  const top = 70, bottom = small() ? 160 : 130;
+  const top = small() ? 150 : 70, bottom = small() ? 160 : 130;
   const space = Math.max(200, camera.h - top - bottom);
   const distance = Math.min(HALF * 2 - 160, Math.max((target.h * 1.12 * camera.p) / space, (target.w * camera.p) / (camera.w * 0.84)));
   camera.go({ x: target.x + target.wall.nx * distance, z: target.z + target.wall.nz * distance, y: (target.cy ?? WORK_Y) - ((top + space / 2 - camera.h / 2) * distance) / camera.p, pitch: 0, yaw: near(target.wall.yaw) }, instant);
@@ -280,7 +284,8 @@ function leave(keep) {
 function arrive() {
   if (!room || dragging || busy || gridOpen) return;
   const turn = (yaw) => Math.abs(((yaw - camera.now.yaw + 540) % 360) - 180);
-  const work = close && aim?.kind === "work" ? aim : works.find((w) => turn(w.yaw) < 7 && !close && camera.now.pitch < 10);
+  const aimed = aim?.work ?? aim;
+  const work = close && aimed?.kind === "work" ? aimed : works.find((w) => turn(w.yaw) < 7 && !close && camera.now.pitch < 10);
   address(pathOf(room, work?.id));
   $("room-plan").href = planPath(room, work?.id);
   if (!work) return leave();
@@ -346,7 +351,8 @@ async function through(door, step, target = door && byKey.get(door.edge.to.id)) 
   $("veil").classList.remove("on");
 }
 
-const ring = () => [...works, ...doors];
+// the stops, in the order the arrows walk: each work, then its wall label, then the next work, and the doors last
+const ring = () => [...works.flatMap((w) => [w, w.labelStop]), ...doors];
 
 function act(name) {
   if (busy || !room || bigOpen) return;
@@ -354,15 +360,20 @@ function act(name) {
   if (name === "next" || name === "previous") {
     const step = name === "next" ? 1 : -1;
     const stops = ring();
-    const from = aim ? stops.indexOf(aim) : step > 0 ? 0 : stops.length - 1;
+    const from = aim ? stops.indexOf(aim) : step > 0 ? -1 : stops.length;
     const target = stops[from + step];
     if (!target) return through(null, step);
     return face(target, close || small());
   }
   if (name === "nextRoom" || name === "previousRoom") return through(null, name === "nextRoom" ? 1 : -1);
-  if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim, !close);
+  if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim.work ?? aim, !close || aim.kind === "label");
   if (name === "up") return openGrid();
-  if (name === "back" && aim && close) return face(aim, false);
+  if (name === "back" && aim && close) return face(aim.work ?? aim, false);
+  if (name === "label") {
+    const work = current();
+    if (work) return face(aim === work.labelStop ? work : work.labelStop, true);
+    return;
+  }
   if (name === "again") { shown = settings.get().finish === "construction"; $("show-construction").setAttribute("aria-pressed", String(shown)); return faced?.player.play(); }
   if (name === "construction") return toggleConstruction();
   if (name === "grid") return openGrid();
@@ -610,6 +621,7 @@ $("show-construction").addEventListener("click", toggleConstruction);
 // a double click on the work in front draws it again (the view holds the pointer, so the work is found under it)
 $("view").addEventListener("dblclick", (event) => faced && document.elementFromPoint(event.clientX, event.clientY)?.closest(".work") === faced.node && act("again"));
 $("again").addEventListener("click", () => act("again"));
+$("read-label").addEventListener("click", () => act("label"));
 $("back").addEventListener("click", () => act("enter"));
 $("name").addEventListener("click", () => (faced ?? aim)?.kind === "work" && face(faced ?? aim, true));
 $("open-grid").addEventListener("click", () => act("grid"));
@@ -623,7 +635,7 @@ $("close-big").addEventListener("click", closeBig);
 $("big-again").addEventListener("click", () => bigPlayer?.play());
 $("big").addEventListener("click", (event) => event.target === $("big") && closeBig());
 
-const KEYS = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", c: "construction", g: "grid", f: "big", p: "poster" };
+const KEYS = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", c: "construction", l: "label", g: "grid", f: "big", p: "poster" };
 addEventListener("keydown", (event) => {
   if ((!room && !poster.isOpen()) || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, .settings")) return;
   if (poster.isOpen()) return event.key === "Escape" ? poster.close() : undefined;
@@ -679,7 +691,10 @@ const release = (event) => {
   if (busy) return;
   const hit = document.elementFromPoint(event.clientX, event.clientY) ?? target;
   const label = hit.closest?.(".label");
-  if (label) return label.classList.toggle("open");
+  if (label) {
+    const owner = works.find((w) => w.label === label);
+    return face(aim === owner.labelStop ? owner : owner.labelStop, true);
+  }
   const node = hit.closest?.(".work");
   if (node) {
     const work = works[+node.dataset.index];
@@ -691,7 +706,7 @@ const release = (event) => {
   if (sign) return face(doors.find((d) => d.sign === sign), true);
   const door = hit.closest?.(".door, .front");
   if (door) return through(doors.find((d) => d.node === door));
-  if (close && aim) face(aim, false);
+  if (close && aim) face(aim.work ?? aim, false);
 };
 view.addEventListener("pointerup", release);
 view.addEventListener("pointercancel", () => {
@@ -1005,6 +1020,14 @@ addEventListener("popstate", () => route());
     document.documentElement.classList.add("card");
     $("splash").hidden = true;
     poster.open(card, { label: "", card: true }).then(() => (document.body.dataset.card = "ready"));
+    return;
+  }
+  const sheet = params.get("sheet");
+  if (sheet && cat.crests[sheet]) {
+    // the poster as the page draws it, without its buttons: the picture a download is painted from
+    document.documentElement.classList.add("sheet");
+    $("splash").hidden = true;
+    poster.open(sheet, { label: "", sheet: true }).then(() => (document.body.dataset.sheet = "ready"));
     return;
   }
   // an old address, #room/crest or #credits, is taken to its own path
