@@ -66,7 +66,7 @@ Any crest can be shown as the entrance poster: its name in the huge type, its re
 
 ## Drilling down from the entrance
 
-The sun, the caption and a small "See it on the wall 展示室で見る" line under it all lead to the crest that is showing: the sun grows to fill the screen and you are standing face-on to that crest in its gallery. The red 百紋 disc at the top left leads back to the entrance, where the sun carries on from the crest you were looking at. "Enter the gallery" is unchanged.
+The sun, the crest name shown after the drawing, and the wall link lead to the crest on display. The sun grows to fill the screen and you are standing face-on to that crest in its gallery. Step captions accompany the drawing on the crest's own page. The red 百紋 disc at the top left leads back to the entrance, where the sun carries on from the crest you were looking at.
 
 ## Take a photo 写真を撮る
 
@@ -96,9 +96,9 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 Two pages set as museum wall text, opened from the entrance poster's top rule, from the directory sign (the "About" wing at the foot), and at `#credits` and `#works`.
 
 - **Credits クレジット.** Concept and site by John Morris; the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
-- **Other works ほかの作品.** 45 public repositories as a collection index in six groups (Japan and its language, Space, Maps and places, Sports, Games and puzzles, Tools and parts). Each exhibit has an accession number, the name, the Japanese word in the name with its meaning where there is one, the repository's description, and links: Site, Demo, npm, GitHub.
-  - `scripts/make-works.mjs` writes `works.js` from the repository list and the npm list. It is a module, not a JSON file, because the page must not fetch.
-  - npm links are given only for names on the npm list: all but `itsutsu`, `kinshu` and `sumilabu`.
+- **Other works ほかの作品.** The collection index groups public repositories by subject and counts the entries in the catalogue. Exhibits show their names, descriptions and relevant links.
+  - `scripts/make-works.mjs` writes `works.js` from the repository list and the npm registry search response. The page imports the catalogue as a module.
+  - The release checks the published npm scope and the Demo links. The catalogue marks apps outside npm with `nonNpm`.
   - `itsutsu.com` and `sumilabu.com` are added as live sites. **I could not check that sumilabu.com is public**; its repository is.
   - Seven repositories have no description (fuda-cards, meigen-sports, koyomi-calendars, hoshi-stars, hako-devices, kinshu, itsutsu) and show none. `kinshu` and `sumilabu` are given no Japanese word because I was not sure of one.
 
@@ -285,7 +285,7 @@ Applied from the second review: 複雑な紋の塔, 黄金の間 (The Golden Roo
 | 薫志堂、東京、1892年（明治25年） | Kunshidō, Tokyo, 1892 |
 | この本の画像は、パッケージにいっさい入っていません。入っているのは、そこから描き起こした線だけです。紋の意匠はだれのものでもなく、図はこのパッケージが描いたものです。 | No scan, crop or picture of the book is in the package: only the paths drawn from it. The designs belong to no one; the drawings are the package's own. |
 | フォントは、お使いの端末に入っているものを使っています。ダウンロードはしません。 | The fonts are the ones already on your device. None is downloaded. |
-| John Morris のオープンソース作品 ○点 | ○ open-source projects by John Morris |
+| オープンソース作品 ○ 点 | ○ open-source projects |
 | サイト / デモ | Site / Demo |
 | 日本とことば / 宇宙 / 地図と国 / スポーツ / ゲームとパズル / ツールと部品 | the six group names |
 
