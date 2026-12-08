@@ -1,6 +1,6 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, SHARE_ICON, book, captionText, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
+import { Camera, Player, SHARE_ICON, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
 import { BAY_HOUSES, GOLDEN, HALL_ALIASES, HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
@@ -923,15 +923,14 @@ const noteName = (id) => {
   const n = cat.name(id);
   return `${desc(n.desc)}<span lang="ja">${esc(n.ja)}</span>`;
 };
-const splashPlayer = new Player($("splash-crest"), SPLASH[0], splashSettings, (caption) => {
-  if (caption) $("splash-note").innerHTML = `<span>${esc(captionText(caption))}</span>`;
-});
+const splashPlayer = new Player($("splash-crest"), SPLASH[0], splashSettings);
 /** The big plate number beside the sun: the crest's number in the catalogue, with its id and its place in the galleries. */
 function showNumber(id) {
   const family = cat.family[cat.familyOf[id]];
   $("home-number").innerHTML = `<small>№</small><b>${pad(cat.no(id))}</b><span>${id} · ${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)} <span lang="ja">${family.ja}</span></span>${complexity(cat, id)}`;
 }
 const playSplash = () => {
+  $("splash-note").replaceChildren();
   showNumber(splashPlayer.id);
   splashPlayer.play();
 };
@@ -990,7 +989,7 @@ onLang(() => {
     buildRoom(room, work?.id ?? null, close);
   } else if (!$("splash").hidden) {
     showNumber(splashPlayer.id);
-    if (splashPlayer.state === "still") $("splash-note").innerHTML = noteName(splashPlayer.id);
+    if (!shuffling && $("splash-note").hasChildNodes()) $("splash-note").innerHTML = noteName(splashPlayer.id);
   }
 });
 
