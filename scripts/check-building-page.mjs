@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "../concepts/2/scripts/serve.mjs";
 
 const port = Number(process.argv[2]);
-if (![8930, 8931, 8932].includes(port)) throw new Error("Name a port from 8930 to 8932");
+if (![8930, 8931, 8932, 8933, 8934, 8935].includes(port)) throw new Error("Name a port from 8930 to 8935");
 if (!process.env.BROWSER_MODULE) throw new Error("Set BROWSER_MODULE to the local browser test module");
 const listener = spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]);
 if (listener.status !== 1) throw new Error(`Could not confirm port ${port} is free`);
@@ -29,11 +29,30 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }));
   await desktop.getByRole("button", { name: "Floor 10", exact: true }).click();
-  assert.equal(await desktop.locator(".map-tower .map-code").textContent(), "10F");
+  assert.equal(await desktop.locator(".building-floors [aria-pressed=true]").textContent(), "10F");
+  assert((await desktop.locator(".building-plan .map-hit").count()) > 0, "Tower rooms are hit targets");
+  const frames = [];
+  for (const floor of [1, 3, 5, 10]) {
+    await desktop.getByRole("button", { name: `Floor ${floor}`, exact: true }).click();
+    frames.push(await desktop.locator(".building-plan").getAttribute("viewBox"));
+  }
+  assert.equal(new Set(frames).size, 1, "Every floor shares one scale and frame");
+  await desktop.getByRole("button", { name: "Floor 1", exact: true }).click();
+  await desktop.locator(".building-plan .map-hit-cafe").first().hover();
+  await desktop.locator(".map-pop").waitFor({ state: "visible" });
+  assert.match(await desktop.locator(".map-pop").textContent(), /Café/);
+  await desktop.keyboard.press("Escape");
+  await desktop.locator(".map-pop").waitFor({ state: "hidden" });
+  await desktop.getByRole("button", { name: "Floor 5", exact: true }).click();
+  await desktop.locator(".building-plan .map-hit-tower").first().focus();
+  await desktop.locator(".map-pop").waitFor({ state: "visible" });
+  assert((await desktop.locator(".map-pop .map-marks > *").count()) > 0, "A tower popup shows crest thumbnails");
+  await desktop.keyboard.press("Escape");
   await desktop.goto(`${origin}/gallery/kiri/gosan-no-kiri?lang=en`);
   await desktop.locator("#room-plan").waitFor();
   await desktop.locator("#room-plan").click();
   await desktop.locator(".map-here").waitFor();
+  assert.equal(await desktop.locator(".building-plan > :last-child").getAttribute("class"), "map-here", "The marker is the last drawn layer");
   assert.equal(await desktop.getByRole("link", { name: "Back to the gallery" }).getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=en");
   await desktop.getByRole("link", { name: "Back to the gallery" }).click();
   await desktop.locator("#room-plan").waitFor();

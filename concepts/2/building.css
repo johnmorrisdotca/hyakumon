@@ -24,36 +24,92 @@ html.has-building, .has-building body { height: auto; min-height: 100%; overflow
 .building-drawing-head { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #dedace; padding: 10px 18px; }
 .building-drawing-head h2, .building-side h2 { margin: 0; font-size: 16px; font-weight: 800; }
 .building-drawing-head > span { color: #5a564e; font-size: 12px; font-variant-numeric: tabular-nums; }
-.building-plan { display: block; width: 100%; height: min(58vh, 665px); min-height: 360px; background: #f4f0e4; }
-.building-stage { height: clamp(400px, 55vh, 665px); background: #f4f0e4; }
-.building-stage:has(+ .building-no-model:not([hidden])) { display: none; }
+.building-stage { position: relative; height: clamp(420px, 62vh, 720px); background: #f4f0e4; overflow: hidden; }
+.building-stage:has(+ .map-pop + .building-no-model:not([hidden])) { display: none; }
 .building-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .building-stage canvas:active { cursor: grabbing; }
 .building-stage canvas:focus-visible { outline-offset: -4px; }
-.building-model-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #dedace; padding: 6px 10px 6px 18px; color: #5a564e; font-size: 12px; }
-.building-model-tools > div { display: flex; gap: 4px; }
-.building-model-tools button { width: 44px; height: 44px; background: #f8f6f0; border: 1px solid #c6c1b8; color: #272821; font-size: 19px; }
-.building-model-tools button:hover { border-color: #272821; }
+.model-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.model-label { position: absolute; left: 0; top: 0; padding: 2px 7px; border: 1px solid #c6c1b8; background: rgba(251, 249, 243, 0.9); color: #272821; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; pointer-events: none; }
+.model-label[data-room]:not([data-room=""]) { pointer-events: auto; cursor: pointer; }
+.model-label[data-tier="0"] { border-color: #272821; font-weight: 800; }
+.model-label[hidden] { display: none; }
+.building-model-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; border-top: 1px solid #dedace; padding: 8px 12px 10px 18px; color: #5a564e; font-size: 12px; --kazoku-ink: #272821; --kazoku-surface: #f8f6f0; --kazoku-line: #c6c1b8; --kazoku-accent: #bf3127; }
+#building-model-help { flex: 1 0 100%; }
+.building-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.building-layers > span { margin-right: 4px; color: #272821; font-weight: 750; font-size: 13px; }
+.building-layers button { min-height: 40px; padding: 0 14px; background: #f8f6f0; border: 1px solid #c6c1b8; color: #4b4740; font-weight: 750; font-size: 13px; }
+.building-layers button:hover:not(:disabled) { border-color: #272821; }
+.building-layers [aria-pressed=true] { background: #272821; border-color: #272821; color: #fff; }
+.building-layers button:disabled { opacity: 0.45; }
 .building-stage canvas[hidden], .building-model-tools[hidden] { display: none; }
 .building-no-model { padding: 0 18px; color: #4b4740; font-size: 14px; }
-.building-plan #grid-lines path { fill: none; stroke: #d4cdbb; stroke-width: 0.12; }
+.building-drawing { position: relative; }
+.building-plan { display: block; width: 100%; height: auto; max-height: 90vh; background: #e6ebd6; }
+.building-plan #grid-lines path { fill: none; stroke: #d3dbbf; stroke-width: 0.1; }
 .building-plan #reserve-lines path { fill: none; stroke: #aaa18c; stroke-width: 0.22; }
-.map-room { --fill: #ebe6d6; --line: #8a8476; }
-.map-room polygon { fill: var(--fill); stroke: var(--line); stroke-width: 0.19; }
-a.map-room { cursor: pointer; }
-a.map-room:hover polygon, a.map-room.selected polygon { stroke: #932215; stroke-width: 0.42; fill: #ebad9a; }
-.map-gallery { --fill: #cad4bd; --line: #69775b; }
-.map-tower, .map-samurai, .map-pavilion, .map-hall { --fill: #e4cb99; --line: #8a7148; }
-.map-entrance, .map-book { --fill: #d8dfd5; }
-.map-stair, .map-lift { --fill: #a7aaa0; --line: #56594d; }
-.map-reserve polygon { fill: url(#reserve-lines); }
-.map-code, .map-north text, .map-scale text { fill: #262721; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-weight: 750; }
-.map-north text, .map-scale text { font-size: 1.95px; }
-.map-north path, .map-scale path { fill: none; stroke: #292820; stroke-width: 0.28; }
-.map-outline { fill: none; stroke: #38382f; stroke-width: 0.34; pointer-events: none; }
-.map-door { fill: none; stroke: #fbf9ef; stroke-width: 0.56; pointer-events: none; }
-.map-door.entry { stroke: #bf3127; stroke-width: 0.76; }
-.map-here { fill: #bd2d20; stroke: #fbf9ef; stroke-width: 0.24; pointer-events: none; }
+.building-plan #lawn-lines path { fill: none; stroke: #b4cb98; stroke-width: 0.18; }
+.map-site { fill: #e6ebd6; }
+.map-fill { stroke: none; }
+.map-gallery { fill: #cdd7c0; }
+.map-tower, .map-samurai, .map-pavilion, .map-hall { fill: #e8d3a3; }
+.map-reserve { fill: url(#reserve-lines); }
+.map-shop, .map-cafe, .map-info, .map-cloak, .map-book { fill: #ecd9c8; }
+.map-toilets, .map-accessible { fill: #cfdde3; }
+.map-entrance, .map-vestibule { fill: #f3e6cf; }
+.map-concourse, .map-corridor { fill: #f7f3e8; }
+.map-stair, .map-lift { fill: #c4c6bb; }
+.map-ground polygon { stroke: #8da476; stroke-width: 0.2; }
+.map-garden polygon { fill: #cbdcb3; }
+.map-court polygon { fill: #dce3c8; }
+.map-plaza polygon { fill: #e8e3d4; stroke: none; }
+.map-tree { fill: #a3bd86; stroke: #6c8a52; stroke-width: 0.2; }
+.map-tree-top { fill: #bdd3a2; }
+.map-below { fill: rgba(255, 255, 255, 0.4); stroke: #b9b39e; stroke-width: 0.25; stroke-dasharray: 1.2 0.8; }
+.map-walls { fill: none; stroke: #4a4a42; stroke-width: 0.32; stroke-linecap: square; }
+.map-walls-outer { stroke: #2d2d27; stroke-width: 0.62; }
+.door-leaf { fill: none; stroke: #4a4a42; stroke-width: 0.2; }
+.door-arc { fill: none; stroke: #8a8476; stroke-width: 0.1; }
+.map-glyph { fill: none; stroke: #4b4b43; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.map-glyph .solid { fill: #4b4b43; stroke: none; }
+.map-stair-treads { fill: none; stroke: #6a6c60; stroke-width: 0.12; }
+.map-stair-arrow { fill: none; stroke: #3d3e36; stroke-width: 0.22; }
+.map-lift-car { fill: none; stroke: #5a5c52; stroke-width: 0.14; }
+.map-label, .map-code { fill: #2a2a24; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-weight: 700; paint-order: stroke; stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.35; stroke-linejoin: round; }
+.map-label-big { fill: #3c3a33; font-weight: 800; letter-spacing: 0.03em; }
+.map-label-dim { fill: #77725f; font-weight: 650; }
+.map-exit rect { fill: #1d8a4f; }
+.map-exit .map-glyph { stroke: #fff; stroke-width: 1.6; }
+.map-exit .map-glyph .solid { fill: #fff; }
+.map-exit-arrow { fill: none; stroke: #1d8a4f; stroke-width: 0.5; stroke-linecap: round; stroke-linejoin: round; }
+.map-entry-arrow { fill: none; stroke: #bf3127; stroke-width: 0.55; stroke-linecap: round; stroke-linejoin: round; }
+.map-north text, .map-scale text { fill: #262721; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-weight: 750; font-size: 2.6px; }
+.map-north path, .map-scale path { fill: none; stroke: #292820; stroke-width: 0.34; }
+.map-hit polygon { fill: transparent; stroke: transparent; stroke-width: 0.5; stroke-linejoin: round; }
+a.map-hit { cursor: pointer; }
+.map-hit { outline: none; }
+.map-hit:hover polygon, .map-hit:focus polygon, .map-hit.selected polygon { fill: rgba(191, 49, 39, 0.15); stroke: #932215; }
+.map-hit:focus-visible polygon { stroke: #1a1a16; stroke-width: 0.8; }
+.map-here .ring { fill: #fff; stroke: #bd2d20; stroke-width: 0.35; }
+.map-here .dot { fill: #bd2d20; }
+.map-pop { position: absolute; z-index: 5; width: 270px; max-width: calc(100% - 16px); padding: 13px 15px 14px; border: 1px solid #272821; background: #fbf9f3; box-shadow: 0 10px 26px rgba(39, 40, 33, 0.18); pointer-events: auto; }
+.map-pop[hidden] { display: none; }
+.map-pop-code { margin: 0 0 3px; color: #5a564e; font-size: 11px; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
+.map-pop h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+.map-pop-meta, .map-pop-note { margin: 0 0 8px; color: #4c4943; font-size: 12px; line-height: 1.4; }
+.map-pop-note { color: #5a564e; }
+.map-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 10px; }
+.map-marks .mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px #c9c4b7; color: #141414; background: #fff; }
+.map-marks .mark.ready { box-shadow: inset 0 0 0 1px #dedace; }
+.map-marks .mark svg { width: 100%; height: 100%; display: block; }
+.map-more { margin-left: 2px; color: #4c4943; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.map-pop-open { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 6px 9px; background: #272821; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.map-pop-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.building-detail .map-marks { margin: 0 0 12px; }
+.legend-facility { background: #ecd9c8; border: 1px solid #b79c83; }
+.legend-garden { background: #cbdcb3; border: 1px solid #7f9a62; }
+.legend-exit { background: #1d8a4f; }
+.legend-main { background: #bf3127; height: 4px !important; align-self: center; }
 .building-legend { display: flex; flex-wrap: wrap; padding: 11px 18px; gap: 8px 18px; font-size: 11px; border-top: 1px solid #dedace; }
 .building-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .building-legend i, .building-dot { display: inline-block; width: 10px; height: 10px; }
@@ -88,9 +144,10 @@ a.map-room:hover polygon, a.map-room.selected polygon { stroke: #932215; stroke-
   .building-model-floors button:first-child { grid-column: 1 / -1; }
   .building-floors button { min-height: 37px; }
   .building-drawing-head { min-height: 46px; padding: 8px 12px; }
-  .building-plan { height: min(65vw, 440px); min-height: 250px; }
-  .building-stage { height: clamp(300px, 83vw, 480px); }
-  .building-model-tools { padding-inline: 12px; }
+  .building-plan-scroll { overflow-x: auto; }
+  .building-plan { min-width: 640px; }
+  .building-stage { height: clamp(320px, 92vw, 520px); }
+
   .building-legend { padding: 9px 12px; gap: 6px 10px; }
   .building-side { display: grid; grid-template-columns: 1fr 1fr; }
   .building-model-side { display: block; }

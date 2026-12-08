@@ -1,103 +1,13 @@
-const WALL = [247, 243, 232];
-const SLAB = [211, 203, 184];
-const ROOF = [229, 223, 207];
-const CORE = [216, 221, 206];
-const ACCENT = [191, 49, 39];
-const GRID = [226, 220, 205];
+// The 3D model: native WebGL, one mesh per layer of each storey. The view (turn, tilt, zoom, move) arrives from the view controls; this draws it.
+import { ACCENT, bounds, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, siteMesh, surface } from "./building-mesh.js";
 
-const rectangle = (x, y, u, v) => [[x, y], [u, y], [u, v], [x, v]];
-const edges = (ring) => ring.map((point, i) => [point, ring[(i + 1) % ring.length]]);
-const bounds = (points) => {
-  const x = points.map((p) => p[0]), y = points.map((p) => p[1]);
-  return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
-};
+export { floorMesh };
 
-function surface(vertices) {
-  const vertex = ([x, y, z], colour, shade = 1) => vertices.push(x, y, z, ...colour.map((c) => c * shade / 255));
-  function quad(a, b, c, d, colour, shade) {
-    for (const point of [a, b, c, c, d, a]) vertex(point, colour, shade);
-  }
-  const face = (ring, z, colour) => quad(...ring.map(([x, y]) => [x, y, z]), colour);
-  function side([x, y], [u, v], bottom, top, colour) {
-    const shade = x === u ? (y < v ? 0.78 : 0.92) : (x < u ? 0.86 : 0.95);
-    quad([x, y, bottom], [u, v, bottom], [u, v, top], [x, y, top], colour, shade);
-  }
-  function box(ring, bottom, top, colour, cap = colour) {
-    face(ring, top, cap);
-    for (const [a, b] of edges(ring)) side(a, b, bottom, top, colour);
-  }
-  function plate(rings, bottom, top, colour) {
-    // In each strip between corners, the horizontal edges alternate between solid and void.
-    const boundary = rings.flatMap(edges);
-    const cuts = [...new Set(rings.flat().map(([x]) => x))].sort((a, b) => a - b);
-    for (let i = 1; i < cuts.length; i++) {
-      const x = cuts[i - 1], u = cuts[i];
-      const ys = boundary.filter(([a, b]) => a[1] === b[1] && Math.min(a[0], b[0]) <= x && Math.max(a[0], b[0]) >= u)
-        .map(([a]) => a[1]).sort((a, b) => a - b);
-      for (let j = 0; j < ys.length; j += 2) {
-        const ring = rectangle(x, ys[j], u, ys[j + 1]);
-        face(ring, top, colour);
-        face(ring, bottom, colour);
-      }
-    }
-    for (const [a, b] of boundary) side(a, b, bottom, top, colour);
-  }
-  return { vertex, face, side, box, plate };
-}
+const CLEAR = [244, 240, 228];
+const rad = (degrees) => (degrees * Math.PI) / 180;
+const inside = (x, y, [a, b, c, d]) => x >= a && x <= c && y >= b && y <= d;
 
-export function floorMesh(floor) {
-  const vertices = [];
-  const { face, side, box, plate } = surface(vertices);
-  const { z, slab, height } = floor;
-  plate([...floor.outline, ...floor.slabOpenings.map((ring) => [...ring].reverse())], z - slab, z, SLAB);
-
-  const doors = new Map(floor.doors.map((door) => [door.id, door]));
-  const cores = new Set(floor.cores.map((core) => core.id));
-  for (const wall of floor.walls) {
-    const axis = wall.from[0] === wall.to[0] ? 1 : 0;
-    const lo = Math.min(wall.from[axis], wall.to[axis]), hi = Math.max(wall.from[axis], wall.to[axis]);
-    const across = wall.from[1 - axis], half = wall.thickness / 2;
-    const colour = wall.rooms.some((id) => cores.has(id)) ? CORE : WALL;
-    const openings = wall.openings.map((id) => {
-      const door = doors.get(id);
-      return [Math.max(lo, door.at[axis] - door.width / 2), Math.min(hi, door.at[axis] + door.width / 2), door.height];
-    });
-    const cuts = [...new Set([lo, hi, ...openings.flatMap(([a, b]) => [a, b])])].sort((a, b) => a - b);
-    for (let i = 1; i < cuts.length; i++) {
-      const a = cuts[i - 1], b = cuts[i];
-      const opening = Math.max(0, ...openings.filter(([left, right]) => left < b && right > a).map(([, , h]) => h));
-      const ring = axis ? rectangle(across - half, a, across + half, b) : rectangle(a, across - half, b, across + half);
-      box(ring, z + opening, z + wall.height, colour, WALL);
-      if (opening) face(ring, z + opening, colour);
-    }
-  }
-  for (const { at: [x, y], width } of floor.columns) {
-    const half = width / 2;
-    box(rectangle(x - half, y - half, x + half, y + half), z, z + height - slab, WALL);
-  }
-  for (const core of floor.cores) {
-    for (const shaft of core.shafts ?? []) {
-      const [x, y, u, v] = bounds(shaft.polygon);
-      const lining = floor.walls.find((wall) => wall.rooms.includes(core.id)).thickness;
-      plate([rectangle(x - lining, y - lining, u + lining, v + lining), [...shaft.polygon].reverse()], z, z + height - slab, CORE);
-    }
-  }
-
-  const openCount = vertices.length / 6;
-  const roofEdges = new Map();
-  for (const ring of floor.roof) {
-    face(ring, z + height, ROOF);
-    face(ring, z + height - slab, ROOF);
-    for (const [a, b] of edges(ring)) {
-      const key = [a.join(","), b.join(",")].sort().join("/");
-      if (!roofEdges.delete(key)) roofEdges.set(key, [a, b]);
-    }
-  }
-  for (const [a, b] of roofEdges.values()) side(a, b, z + height - slab, z + height, ROOF);
-  return { vertices: new Float32Array(vertices), openCount };
-}
-
-export function mountModel(canvas, building, availability) {
+export function mountModel(canvas, building, availability, host = {}) {
   const gl = canvas.getContext("webgl", { alpha: false, powerPreference: "low-power" });
   if (!gl) {
     availability(false);
@@ -105,14 +15,18 @@ export function mountModel(canvas, building, availability) {
   }
   const floors = building.floors;
   const world = bounds(floors.flatMap((floor) => floor.outline.flat()));
-  const pointers = new Map();
-  let level = 0, room, azimuth, tilt, zoom, centre, size, frame, model;
+  const grid = building.grid;
+  let level = 0, room, base, size, centre, model, frame, entries = [], labeller = null;
+  let view = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
+  let layers = { glass: true, roof: true, above: false };
+  const layer = host.labels;
+  const pool = [];
 
-  function buffer(vertices, openCount) {
+  function buffer(vertices) {
     const handle = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, handle);
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-    return { handle, count: vertices.length / 6, openCount };
+    return { handle, count: vertices.length / 6 };
   }
 
   function prepare() {
@@ -121,16 +35,18 @@ export function mountModel(canvas, building, availability) {
       [gl.VERTEX_SHADER, `
         attribute vec3 point, paint;
         uniform vec3 centre, right, up, depth;
+        uniform vec2 shift;
         varying vec3 colour;
         void main() {
           vec3 p = point - centre;
-          gl_Position = vec4(dot(p, right), dot(p, up), dot(p, depth), 1.0);
+          gl_Position = vec4(dot(p, right) + shift.x, dot(p, up) + shift.y, dot(p, depth), 1.0);
           colour = paint;
         }`],
       [gl.FRAGMENT_SHADER, `
         precision mediump float;
+        uniform float alpha;
         varying vec3 colour;
-        void main() { gl_FragColor = vec4(colour, 1.0); }`],
+        void main() { gl_FragColor = vec4(colour, alpha); }`],
     ]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
@@ -142,27 +58,21 @@ export function mountModel(canvas, building, availability) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return availability(false);
     gl.useProgram(program);
     gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(244 / 255, 240 / 255, 228 / 255, 1);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(CLEAR[0] / 255, CLEAR[1] / 255, CLEAR[2] / 255, 1);
     const positions = ["point", "paint"].map((name) => gl.getAttribLocation(program, name));
     positions.forEach((attribute) => gl.enableVertexAttribArray(attribute));
-    const uniforms = ["centre", "right", "up", "depth"].map((name) => gl.getUniformLocation(program, name));
+    const uniforms = ["centre", "right", "up", "depth", "shift", "alpha"].map((name) => gl.getUniformLocation(program, name));
+    const site = siteMesh(building);
     const stages = floors.map((floor) => {
-      const { vertices, openCount } = floorMesh(floor);
-      return buffer(vertices, openCount);
+      const { vertices, openCount } = floorMesh(floor, true);
+      const { glass, frame: bars } = glassMesh(floor);
+      return {
+        solid: buffer(vertices.subarray(0, openCount * 6)), roof: buffer(roofMesh(floor)), glass: buffer(glass), bars: buffer(bars),
+        rooms: buffer(roomMesh(floor)), edge: buffer(edgeMesh(floor)),
+      };
     });
-    const lines = [];
-    const { vertex } = surface(lines);
-    const grid = building.grid;
-    const [x, y, u, v] = world.map((n, i) => Math.round(n / grid) + (i < 2 ? -4 : 4));
-    for (let i = x; i <= u; i++) {
-      vertex([i * grid, y * grid, -0.4], GRID);
-      vertex([i * grid, v * grid, -0.4], GRID);
-    }
-    for (let i = y; i <= v; i++) {
-      vertex([x * grid, i * grid, -0.4], GRID);
-      vertex([u * grid, i * grid, -0.4], GRID);
-    }
-    model = { stages, positions, uniforms, grid: buffer(new Float32Array(lines)), pin: buffer(new Float32Array(0)) };
+    model = { stages, positions, uniforms, ground: buffer(site.opaque), shadow: buffer(site.shadow), pin: buffer(new Float32Array(0)) };
     availability(true);
     markRoom();
     requestDraw();
@@ -173,11 +83,41 @@ export function mountModel(canvas, building, availability) {
     const vertices = [];
     if (room) {
       const z = floors[level - 1].z;
-      surface(vertices).plate([room.polygon], z + 0.02, z + 0.03, ACCENT);
+      surface(vertices).plate([room.polygon], z + 0.06, z + 0.08, ACCENT);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, model.pin.handle);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
     model.pin.count = vertices.length / 6;
+  }
+
+  function camera() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, aspect = w / h;
+    const azimuth = base.azimuth - rad(view.yaw);
+    const tilt = Math.min(1.54, Math.max(0.13, base.tilt + rad(view.tilt)));
+    const scale = Math.max(size[0] / aspect, size[1]) / view.zoom;
+    const sx = Math.sin(azimuth), sy = Math.cos(azimuth), rise = Math.sin(tilt), run = Math.cos(tilt);
+    const depth = Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1).z + floors.at(-1).height) * 1.6;
+    return {
+      w, h,
+      right: [sy / (scale * aspect), -sx / (scale * aspect), 0],
+      up: [-sx * rise / scale, -sy * rise / scale, run / scale],
+      depth: [-sx * run / depth, -sy * run / depth, -rise / depth],
+      shift: [view.panX / (w / 2), -view.panY / (h / 2)],
+    };
+  }
+
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  function project(point, cam) {
+    const p = [point[0] - centre[0], point[1] - centre[1], point[2] - centre[2]];
+    const x = dot(p, cam.right) + cam.shift[0], y = dot(p, cam.up) + cam.shift[1];
+    return [(x + 1) / 2 * cam.w, (1 - y) / 2 * cam.h, dot(p, cam.depth)];
+  }
+  function unproject(px, py, z, cam) {
+    const nx = (px / cam.w) * 2 - 1 - cam.shift[0], ny = 1 - (py / cam.h) * 2 - cam.shift[1];
+    const rhs = ny - cam.up[2] * (z - centre[2]);
+    const [a, b] = cam.right, [c, d] = cam.up;
+    const det = a * d - b * c;
+    return [centre[0] + (nx * d - b * rhs) / det, centre[1] + (a * rhs - c * nx) / det];
   }
 
   function draw() {
@@ -190,87 +130,148 @@ export function mountModel(canvas, building, availability) {
       canvas.height = height;
     }
     gl.viewport(0, 0, width, height);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const aspect = width / height;
-    const view = Math.max(size[0] / aspect, size[1]) / zoom;
-    const sx = Math.sin(azimuth), sy = Math.cos(azimuth), rise = Math.sin(tilt), run = Math.cos(tilt);
-    const depth = Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1).z + floors.at(-1).height);
-    const [origin, right, up, distance] = model.uniforms;
+    const cam = camera();
+    const [origin, right, up, distance, shift, alpha] = model.uniforms;
     gl.uniform3fv(origin, centre);
-    gl.uniform3f(right, sy / (view * aspect), -sx / (view * aspect), 0);
-    gl.uniform3f(up, -sx * rise / view, -sy * rise / view, run / view);
-    gl.uniform3f(distance, -sx * run / depth, -sy * run / depth, -rise / depth);
-    function paint(mesh, mode, count = mesh.count) {
+    gl.uniform3fv(right, cam.right);
+    gl.uniform3fv(up, cam.up);
+    gl.uniform3fv(distance, cam.depth);
+    gl.uniform2fv(shift, cam.shift);
+    gl.uniform1f(alpha, 1);
+    function paint(mesh) {
+      if (!mesh.count) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.handle);
       model.positions.forEach((attribute, i) => gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 24, i * 12));
-      gl.drawArrays(mode, 0, count);
+      gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
-    paint(model.grid, gl.LINES);
-    model.stages.slice(0, level || floors.length).forEach((mesh, i) => {
-      paint(mesh, gl.TRIANGLES, i + 1 === level ? mesh.openCount : mesh.count);
+    paint(model.ground);
+    paint(model.shadow);
+    const shown = model.stages.slice(0, level || floors.length);
+    shown.forEach((stage, i) => {
+      paint(stage.solid);
+      paint(stage.rooms);
+      if (layers.glass) paint(stage.bars);
+      if (layers.roof && i + 1 !== level) paint(stage.roof);
+      if (i + 1 === level) paint(stage.edge);
     });
-    paint(model.pin, gl.TRIANGLES);
+    paint(model.pin);
+    gl.enable(gl.BLEND);
+    gl.depthMask(false);
+    gl.uniform1f(alpha, 0.3);
+    if (layers.glass) shown.forEach((stage) => paint(stage.glass));
+    if (layers.above && level) {
+      gl.uniform1f(alpha, 0.1);
+      model.stages.slice(level).forEach((stage) => paint(stage.glass));
+    }
+    gl.depthMask(true);
+    placeLabels(cam);
   }
 
   function requestDraw() {
     if (frame == null) frame = requestAnimationFrame(draw);
   }
 
-  function reset() {
-    const floor = floors[level - 1];
-    const [x, y, u, v] = room ? bounds(room.polygon) : floor ? bounds(floor.outline.flat()) : world;
-    centre = [(x + u) / 2, (y + v) / 2, floor?.z ?? floors.at(-1).z * 0.24];
-    size = [Math.max((u - x) * 0.58, (v - y) * 0.20, room ? 13 : 24),
-      Math.max((v - y) * 0.44, (u - x) * 0.28, room ? 11 : 20)];
-    azimuth = -0.43;
-    tilt = floor ? 0.98 : 0.66;
-    zoom = 1;
-    requestDraw();
-  }
-
-  function zoomBy(factor) {
-    zoom = Math.min(12, Math.max(0.35, zoom * factor));
-    requestDraw();
-  }
-
-  function orbit(x, y) {
-    azimuth -= x;
-    tilt = Math.min(1.54, Math.max(0.13, tilt + y));
-    requestDraw();
-  }
-
-  canvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || pointers.size >= 2) return;
-    pointers.set(event.pointerId, event);
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener("pointermove", (event) => {
-    const previous = pointers.get(event.pointerId);
-    if (!previous) return;
-    const other = [...pointers.values()].find((point) => point !== previous);
-    const spacing = (point) => Math.hypot(point.clientX - other.clientX, point.clientY - other.clientY);
-    if (other) {
-      const before = spacing(previous), after = spacing(event);
-      if (before && after) zoomBy(after / before);
-    } else {
-      orbit((event.clientX - previous.clientX) * 0.008, (event.clientY - previous.clientY) * 0.008);
+  // Labels: a pill for each room worth naming, kept apart, the nearer and more important first.
+  function buildEntries() {
+    entries = [];
+    if (!labeller) return;
+    for (const floor of floors) {
+      const roofs = floor.roof.map((ring) => bounds(ring));
+      const things = [...floor.rooms, ...(floor.level === 1 ? floor.grounds : [])];
+      for (const item of things) {
+        const said = labeller(item);
+        if (!said) continue;
+        const [x, y, u, v] = bounds(item.polygon);
+        const cx = (x + u) / 2, cy = (y + v) / 2;
+        entries.push({ id: item.id, level: floor.level, text: said.text, tier: said.tier, point: [cx, cy, item.kind === "garden" || item.kind === "court" || item.kind === "plaza" ? 1.2 : floor.z + 1.6],
+          exposed: roofs.some((box) => inside(cx, cy, box)), room: true });
+      }
     }
-    pointers.set(event.pointerId, event);
+    const wings = [...Object.entries(building.wings).map(([id, wing]) => [id, `${id}/corridor`, wing.floors]), ["tower", "tower/corridor", floors.length]];
+    for (const [id, corridor, count] of wings) {
+      const said = labeller({ kind: "wing", id: `wing/${id}`, wing: id });
+      const item = floors[count - 1].rooms.find((entry) => entry.id === corridor);
+      if (!said || !item) continue;
+      const [x, y, u, v] = bounds(item.polygon);
+      const top = floors[count - 1];
+      entries.push({ id: `wing/${id}`, level: count, text: said.text, tier: 0, point: [(x + u) / 2, (y + v) / 2, top.z + top.height + 1], exposed: true, wing: true });
+    }
+  }
+
+  function placeLabels(cam) {
+    if (!layer) return;
+    const peeled = !layers.roof;
+    const wanted = entries.filter((entry) => {
+      if (level) return entry.level === level && !entry.wing;
+      if (entry.wing) return !peeled;
+      if (entry.tier === 0) return peeled ? entry.exposed : entry.level === 1;
+      if (!peeled || !entry.exposed) return false;
+      return entry.tier === 1 ? view.zoom >= 1.2 : view.zoom >= 2;
+    });
+    const placed = [];
+    const ordered = wanted.map((entry) => ({ entry, at: project(entry.point, cam) }))
+      .filter(({ at }) => at[0] > 0 && at[0] < cam.w && at[1] > 0 && at[1] < cam.h)
+      .sort((a, b) => a.entry.tier - b.entry.tier || a.at[2] - b.at[2]);
+    let used = 0;
+    for (const { entry, at } of ordered) {
+      const wide = Math.min(190, 18 + entry.text.length * 6.8), tall = 22;
+      const box = [at[0] - wide / 2, at[1] - tall / 2, at[0] + wide / 2, at[1] + tall / 2];
+      if (placed.some((other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1])) continue;
+      placed.push(box);
+      let node = pool[used];
+      if (!node) {
+        node = document.createElement("span");
+        node.className = "model-label";
+        layer.append(node);
+        pool[used] = node;
+      }
+      used++;
+      if (node.textContent !== entry.text) node.textContent = entry.text;
+      node.hidden = false;
+      node.dataset.room = entry.room ? entry.id : "";
+      node.dataset.level = entry.level;
+      node.dataset.tier = entry.tier;
+      node.style.transform = `translate(${Math.round(at[0])}px, ${Math.round(at[1])}px) translate(-50%, -50%)`;
+    }
+    for (let i = used; i < pool.length; i++) pool[i].hidden = true;
+  }
+
+  function pick(event) {
+    if (!level || !model) return null;
+    const rect = canvas.getBoundingClientRect();
+    const floor = floors[level - 1];
+    const [x, y] = unproject(event.clientX - rect.left, event.clientY - rect.top, floor.z, camera());
+    return [...floor.rooms, ...floor.grounds].find((item) => inside(x, y, bounds(item.polygon))) ?? null;
+  }
+  const near = (event) => ({ left: event.clientX - 14, top: event.clientY - 14, width: 28, height: 28, bottom: event.clientY + 14 });
+
+  let hovered = null, downAt = null;
+  canvas.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || event.buttons) return;
+    const found = pick(event);
+    if (found?.id === hovered) return;
+    hovered = found?.id ?? null;
+    if (found) host.pick?.(found.id, level, near(event));
+    else host.leave?.();
   });
-  canvas.addEventListener("lostpointercapture", (event) => pointers.delete(event.pointerId));
-  canvas.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    zoomBy(Math.exp(-Math.sign(event.deltaY) * 0.11));
-  }, { passive: false });
-  canvas.addEventListener("keydown", (event) => {
-    const turns = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] };
-    if (Object.hasOwn(turns, event.key)) orbit(...turns[event.key]);
-    else if (event.key === "+" || event.key === "=") zoomBy(1.2);
-    else if (event.key === "-") zoomBy(1 / 1.2);
-    else if (event.key === "Home") reset();
-    else return;
-    event.preventDefault();
+  canvas.addEventListener("pointerleave", (event) => {
+    if (event.relatedTarget?.closest?.(".model-label, .map-pop")) return;
+    hovered = null;
+    host.leave?.();
   });
+  canvas.addEventListener("pointerdown", (event) => { downAt = [event.clientX, event.clientY, event.button]; });
+  canvas.addEventListener("pointerup", (event) => {
+    if (!downAt || downAt[2] !== 0 || event.pointerType === "mouse" || Math.hypot(event.clientX - downAt[0], event.clientY - downAt[1]) > 8) return;
+    const found = pick(event);
+    if (found) host.pick?.(found.id, level, near(event));
+    else host.leave?.(true);
+  });
+  canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+  canvas.addEventListener("mousedown", (event) => { if (event.button === 1) event.preventDefault(); });
+  canvas.addEventListener("auxclick", (event) => event.preventDefault());
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     model = null;
@@ -278,16 +279,37 @@ export function mountModel(canvas, building, availability) {
   });
   canvas.addEventListener("webglcontextrestored", prepare);
   new ResizeObserver(requestDraw).observe(canvas);
-  reset();
+
+  function frameFloor() {
+    const floor = floors[level - 1];
+    const [x, y, u, v] = room ? bounds(room.polygon) : floor ? bounds(floor.outline.flat()) : world;
+    centre = [(x + u) / 2, (y + v) / 2, floor?.z ?? floors.at(-1).z * 0.24];
+    const loose = floor ? 1.3 : 1.34;
+    size = [Math.max((u - x) * 0.58, (v - y) * 0.20, room ? 13 : 24) * loose, Math.max((v - y) * 0.44, (u - x) * 0.28, room ? 11 : 20) * loose];
+    base = { azimuth: -0.43, tilt: floor ? 0.98 : 0.66 };
+  }
+  frameFloor();
   prepare();
   return {
     show(nextLevel, nextRoom) {
       level = nextLevel;
       room = nextRoom;
+      frameFloor();
       markRoom();
-      reset();
+      requestDraw();
     },
-    zoomBy,
-    reset,
+    view(detail) {
+      view = { yaw: detail.yaw ?? 0, tilt: detail.tilt ?? 0, zoom: detail.zoom ?? 1, panX: detail.panX ?? 0, panY: detail.panY ?? 0 };
+      requestDraw();
+    },
+    layers(next) {
+      layers = { ...layers, ...next };
+      requestDraw();
+    },
+    labels(next) {
+      labeller = next;
+      buildEntries();
+      requestDraw();
+    },
   };
 }

@@ -128,26 +128,36 @@ export function makeBuilding(plan = exhibitPlan, previous) {
     };
 
     if (level < podium) {
-      add("spine-west", "corridor", [0, 0, 7, 1]);
-      add("spine-east", "corridor", [11, 0, 8, 1]);
-      add("entrance-hall", level ? "corridor" : "entrance", [7, 0, 4, 1]);
+      add("spine-west", "concourse", [0, 0, 7, 1]);
+      add("spine-east", "concourse", [11, 0, 8, 1]);
+      add("entrance-hall", "entrance", [7, 0, 4, 1]);
       connect("spine-west", "entrance-hall", 4.8, "passage");
       connect("entrance-hall", "spine-east", 4.8, "passage");
       if (!level) {
-        add("entry", "corridor", [8, 1, 2, 2]);
+        add("entry", "vestibule", [8, 1, 2, 2]);
         connect("entry", "outside", 4.8, "entry", "s", -1);
         connect("entry", "entrance-hall", 4.8, "passage");
         for (const [kind, box, hall] of [
           ["shop", [9, -1, 1, 1], "entrance-hall"],
           ["book", [8, -1, 1, 1], "entrance-hall"],
           ["cafe", [9, -2, 2, 1], "shop"],
-          ["toilets", [9, 3, 1, 1], "entry"],
-          ["storage", [14, -1, 1, 1], "spine-east"],
+          ["cloak", [9, 3, 1, 1], "entry"],
+          ["info", [10, 2, 1, 1], "entry"],
+          ["toilets", [3, -1, 1, 1], "spine-west"],
+          ["accessible", [3, 1, 1, 1], "spine-west"],
+          ["toilets", [14, -1, 1, 1], "spine-east"],
+          ["accessible", [14, 1, 1, 1], "spine-east"],
         ]) {
-          add(kind, kind, box, kind === "book" ? { path: "/book" } : {});
-          connect(kind, hall);
+          const id = hall === "spine-east" || hall === "spine-west" ? `${kind}-${hall.slice(6)}` : kind;
+          add(id, kind, box, kind === "book" ? { path: "/book" } : {});
+          connect(id, hall);
         }
-        connect("cafe", "outside", 1.8, "exit", "n");
+        connect("cafe", "outside", 1.8, "garden", "n");
+      } else {
+        for (const [kind, box] of [["toilets", [8, 1, 1, 1]], ["accessible", [9, 1, 1, 1]]]) {
+          add(kind, kind, box);
+          connect(kind, "entrance-hall");
+        }
       }
     }
 
@@ -189,7 +199,7 @@ export function makeBuilding(plan = exhibitPlan, previous) {
       connect(hall, corridor);
       connect(hall, corridor, 1.8, "door", undefined, -1);
       if (!level) connect(hall, "outside", 1.8, "exit", "w");
-      connect(add("tower/services", "storage", [18, 2, 1, 1]), corridor);
+      connect(add("tower/services", "toilets", [18, 2, 1, 1]), corridor);
     }
 
     if (!level) {
@@ -213,6 +223,16 @@ export function makeBuilding(plan = exhibitPlan, previous) {
       connect("golden", "outside", 2.4, "exit", "s");
       connect("golden/3", "outside", 2.4, "exit", "e");
     }
+
+    floor.grounds = level ? [] : [
+      ["garden", [8, -5, 3, 3]], ["court", [14, 2, 2, 3]],
+      ["plaza", [8, 3, 1, 1]], ["plaza", [10, 3, 1, 1]], ["plaza", [8, 4, 3, 3]],
+    ].map(([kind, box], i) => {
+      const [x, y, w, h] = box;
+      for (let a = x; a < x + w; a++) for (let b = y; b < y + h; b++)
+        if (cells.has(`${a},${b}`)) throw new Error(`Open ground ${kind} overlaps ${cells.get(`${a},${b}`)}`);
+      return { id: `${kind}-${i}`, kind, polygon: polygon(box) };
+    });
 
     // Each grid edge shared by two cells of one space disappears. Other edges become walls with door openings.
     const edges = new Map();

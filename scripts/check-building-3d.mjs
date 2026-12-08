@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "../concepts/2/scripts/serve.mjs";
 
 const port = Number(process.argv[2]);
-if (![8930, 8931, 8932].includes(port)) throw new Error("Name a port from 8930 to 8932");
+if (![8930, 8931, 8932, 8933, 8934, 8935].includes(port)) throw new Error("Name a port from 8930 to 8935");
 if (!process.env.BROWSER_MODULE) throw new Error("Set BROWSER_MODULE to the local browser test module");
 const listener = spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]);
 if (listener.status !== 1) throw new Error(`Could not confirm port ${port} is free`);
@@ -18,6 +18,23 @@ const shot = (name) => fileURLToPath(new URL(`../concepts/shots/building-3d-${na
 const selected = (page) => page.locator(".building-floors [aria-pressed=true]");
 const stage = (page) => page.locator(".building-stage canvas");
 const capture = (page) => stage(page).screenshot();
+
+async function distinct(page, png) {
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const { data: rgba } = context.getImageData(0, 0, image.width, image.height);
+    const seen = new Set();
+    for (let i = 0; i < rgba.length; i += 4) seen.add((rgba[i] >> 3) << 10 | (rgba[i + 1] >> 3) << 5 | rgba[i + 2] >> 3);
+    return seen.size;
+  }, png.toString("base64"));
+}
 
 async function pixels(page, png, colour) {
   return page.evaluate(async ({ data, colour }) => {
@@ -53,7 +70,8 @@ try {
   });
   assert.match(renderer, /SwiftShader/i);
   const whole = await capture(desktop);
-  assert(await pixels(desktop, whole, [229, 223, 207]) > 1000, "The roof plates draw in software");
+  assert(await distinct(desktop, whole) > 40, "The glass building, site and roof draw in software");
+  assert((await desktop.locator(".model-label").count()) > 3, "Room labels show on the model");
   await desktop.screenshot({ path: shot("desktop"), fullPage: true });
 
   const box = await stage(desktop).boundingBox();
@@ -65,14 +83,35 @@ try {
   assert(!whole.equals(orbit), "Dragging orbits the model");
   await desktop.mouse.wheel(0, -120);
   assert(!orbit.equals(await capture(desktop)), "The wheel zooms the model");
-  await desktop.getByRole("button", { name: "Reset view" }).click();
-  assert(whole.equals(await capture(desktop)));
+  await desktop.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await desktop.getByRole("button", { name: /back to Fit/ }).click();
+  const fitted = await capture(desktop);
+  for (const [how, press, release] of [["middle button", () => desktop.mouse.down({ button: "middle" }), () => desktop.mouse.up({ button: "middle" })], ["Ctrl", async () => { await desktop.keyboard.down("Control"); await desktop.mouse.down(); }, async () => { await desktop.mouse.up(); await desktop.keyboard.up("Control"); }]]) {
+    await desktop.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await press();
+    await desktop.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 30, { steps: 5 });
+    await release();
+    assert(!fitted.equals(await capture(desktop)), `A ${how} drag pans the model`);
+    await desktop.getByRole("button", { name: /back to Fit/ }).click();
+    assert(fitted.equals(await capture(desktop)), "Fit puts the pan back");
+  }
+  for (const layer of ["Glass", "Roof"]) {
+    await desktop.getByRole("button", { name: layer, exact: true }).click();
+    assert(!fitted.equals(await capture(desktop)), `${layer} layer peels away`);
+    assert(desktop.url().includes(`${layer.toLowerCase()}=0`), `${layer} layer is in the address`);
+    await desktop.getByRole("button", { name: layer, exact: true }).click();
+  }
+  assert(fitted.equals(await capture(desktop)), "Layers return to the whole building");
   await stage(desktop).press("ArrowRight");
-  assert(!whole.equals(await capture(desktop)), "Arrow keys orbit the model");
+  assert(!fitted.equals(await capture(desktop)), "Arrow keys orbit the model");
   await desktop.getByRole("button", { name: "Floor 2", exact: true }).click();
   assert.equal(await selected(desktop).textContent(), "2F");
-  assert(!whole.equals(await capture(desktop)), "The floor cut draws");
+  assert(!fitted.equals(await capture(desktop)), "The floor cut draws");
   await desktop.screenshot({ path: shot("cut-desktop"), fullPage: true });
+  await desktop.locator('.model-label[data-room]:not([data-room=""])').first().hover();
+  await desktop.locator(".map-pop").waitFor({ state: "visible" });
+  await desktop.keyboard.press("Escape");
+  await desktop.locator(".map-pop").waitFor({ state: "hidden" });
 
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   await phone.goto(`${origin}/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=ja`);
@@ -83,7 +122,7 @@ try {
   assert.equal(await phone.locator(".building-open").getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=ja");
   assert(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const marked = await capture(phone);
-  assert(await pixels(phone, marked, [191, 49, 39]) > 100, "The chosen room is filled with the accent colour");
+  assert(await distinct(phone, marked) > 40, "The floor cut draws on the phone");
   await phone.screenshot({ path: shot("phone"), fullPage: true });
 
   const client = await phone.context().newCDPSession(phone);
@@ -94,7 +133,7 @@ try {
   await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   assert(!marked.equals(await capture(phone)), "Pinching zooms the model");
   await phone.getByRole("link", { name: "平面図" }).click();
-  await phone.locator('.map-here').waitFor();
+  await phone.locator(".map-here").waitFor();
   assert.equal(await phone.locator("#map-room").inputValue(), "gallery/kiri/1");
   assert.equal(await phone.locator(".building-open").getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=ja");
   console.log("Software model, floor cuts, room links, pointer and keyboard controls verified. Desktop and phone views saved.");

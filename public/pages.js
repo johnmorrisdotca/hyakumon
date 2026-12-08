@@ -23,6 +23,14 @@ const credits = () => `<article class="wall-text">
     <p class="links">${link("https://www.npmjs.com/package/@johnmorrisdotca/kamon-crests", "npm")} ${link("https://github.com/johnmorrisdotca/kamon-crests", "GitHub")} ${link("https://johnmorrisdotca.github.io/kamon-crests/", t("credits.demo"))}</p>
   </section>
   <section>
+    <h3>${t("credits.packages")}</h3>
+    <ul class="packages">
+      <li><b><code>@johnmorrisdotca/kamon-crests</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/kamon-crests", "npm")} ${link("https://github.com/johnmorrisdotca/kamon-crests", "GitHub")}<br>${t("credits.usedCrests")}</li>
+      <li><b><code>@johnmorrisdotca/kazoku-ui</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui", "npm")} ${link("https://github.com/johnmorrisdotca/kazoku-ui", "GitHub")}<br>${t("credits.usedKazoku")}</li>
+      <li><b><code>@johnmorrisdotca/hata</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/hata", "npm")} ${link("https://github.com/johnmorrisdotca/hata", "GitHub")}<br>${t("credits.usedHata")}</li>
+    </ul>
+  </section>
+  <section>
     <h3>${t("credits.book")}</h3>
     <p class="lead" lang="ja">${BOOK.title}</p>
     <dl>
