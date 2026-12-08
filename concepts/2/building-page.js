@@ -19,8 +19,17 @@ const crest = params.get("crest");
 const modelView = params.get("view") === "3d";
 let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? (modelView ? 0 : 1);
 let selected = hereFloor?.level === level ? here.id : null;
-let model, modelAvailable;
+let model, modelAvailable, bar, lastView;
 const canvas = modelView ? document.createElement("canvas") : null;
+const labelLayer = modelView ? document.createElement("div") : null;
+const layers = { glass: params.get("glass") !== "0", roof: params.get("roof") !== "0", above: params.get("above") === "1" };
+let spin = ["left", "right"].includes(params.get("spin")) ? params.get("spin") : "";
+if (canvas) {
+  canvas.id = "building-canvas";
+  labelLayer.className = "model-labels";
+  labelLayer.setAttribute("aria-hidden", "true");
+}
+const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.1.0/dist/view-controls/define.js";
 
 const root = document.createElement("main");
 root.className = "building-page";
@@ -47,6 +56,12 @@ function buildingAddress(view) {
   if (level && (modelView || selected || new URLSearchParams(location.search).has("floor"))) query.set("floor", level);
   if (selected) query.set("room", selected);
   if (selected && selected === here?.id && crest) query.set("crest", crest);
+  if (view) {
+    if (!layers.glass) query.set("glass", "0");
+    if (!layers.roof) query.set("roof", "0");
+    if (layers.above && level) query.set("above", "1");
+    if (spin) query.set("spin", spin);
+  }
   if (linkLanguage) query.set("lang", lang());
   return `/building${query.size ? `?${query}` : ""}`;
 }
@@ -146,15 +161,15 @@ function detail() {
 }
 
 function modelDrawing() {
-  return `<div class="building-stage"></div>
+  return `<div class="building-stage"></div><div class="map-pop" hidden></div>
     <p class="building-no-model" hidden role="status">${t("building.modelUnavailable")}</p>
     <div class="building-model-tools" hidden>
-      <span id="building-model-help">${t("building.modelHelp")}</span>
-      <div>
-        <button type="button" data-model="out" aria-label="${esc(t("building.zoomOut"))}" title="${esc(t("building.zoomOut"))}">−</button>
-        <button type="button" data-model="in" aria-label="${esc(t("building.zoomIn"))}" title="${esc(t("building.zoomIn"))}">+</button>
-        <button type="button" data-model="reset" aria-label="${esc(t("building.resetView"))}" title="${esc(t("building.resetView"))}">↻</button>
+      <div class="building-layers" role="group" aria-label="${esc(t("building.layers"))}">
+        <span>${t("building.layers")}</span>
+        ${["glass", "roof", "above"].map((name) => `<button type="button" data-layer="${name}" aria-pressed="${layers[name]}"${name === "above" && !level ? " disabled" : ""}>${t(`building.layer.${name}`)}</button>`).join("")}
       </div>
+      <kazoku-view-controls layout="compact" controls="basic" immersive free-pan zoom-min="0.35" zoom-max="12" tilt-max="60" lang="${lang() === "ja" ? "ja" : "en"}" aria-describedby="building-model-help"></kazoku-view-controls>
+      <span id="building-model-help">${t("building.modelHelp")}</span>
     </div>`;
 }
 
@@ -201,16 +216,58 @@ function render() {
     canvas.tabIndex = 0;
     canvas.setAttribute("aria-label", t("building.modelView"));
     canvas.setAttribute("aria-describedby", "building-model-help");
-    root.querySelector(".building-stage").append(canvas);
+    const stage = root.querySelector(".building-stage");
+    stage.append(canvas, labelLayer);
     updateModelAvailability();
+    bar = root.querySelector("kazoku-view-controls");
+    bar.view = canvas;
+    bar.words = Object.fromEntries(VIEW_WORDS.map((key) => [key, t(`view.${key}`)]));
+    bar.addEventListener("kazoku-viewchange", viewChanged);
+    if (spin) {
+      bar.setAttribute("direction", spin);
+      bar.setAttribute("autoplay", "");
+    }
+    if (lastView && bar.set) bar.set(lastView);
   }
   pop = null;
   popFor = null;
   loadMarks(root.querySelector(".building-detail") ?? root);
 }
 
+const VIEW_WORDS = ["group", "angle", "tilt", "roll", "tumble", "axis", "autoTurn", "front", "zoom", "zoomOut", "zoomIn", "fit", "centre", "pan", "panLeft", "panRight", "panUp", "panDown", "zoomLevel", "zoomReset", "more", "speed", "seconds", "minutes", "turnEvery", "secondsLong", "minutesLong", "secondLong", "minuteLong", "direction", "turnLeft", "turnRight", "slow", "medium", "fast", "gestures"];
+
+function viewChanged(event) {
+  const detail = event.detail;
+  lastView = { yaw: detail.yaw, tilt: detail.tilt, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
+  model?.view(detail);
+  if (["play", "pause", "auto"].includes(detail.reason) || detail.final) {
+    const next = detail.turning ? (bar.getAttribute("direction") === "left" ? "left" : "right") : "";
+    if (next !== spin) {
+      spin = next;
+      history.replaceState(null, "", buildingAddress(true));
+    }
+  }
+}
+
 function showRoom() {
   model?.show(level, building.floors[level - 1]?.rooms.find((room) => room.id === selected));
+}
+
+function labeller(item) {
+  const name = (kind) => t(`building.${kind}`);
+  if (item.kind === "wing") return { text: item.wing === "tower" ? t("finder.tower") : describe("chapters", item.wing, catalogue.chapters.find((chapter) => chapter.id === item.wing)), tier: 0 };
+  const code = roomCode(item);
+  switch (item.kind) {
+    case "gallery": return { text: `${code} ${roomLabel(item)}`, tier: 2 };
+    case "tower": return { text: code, tier: 1 };
+    case "samurai": case "pavilion": return { text: roomLabel(item), tier: 2 };
+    case "hall": return { text: roomLabel(item), tier: 1 };
+    case "reserve": return { text: name("reserve"), tier: 3 };
+    case "corridor": return null;
+    case "stair": case "lift": return { text: name(item.kind), tier: 3 };
+    case "vestibule": case "cafe": case "garden": return { text: roomLabel(item), tier: 0 };
+    default: return { text: roomLabel(item), tier: 1 };
+  }
 }
 
 function selectRoom(id) {
@@ -243,10 +300,21 @@ root.addEventListener("click", (event) => {
     root.querySelector(`[data-floor="${level}"]`).focus();
     return;
   }
-  const control = event.target.closest("[data-model]")?.dataset.model;
-  if (control === "reset") model?.reset();
-  if (control === "in") model?.zoomBy(1.2);
-  if (control === "out") model?.zoomBy(1 / 1.2);
+  const toggle = event.target.closest("[data-layer]");
+  if (toggle) {
+    const name = toggle.dataset.layer;
+    layers[name] = !layers[name];
+    toggle.setAttribute("aria-pressed", layers[name]);
+    model?.layers(layers);
+    history.replaceState(null, "", buildingAddress(true));
+    return;
+  }
+  const tag = event.target.closest('.model-label[data-room]:not([data-room=""])');
+  if (tag) {
+    if (level && tag.dataset.room !== selected) selectRoom(tag.dataset.room);
+    if (event.pointerType === "touch" || event.pointerType === "pen") showPop(tag);
+    return;
+  }
   const pin = event.target.closest("[data-map-room]");
   if (!pin) return;
   const touch = event.pointerType === "touch" || event.pointerType === "pen";
@@ -263,17 +331,19 @@ function loadMarks(scope) {
   (core ??= import("./core.js")).then(({ fillMarks }) => fillMarks(scope)).catch(() => {});
 }
 function showPop(target) {
+  openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level);
+}
+function openPop(id, box, floorLevel) {
   clearTimeout(hideTimer);
-  const id = target.dataset.mapRoom;
   pop = root.querySelector(".map-pop");
   if (!pop || (popFor === id && !pop.hidden)) return;
-  const floor = building.floors[level - 1];
+  const floor = building.floors[floorLevel - 1];
   const room = roomsOf(floor).find((item) => item.id === id);
   if (!room) return;
   pop.innerHTML = popup(room, floor);
   pop.hidden = false;
   popFor = id;
-  const host = pop.parentElement.getBoundingClientRect(), box = target.getBoundingClientRect();
+  const host = pop.parentElement.getBoundingClientRect();
   const left = Math.max(8, Math.min(host.width - pop.offsetWidth - 8, box.left + box.width / 2 - host.left - pop.offsetWidth / 2));
   const above = box.top - host.top - pop.offsetHeight - 8;
   const top = above > 56 ? above : Math.min(box.bottom - host.top + 8, host.height - pop.offsetHeight - 8);
@@ -281,15 +351,22 @@ function showPop(target) {
   pop.style.top = `${top}px`;
   loadMarks(pop);
 }
+function pickFromModel(id, floorLevel, box) {
+  openPop(id, box, floorLevel);
+}
+function leaveModel(now) {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(hidePop, now ? 0 : 220);
+}
 function hidePop() {
   clearTimeout(hideTimer);
   if (pop) pop.hidden = true;
   popFor = null;
 }
-const near = (node) => node?.closest?.(".map-hit, .map-pop");
+const near = (node) => node?.closest?.(".map-hit, .map-pop, .model-label[data-room]:not([data-room=\"\"])");
 root.addEventListener("pointerover", (event) => {
   if (event.pointerType !== "mouse") return;
-  const hit = event.target.closest(".map-hit");
+  const hit = event.target.closest(".map-hit, .model-label[data-room]:not([data-room=\"\"])");
   if (hit) showPop(hit);
   else if (event.target.closest(".map-pop")) clearTimeout(hideTimer);
 });
@@ -315,6 +392,7 @@ root.addEventListener("change", (event) => {
   selectRoom(event.target.value);
   document.getElementById("map-room").focus();
 });
+if (modelView) await import(KAZOKU).catch(() => {});
 render();
 if (modelView) {
   const availability = (available) => {
@@ -322,8 +400,11 @@ if (modelView) {
     updateModelAvailability();
   };
   import("./building-model.js").then(({ mountModel }) => {
-    model = mountModel(canvas, building, availability);
+    model = mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
+    model.layers(layers);
+    model.labels(labeller);
     showRoom();
+    if (lastView) model.view(lastView);
   }).catch(() => availability(false));
 }
 const picker = mountLanguage(languageDialog);
