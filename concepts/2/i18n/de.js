@@ -69,6 +69,18 @@ export default {
   "house.mapLabel": "Karte von Japan mit hervorgehobenem {prefecture} und einer Nadel bei {town}",
   "house.mapLabelNone": "Karte von Japan",
   "house.mapCredit": "Karte: Natural Earth, gemeinfrei, über chizu. Lage der Städte: kuni.",
+  "kanji.title": "Den Namen schreiben",
+  "kanji.pick": "Kanji in diesem Namen",
+  "kanji.on": "On-Lesung",
+  "kanji.kun": "Kun-Lesung",
+  "kanji.meaning": "Bedeutung",
+  "kanji.inName": "In diesem Namen",
+  "kanji.strokes": "{n} Striche",
+  "kanji.replay": "Noch einmal schreiben",
+  "kanji.strokeLabel": "Strichfolge von {kanji}",
+  "kanji.noData": "Dieses Kanji steht nicht in den Kanji-Daten, deshalb können nur die Striche gezeigt werden, falls die Strichdaten es enthalten.",
+  "kanji.noStrokes": "Die Strichfolge konnte nicht geladen werden.",
+  "kanji.credit": "Kanji-Daten: KANJIDIC2, Eigentum der EDRDG, genutzt unter deren Lizenz. Strichfolge: KanjiVG von Ulrich Apel und Mitwirkenden (CC BY-SA 3.0). Über jisho.",
 
   // ---- rooms and halls
   "room.tower": "Turm der Komplexität, Etage {floor}",

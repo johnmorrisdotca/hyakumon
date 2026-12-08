@@ -69,6 +69,18 @@ export default {
   "house.mapLabel": "日本地圖，{prefecture}以顏色標出，{town}處有圖釘",
   "house.mapLabelNone": "日本地圖",
   "house.mapCredit": "地圖：Natural Earth（公有領域），經由 chizu。城鎮位置：kuni。",
+  "kanji.title": "書寫名稱",
+  "kanji.pick": "名稱中的漢字",
+  "kanji.on": "音讀",
+  "kanji.kun": "訓讀",
+  "kanji.meaning": "含義",
+  "kanji.inName": "在這個名稱裡",
+  "kanji.strokes": "{n}畫",
+  "kanji.replay": "再寫一遍",
+  "kanji.strokeLabel": "{kanji}的筆順",
+  "kanji.noData": "這個漢字不在漢字資料中，所以只在筆順資料裡有它時才顯示筆畫。",
+  "kanji.noStrokes": "無法載入筆順。",
+  "kanji.credit": "漢字資料：KANJIDIC2（EDRDG 所有，依其授權使用）。筆順：KanjiVG（Ulrich Apel 及貢獻者，CC BY-SA 3.0）。經由 jisho。",
 
   // ---- rooms
   "room.tower": "複雜度之塔，第 {floor} 層",

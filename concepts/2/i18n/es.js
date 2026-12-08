@@ -69,6 +69,18 @@ export default {
   "house.mapLabel": "Mapa de Japón con {prefecture} resaltada y un marcador en {town}",
   "house.mapLabelNone": "Mapa de Japón",
   "house.mapCredit": "Mapa: Natural Earth, dominio público, mediante chizu. Posiciones de las ciudades: kuni.",
+  "kanji.title": "Escribir el nombre",
+  "kanji.pick": "Kanji de este nombre",
+  "kanji.on": "Lectura on",
+  "kanji.kun": "Lectura kun",
+  "kanji.meaning": "Significado",
+  "kanji.inName": "En este nombre",
+  "kanji.strokes": "{n} trazos",
+  "kanji.replay": "Escribir otra vez",
+  "kanji.strokeLabel": "Orden de los trazos de {kanji}",
+  "kanji.noData": "Este kanji no está en los datos de kanji, así que solo se muestran sus trazos, si los datos de trazos lo incluyen.",
+  "kanji.noStrokes": "No se pudo cargar el orden de los trazos.",
+  "kanji.credit": "Datos de kanji: KANJIDIC2, propiedad del EDRDG, usados bajo su licencia. Orden de los trazos: KanjiVG, de Ulrich Apel y colaboradores (CC BY-SA 3.0). Mediante jisho.",
 
   // ---- rooms and halls
   "room.tower": "Torre de la Complejidad, planta {floor}",

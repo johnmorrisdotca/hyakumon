@@ -69,6 +69,18 @@ export default {
   "house.mapLabel": "Carte du Japon avec {prefecture} en couleur et une épingle à {town}",
   "house.mapLabelNone": "Carte du Japon",
   "house.mapCredit": "Carte : Natural Earth, domaine public, via chizu. Positions des villes : kuni.",
+  "kanji.title": "Écrire le nom",
+  "kanji.pick": "Kanji de ce nom",
+  "kanji.on": "Lecture on",
+  "kanji.kun": "Lecture kun",
+  "kanji.meaning": "Sens",
+  "kanji.inName": "Dans ce nom",
+  "kanji.strokes": "{n} traits",
+  "kanji.replay": "Écrire à nouveau",
+  "kanji.strokeLabel": "Ordre des traits de {kanji}",
+  "kanji.noData": "Ce kanji n’est pas dans les données de kanji : seul son tracé peut être montré, si les données de tracé le contiennent.",
+  "kanji.noStrokes": "L’ordre des traits n’a pas pu être chargé.",
+  "kanji.credit": "Données des kanji : KANJIDIC2, propriété de l’EDRDG, utilisées selon sa licence. Ordre des traits : KanjiVG, par Ulrich Apel et ses contributeurs (CC BY-SA 3.0). Via jisho.",
 
   // ---- rooms and halls
   "room.tower": "Tour de la complexité, étage {floor}",

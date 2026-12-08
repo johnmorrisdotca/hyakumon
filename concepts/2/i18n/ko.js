@@ -69,6 +69,18 @@ export default {
   "house.mapLabel": "{prefecture}을(를) 강조하고 {town}에 핀을 꽂은 일본 지도",
   "house.mapLabelNone": "일본 지도",
   "house.mapCredit": "지도: Natural Earth(퍼블릭 도메인), chizu 제공. 도시 위치: kuni.",
+  "kanji.title": "이름 쓰기",
+  "kanji.pick": "이 이름의 한자",
+  "kanji.on": "음독",
+  "kanji.kun": "훈독",
+  "kanji.meaning": "뜻",
+  "kanji.inName": "이 이름에서",
+  "kanji.strokes": "{n}획",
+  "kanji.replay": "다시 쓰기",
+  "kanji.strokeLabel": "{kanji}의 필순",
+  "kanji.noData": "이 한자는 한자 데이터에 없어 필순 데이터에 있는 경우 획만 보여 드립니다.",
+  "kanji.noStrokes": "필순을 불러오지 못했습니다.",
+  "kanji.credit": "한자 데이터: KANJIDIC2(EDRDG 소유, 해당 라이선스에 따라 사용). 필순: KanjiVG(Ulrich Apel 및 기여자, CC BY-SA 3.0). jisho 제공.",
 
   // ---- rooms and halls
   "room.tower": "복잡한 문장의 탑 {floor}층",

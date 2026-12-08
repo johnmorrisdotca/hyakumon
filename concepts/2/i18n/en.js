@@ -70,6 +70,18 @@ export default {
   "house.mapLabel": "Map of Japan with {prefecture} lit and a pin at {town}",
   "house.mapLabelNone": "Map of Japan",
   "house.mapCredit": "Map: Natural Earth, public domain, through chizu. Town positions: kuni.",
+  "kanji.title": "Write the name",
+  "kanji.pick": "Kanji in this name",
+  "kanji.on": "On reading",
+  "kanji.kun": "Kun reading",
+  "kanji.meaning": "Meaning",
+  "kanji.inName": "In this name",
+  "kanji.strokes": "{n} strokes",
+  "kanji.replay": "Write it again",
+  "kanji.strokeLabel": "Stroke order of {kanji}",
+  "kanji.noData": "This kanji is not in the kanji data, so only its strokes can be shown, if the stroke data has it.",
+  "kanji.noStrokes": "The stroke order could not be loaded.",
+  "kanji.credit": "Kanji data: KANJIDIC2, property of the EDRDG, used under its licence. Stroke order: KanjiVG, by Ulrich Apel and contributors (CC BY-SA 3.0). Through jisho.",
 
   // ---- rooms and halls
   "room.tower": "Tower of Complexity, floor {floor}",

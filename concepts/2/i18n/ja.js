@@ -69,6 +69,18 @@ export default {
   "house.mapLabel": "日本地図。{prefecture}を色づけし、{town}に印をつけています",
   "house.mapLabelNone": "日本地図",
   "house.mapCredit": "地図：Natural Earth（パブリックドメイン）、chizu 経由。町の位置：kuni。",
+  "kanji.title": "名前の書き順",
+  "kanji.pick": "この名前の漢字",
+  "kanji.on": "音読み",
+  "kanji.kun": "訓読み",
+  "kanji.meaning": "意味",
+  "kanji.inName": "この名前では",
+  "kanji.strokes": "{n}画",
+  "kanji.replay": "もう一度書く",
+  "kanji.strokeLabel": "{kanji}の書き順",
+  "kanji.noData": "この漢字は漢字データにないため、書き順だけを表示しています（書き順データにある場合）。",
+  "kanji.noStrokes": "書き順を読み込めませんでした。",
+  "kanji.credit": "漢字データ：KANJIDIC2（EDRDG の所有、そのライセンスのもとで使用）。書き順：KanjiVG（Ulrich Apel と協力者、CC BY-SA 3.0）。jisho 経由。",
 
   // ---- rooms
   "room.tower": "複雑な紋の塔 {floor}階",

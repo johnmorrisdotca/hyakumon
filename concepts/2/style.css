@@ -755,3 +755,15 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
   .house-map .info-body { grid-template-columns: 1fr; }
   .hm-map { max-height: 44dvh; }
 }
+.kanji-panel .info-body { display: grid; gap: 14px; }
+.kj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kj-chips button { width: 56px; height: 56px; border: 1px solid #141414; font-size: 30px; font-weight: 700; display: grid; place-items: center; }
+.kj-chips button[aria-pressed="true"] { background: #141414; color: #fbfaf7; }
+.kj-detail { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; min-height: 220px; }
+.kj-draw { display: grid; justify-items: start; gap: 8px; border: 1px solid rgb(20 20 20 / 0.25); padding: 10px; width: 200px; background: #fff; }
+.kj-draw svg { width: 180px; height: 180px; display: block; }
+.kj-again { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 0; border-bottom: 2px solid var(--red); }
+.kj-count { color: rgb(20 20 20 / 0.6); }
+.kj-none { font-size: 12px; margin: 0; }
+.kj-facts dd span { margin-right: 10px; font-size: 17px; }
+@media (max-width: 720px) { .kj-detail { grid-template-columns: 1fr; } .kj-draw { width: 100%; justify-items: center; } .kj-chips button { width: 48px; height: 48px; font-size: 26px; } }
