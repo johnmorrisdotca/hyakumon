@@ -671,7 +671,8 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .p-brand { position: absolute; right: 40px; bottom: 34px; margin: 0; display: flex; align-items: baseline; gap: 12px; }
 .p-brand b { font-family: var(--ui-font-ja); font-size: 30px; font-weight: 800; letter-spacing: 0.1em; }
 .p-brand span { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: var(--red); }
-html.card { overflow: hidden; }
+html.card, html.sheet { overflow: hidden; }
+@media (max-width: 720px) { .p-brand { order: 6; justify-content: flex-end; } }
 html.card .p-figures, html.card .p-number .cx { display: none; }
 html.card .crest-poster .p-title { bottom: 156px; }
 html.card .crest-poster .p-number { left: 40px; right: auto; top: auto; bottom: 34px; justify-content: start; text-align: left; align-items: baseline; }

@@ -1022,6 +1022,14 @@ addEventListener("popstate", () => route());
     poster.open(card, { label: "", card: true }).then(() => (document.body.dataset.card = "ready"));
     return;
   }
+  const sheet = params.get("sheet");
+  if (sheet && cat.crests[sheet]) {
+    // the poster as the page draws it, without its buttons: the picture a download is painted from
+    document.documentElement.classList.add("sheet");
+    $("splash").hidden = true;
+    poster.open(sheet, { label: "", sheet: true }).then(() => (document.body.dataset.sheet = "ready"));
+    return;
+  }
   // an old address, #room/crest or #credits, is taken to its own path
   const old = decodeURIComponent(location.hash.slice(1));
   if (old && location.pathname === "/") {
