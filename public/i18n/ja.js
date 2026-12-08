@@ -49,7 +49,7 @@ export default {
   "splash.lead": "百紋は一見に如かず",
   "splash.tag": "コンパスと定規で、紋が目の前で描かれます。",
   "today.title": "今日の家紋",
-  "today.label": "今日の家紋と、今日の暦のページ：{date}",
+  "today.page": "今日",
   "sky.title": "空にあるもの",
   "sky.credit": "紋ではなく、空の線画です。太陽・月・惑星は wakusei-planets、星の並びは hoshi-stars のものです。",
   "sky.fig.sun": "太陽",

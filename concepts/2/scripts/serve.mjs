@@ -1,5 +1,5 @@
 // A small static server that answers like the site does: /mon/<no>/<id> is mon/<no>/<id>.html,
-// and the paths of the gallery's views (see REWRITES, the same list as vercel.json) show the entrance page, which reads the path.
+// /today is today-page.html, and the gallery's other rewrites show the entrance page, which reads the path.
 // node concepts/2/scripts/serve.mjs <port> [folder]     (the folder is public/ unless one is given)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -14,7 +14,8 @@ const REWRITES = [/^\/mon\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|samurai|go
 export function serve(dir, port) {
   const server = createServer(async (request, response) => {
     const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const file = path.join(dir, path.normalize(url));
+    const pathname = /^\/today\/?$/.test(url) ? "/today-page" : url;
+    const file = path.join(dir, path.normalize(pathname));
     const tries = file.startsWith(dir) ? [file, file + ".html", path.join(file, "index.html"), ...(REWRITES.some((pattern) => pattern.test(url)) ? [path.join(dir, "index.html")] : [])] : [];
     for (const candidate of tries) {
       try {

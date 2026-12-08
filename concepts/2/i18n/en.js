@@ -50,7 +50,7 @@ export default {
   "splash.lead": "Seeing is believing.",
   "splash.tag": "A hundred crests, each drawn before your eyes with compass and ruler.",
   "today.title": "Crest of the day",
-  "today.label": "The crest of the day, with today’s calendar page: {date}",
+  "today.page": "Today",
   "sky.title": "In the sky",
   "sky.credit": "Line drawings of the sky, not of the crest: the Sun, Moon and planets from wakusei-planets, the star figures from hoshi-stars.",
   "sky.fig.sun": "The Sun",

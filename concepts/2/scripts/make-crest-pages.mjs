@@ -76,6 +76,12 @@ writeFileSync(path.join(publicDir, "search.html"), template
   .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${searchUrl}" />`)
   .replace(/<meta property="og:title"[^>]*>/, () => `<meta property="og:title" content="${esc(searchTitle)}" />`));
 
+const todayUrl = `${ORIGIN}/today`;
+const todayTemplate = readFileSync(path.join(here, "../today-page.html"), "utf8");
+writeFileSync(path.join(publicDir, "today-page.html"), todayTemplate
+  .replace(/(data-t="([\w.]+)"[^>]*>)(?=<\/)/g, (_, tag, key) => tag + esc(en[key]))
+  .replace(/<\/head>/, `<link rel="canonical" href="${todayUrl}" />\n</head>`));
+
 // the rooms, as the site's own paths (see pathOf in main.js)
 const rooms = [
   ...museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES).map((room) => room.path),
@@ -83,6 +89,7 @@ const rooms = [
   "/credits",
   "/works",
   "/search",
+  "/today",
 ];
 const addresses = [`${ORIGIN}/`, ...rooms.map((p) => ORIGIN + p), ...ids.map((id) => ORIGIN + crestPath(id))];
 writeFileSync(

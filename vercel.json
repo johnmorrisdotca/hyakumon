@@ -34,6 +34,7 @@
     { "source": "/building", "destination": "/" },
     { "source": "/directory", "destination": "/" },
     { "source": "/search", "destination": "/" },
+    { "source": "/today", "destination": "/today-page" },
     { "source": "/credits", "destination": "/" },
     { "source": "/works", "destination": "/" }
   ]

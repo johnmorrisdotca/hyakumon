@@ -49,7 +49,7 @@ export default {
   "splash.lead": "Voir, c’est croire.",
   "splash.tag": "Cent emblèmes, chacun tracé sous vos yeux au compas et à la règle.",
   "today.title": "L’emblème du jour",
-  "today.label": "L’emblème du jour, avec la page du calendrier d’aujourd’hui : {date}",
+  "today.page": "Aujourd’hui",
   "sky.title": "Dans le ciel",
   "sky.credit": "Dessins au trait du ciel, et non de l’emblème : le Soleil, la Lune et les planètes viennent de wakusei-planets, les figures d’étoiles de hoshi-stars.",
   "sky.fig.sun": "Le Soleil",

@@ -49,7 +49,7 @@ export default {
   "splash.lead": "Ver para creer.",
   "splash.tag": "Cien emblemas, cada uno dibujado ante sus ojos con compás y regla.",
   "today.title": "Emblema del día",
-  "today.label": "El emblema del día, con la página del calendario de hoy: {date}",
+  "today.page": "Hoy",
   "sky.title": "En el cielo",
   "sky.credit": "Dibujos de líneas del cielo, no del emblema: el Sol, la Luna y los planetas de wakusei-planets, las figuras de estrellas de hoshi-stars.",
   "sky.fig.sun": "El Sol",

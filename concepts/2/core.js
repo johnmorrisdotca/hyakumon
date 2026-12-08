@@ -583,7 +583,10 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
       <div class="views" role="group">
         <button type="button" data-view="sign"></button><button type="button" data-view="list"></button>
       </div>
-      <a class="finder-plan" href="/building"></a>
+      <div class="finder-links">
+        <a class="finder-plan" href="/building"></a>
+        <a class="finder-today" href="/today"></a>
+      </div>
       <button type="button" class="finder-close">×</button>
     </header>
     <nav class="chips"></nav>
@@ -605,6 +608,9 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     views.querySelector("[data-view=sign]").textContent = t("finder.sign");
     views.querySelector("[data-view=list]").textContent = t("finder.list");
     dialog.querySelector(".finder-plan").textContent = t("building.title");
+    const today = dialog.querySelector(".finder-today");
+    today.textContent = t("today.page");
+    today.href = addressOf("/today");
     const close = dialog.querySelector(".finder-close");
     close.setAttribute("aria-label", t("chrome.close"));
     close.title = t("chrome.close");
