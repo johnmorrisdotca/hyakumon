@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "../concepts/2/scripts/serve.mjs";
+import { empty } from "../concepts/2/data/book-families.js";
 
 const port = Number(process.argv[2]);
 if (![8930, 8931, 8932, 8933, 8934, 8935].includes(port)) throw new Error("Name a port from 8930 to 8935");
@@ -25,7 +26,7 @@ try {
     await page.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
     await page.screenshot({ path: fileURLToPath(new URL(`../concepts/shots/building-${name}.png`, import.meta.url)), fullPage: true });
     assert.equal(await page.locator(".building-floors button").count(), 10);
-    assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,003", "0", "92"]);
+    assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,003", "0", "92", String(empty.length)]);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }));
   await desktop.getByRole("button", { name: "Floor 10", exact: true }).click();

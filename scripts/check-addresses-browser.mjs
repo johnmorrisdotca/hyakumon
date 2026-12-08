@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "../concepts/2/scripts/serve.mjs";
+import { empty } from "../concepts/2/data/book-families.js";
 
 const port = Number(process.argv[2]);
 if (![8939, 8940].includes(port)) throw new Error("Name port 8939 or 8940");
@@ -62,6 +63,23 @@ try {
   await page.goBack();
   await page.waitForURL(firstSearch);
   await kerria.waitFor();
+
+  await page.goto(`${origin}/building?lang=en`);
+  const count = page.locator("#building-empty-count");
+  await count.waitFor();
+  assert.equal(await count.textContent(), "Families with no crest yet");
+  assert.equal(await count.locator("+ dd").textContent(), String(empty.length));
+  const labels = page.locator(".building-empty-families li");
+  assert.equal(await labels.count(), empty.length);
+  for (const [i, record] of empty.entries()) {
+    const label = labels.nth(i);
+    const side = record.page === "L" ? "left" : "right";
+    assert(await label.isVisible(), record.family);
+    assert.equal(await label.locator("[lang=ja]").textContent(), record.family);
+    assert.equal(await label.locator(".building-coming").textContent(), "Coming");
+    assert.equal(await label.locator("small").textContent(),
+      `1892 book · frame ${record.frame}, ${side} page, row ${record.row}, column ${record.col} from the right`);
+  }
 } finally {
   await browser?.close();
   server.close();
