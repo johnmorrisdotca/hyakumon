@@ -139,8 +139,10 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
     ctx.scale(w / cw, h / ch);
     ctx.fillStyle = win.getComputedStyle(doc.querySelector(".xposter")).backgroundColor;
     ctx.fillRect(0, 0, cw, ch);
-    ctx.fillStyle = "rgba(20,20,20,.07)";
-    for (let i = 0; i < 12; i++) ctx.fillRect(40 + (i * (cw - 80)) / 12, 0, 1, ch);
+    if (win.getComputedStyle(doc.querySelector(".crest-poster")).backgroundImage !== "none") {
+      ctx.fillStyle = "rgba(20,20,20,.07)";
+      for (let i = 0; i < 12; i++) ctx.fillRect(40 + (i * (cw - 80)) / 12, 0, 1, ch);
+    }
     async function paint(node) {
       const style = win.getComputedStyle(node);
       if (style.display === "none" || style.visibility === "hidden") return;

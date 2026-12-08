@@ -672,6 +672,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .p-brand b { font-family: var(--ui-font-ja); font-size: 30px; font-weight: 800; letter-spacing: 0.1em; }
 .p-brand span { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: var(--red); }
 html.card, html.sheet { overflow: hidden; }
+html.sheet *, html.sheet *::after { transition: none !important; }
 @media (max-width: 720px) { .p-brand { order: 6; justify-content: flex-end; } }
 html.card .p-figures, html.card .p-number .cx { display: none; }
 html.card .crest-poster .p-title { bottom: 156px; }
