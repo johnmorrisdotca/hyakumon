@@ -6,7 +6,7 @@ This concept was chosen. This file covers what was added to it. The first round,
 python3 -m http.server 8928 --directory ~/Projects/hyakumon/concepts/2   # http://localhost:8928
 ```
 
-Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Serve it with `node concepts/2/scripts/serve.mjs <port>` after `python3 scripts/release.py`.
+Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `npm ci --prefix scripts`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
 
 ## The building
 
@@ -62,7 +62,7 @@ Any crest can be shown as the entrance poster: its name in the huge type, its re
 
 - In: the poster button in the strip (or P), and the poster button on a book entry.
 - Out: "Back to the gallery" or "Back to your book" returns to exactly where you were. "See it on the wall" goes to the work.
-- **Long names:** up to three characters are one line; four to eight are two lines; more are three. The size is then the largest that fits the left half of the sheet. `titleLines` in `poster.js` is the rule, and the saved poster image uses the same one.
+- The live poster fits the full crest name and its catalogue reading on one line when the name has furigana. The poster images keep their separate kana captions.
 
 ## Drilling down from the entrance
 
@@ -298,7 +298,7 @@ The Japanese word given for each repository name, with the meaning shown: 家紋
 
 - A crest poster and focus mode use `/mon/<no>/<id>`, where `no` is the package's permanent crest number. The address is replaced in place. Closing the view restores the underlying page.
 - Opening `/mon/885/ura-yamabuki`, `/mon/885` or `/mon/ura-yamabuki` shows the same crest poster and gives it the full address in the browser. The share button uses the full address.
-- `python3 scripts/release.py` writes one `public/mon/<no>/<id>.html` per crest with its own title, description, canonical address and preview tags. It also writes `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` from the poster at `/?card=<id>`. Use `--force` to redraw existing pictures or `--only id,id` for selected crests.
+- `python3 scripts/release.py` writes one `public/mon/<no>/<id>.html` per crest with a visible heading with furigana and its own title, description, canonical address and preview tags. It also writes `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` from the poster at `/?card=<id>`. Use `--force` to redraw existing pictures or `--only id,id` for selected crests.
 
 ## Share a search
 

@@ -1,6 +1,6 @@
 // A crest's own exhibition poster, in the manner of the entrance, and "take a photo": three files a visitor can save.
 // Images are drawn on a canvas in the browser from the package's own SVG. Nothing is sent anywhere.
-import { CDN, Player, SHARE_ICON, captionText, complexity, cover, esc, pad, recover, uncover } from "./core.js";
+import { CDN, Player, SHARE_ICON, captionText, complexity, cover, esc, pad, recover, ruby, uncover } from "./core.js";
 import { lang, onLang, t, translatePage } from "./i18n/index.js";
 import { BRAND } from "./names.js";
 import { languageButton } from "./picker.js";
@@ -322,7 +322,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
     const style = STYLES.includes(last.style) ? last.style : "poster";
     const size = SIZES.some((z) => z[0] === last.size) ? last.size : "screen";
     dialog.innerHTML = `<div class="photo">
-      <header><h2>${t("strip.photo")}</h2><p class="photo-of"><span lang="ja">${esc(f.ja)}</span> ${esc(f.desc)}</p><button type="button" class="photo-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
+      <header><h2>${t("strip.photo")}</h2><p class="photo-of"><span lang="ja">${ruby(f.ja, f.reading)}</span> ${esc(f.desc)}</p><button type="button" class="photo-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
       <div class="photo-files">
         <h3>${t("photo.pictures")}</h3>
         <button type="button" data-kind="framed"><b>${mode === "poster" ? t("photo.poster") : t("photo.framed")}</b><small>PNG · ${f.id}-${mode === "poster" ? "poster" : "framed"}.png</small></button>
@@ -356,17 +356,20 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
     back = onBack;
     player?.halt();
     if (!plain) held ? recover(held, id) : (held = cover(id));
-    const lines = titleLines(f.ja);
+    const annotated = !plain && f.reading?.trim() && /\p{Script=Han}/u.test(f.ja);
+    const lines = annotated ? [f.ja] : titleLines(f.ja);
     const longest = Math.max(...lines.map((l) => [...l].length));
+    const heading = annotated ? ruby(f.ja, f.reading) : lines.map(esc).join("<br />");
+    const familyName = ruby(f.family.ja, plain ? null : f.family.reading);
     const small = (text) => (text ? `<span>${esc(text)}</span>` : "");
     root.innerHTML = `<div class="poster crest-poster" style="--chars:${longest};--lines:${lines.length}">
-      <p class="p-top"><span lang="ja">${esc(f.family.ja)}</span>${small(f.familyDesc)}<span class="p-no">№ ${f.code}</span>${plain ? "" : languageButton("quiet")}</p>
+      <p class="p-top"><span lang="ja">${familyName}</span>${small(f.familyDesc)}<span class="p-no">№ ${f.code}</span>${plain ? "" : languageButton("quiet")}</p>
       <div class="sun"><div class="crest"></div></div>
-      <h1 class="p-title"><span lang="ja">${lines.map(esc).join("<br />")}</span><small>${esc(f.desc)}</small></h1>
-      <p class="p-tag"><span lang="ja">${esc(f.reading)}</span>${small(f.desc)}</p>
+      <h1 class="p-title"><span lang="ja">${heading}</span><small>${esc(f.desc)}</small></h1>
+      ${annotated ? "" : `<p class="p-tag"><span lang="ja">${esc(f.reading)}</span>${small(f.desc)}</p>`}
       <dl class="p-figures">
         <div><dt>${f.code}</dt><dd>${t("poster.number")}</dd></div>
-        <div><dt lang="ja">${esc(f.family.ja)}</dt><dd>${t("poster.family")}${f.familyDesc ? ` · ${esc(f.familyDesc)}` : ""} <span lang="ja">${esc(f.family.reading)}</span></dd></div>
+        <div><dt lang="ja">${familyName}</dt><dd>${t("poster.family")}${f.familyDesc ? ` · ${esc(f.familyDesc)}` : ""}${plain ? ` <span lang="ja">${esc(f.family.reading)}</span>` : ""}</dd></div>
         <div><dt>${f.chapter.no}</dt><dd>${t("poster.wing")} · ${esc(f.chapterName)}</dd></div>
       </dl>
       <p class="p-number"><small>№</small><b>${pad(cat.no(id))}</b><span>${id}</span>${complexity(cat, id)}</p>
@@ -403,8 +406,8 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
   root.addEventListener("click", (event) => {
     if (event.target.closest(".p-back")) close();
     else if (event.target.closest(".p-photo")) photo(current, "poster");
-    else if (event.target.closest(".p-kanji")) import("./kanji-panel.js").then((module) => module.openKanjiPanel(cat.name(current).ja));
-    else if (event.target.closest(".p-sky")) import("./sky-panel.js").then((module) => module.openSkyPanel(current, cat.name(current).ja));
+    else if (event.target.closest(".p-kanji")) import("./kanji-panel.js").then((module) => module.openKanjiPanel(cat.name(current)));
+    else if (event.target.closest(".p-sky")) import("./sky-panel.js").then((module) => module.openSkyPanel(current, cat.name(current)));
     else if (event.target.closest(".p-wall")) {
       const id = current;
       close(false);

@@ -1,5 +1,6 @@
 // The language chooser: a tiny control that shows the language now chosen, and a small panel that lists each language in its own name.
 // Any element with [data-lang-button] is such a control. The panel is a dialog, so Esc and a click outside close it.
+import { esc, ruby } from "./core.js";
 import { languages, lang, onLang, setLang, shortName, t } from "./i18n/index.js";
 
 const FLAGS = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hata@1.33.0/dist/element-define.js";
@@ -14,7 +15,7 @@ export function mountLanguage(dialog) {
     dialog.innerHTML = `<div class="langs">
       <header><h2>${t("lang.title")}</h2><button type="button" class="langs-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
       <div class="langs-grid" role="radiogroup" aria-label="${t("lang.title")}">${languages()
-        .map((l) => `<button type="button" role="radio" lang="${l.code}" data-code="${l.code}" aria-checked="${l.code === lang()}"><hata-flag code="${l.flag}" shape="4:3" aria-hidden="true"></hata-flag><span>${l.name}</span></button>`)
+        .map((l) => `<button type="button" role="radio" lang="${l.code}" data-code="${l.code}" aria-checked="${l.code === lang()}" aria-label="${esc(l.name)}"><hata-flag code="${l.flag}" shape="4:3" aria-hidden="true"></hata-flag><span>${ruby(l.name, lang() === "en" ? l.reading : null)}</span></button>`)
         .join("")}</div>
     </div>`;
   };

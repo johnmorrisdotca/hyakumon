@@ -1,5 +1,5 @@
 // The crest of the day: one crest picked by the date, the same for everyone, beside today's calendar page. It changes at midnight, where the visitor is.
-import { esc, fillMarks, loadCatalogue, mark, pad } from "./core.js";
+import { esc, fillMarks, loadCatalogue, mark, pad, ruby } from "./core.js";
 import { dayPage, longDate } from "./calendar.js";
 import { lang, linkLanguage, onLang, translatePage } from "./i18n/index.js";
 import { crestPath } from "./names.js";
@@ -32,7 +32,7 @@ async function render() {
   home.href = `/${language}`;
   directory.href = `/directory${language}`;
   crest.href = crestPath(id) + language;
-  crest.innerHTML = `${mark(id)}<span class="today-ja" lang="ja">${esc(name.ja)}</span><span class="today-reading" lang="ja">${esc(name.reading)}</span>${name.desc ? `<span class="today-desc">${esc(name.desc)}</span>` : ""}`;
+  crest.innerHTML = `${mark(id)}<span class="today-ja" lang="ja">${ruby(name.ja, name.reading)}</span>${name.desc ? `<span class="today-desc">${esc(name.desc)}</span>` : ""}`;
   fillMarks(crest);
   date.textContent = longDate(now);
   date.dateTime = `${now.getFullYear()}-${pad(now.getMonth() + 1, 2)}-${pad(now.getDate(), 2)}`;

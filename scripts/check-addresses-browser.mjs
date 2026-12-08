@@ -26,10 +26,14 @@ try {
     await page.locator(".crest-poster").waitFor();
     await page.waitForURL(`${origin}${canonical}?lang=en`);
     assert.equal(await page.locator(".crest-poster .p-number > b").textContent(), "885");
-    assert.equal(await page.locator(".crest-poster .p-title [lang=ja]").textContent(), "裏山吹");
+    const heading = page.locator(".crest-poster .p-title ruby");
+    assert.equal(await heading.evaluate((node) => node.firstChild.textContent), "裏山吹");
+    assert.equal(await heading.locator("rt").textContent(), "うらやまぶき");
     await page.locator(".p-share").click();
     assert.equal(await page.evaluate(() => window.sharedUrl), `https://hyakumon.com${canonical}`);
   }
+  await page.goto(`${origin}${canonical}?lang=ja`);
+  assert.equal(await page.locator(".crest-poster .p-title rt").textContent(), "うらやまぶき");
   const firstSearch = `${origin}/search?q=${encodeURIComponent("裏山吹")}&lang=en`;
   const secondSearch = `${origin}/search?q=paulownia+crest&lang=en`;
   const thirdSearch = `${origin}/search?q=yabuki&lang=en`;
@@ -38,6 +42,7 @@ try {
   const field = page.getByRole("searchbox", { name: "Search crests" });
   const kerria = page.locator('#finder .crests [data-go$="/ura-yamabuki"]');
   await kerria.waitFor();
+  assert.equal(await kerria.locator(".row-ja rt").textContent(), "うらやまぶき");
   assert.equal(await field.inputValue(), "裏山吹");
   const historyLength = await page.evaluate(() => history.length);
   await field.fill("paulownia crest");

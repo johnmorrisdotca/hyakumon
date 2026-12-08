@@ -1,6 +1,6 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, SHARE_ICON, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
+import { Camera, Player, SHARE_ICON, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, ruby, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
 import { BAY_HOUSES, GOLDEN, HALL_ALIASES, HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
@@ -8,7 +8,7 @@ import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { fillKeptDays } from "./calendar.js";
-import { crestAt, crestPath, MARKS } from "./names.js";
+import { BRAND, BRAND_READING, crestAt, crestPath, MARKS } from "./names.js";
 import { searchPath } from "./search.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
@@ -50,10 +50,11 @@ const rooms = plan.map((r) => {
   if (r.kind === "gallery") {
     const { family, part, crests } = r;
     const parts = Math.ceil(family.crests.length / GALLERY_CAPACITY);
+    const suffix = parts > 1 ? ` ${part + 1}/${parts}` : "";
     const chapter = cat.chapter[family.chapter];
     return {
       ...r, go: family.id, no: pad(r.number), floorMark: family.ja,
-      title: () => family.ja + (parts > 1 ? ` ${part + 1}/${parts}` : ""), titleLang: "ja", desc: () => cat.familyDesc(family), sub: () => cat.chapterName(chapter),
+      title: () => family.ja + suffix, titleHtml: ruby(family.ja, family.reading) + suffix, titleLang: "ja", desc: () => cat.familyDesc(family), sub: () => cat.chapterName(chapter),
       works: crests.map((id, i) => ({ id, code: `${pad(r.number)}–${pad(part * GALLERY_CAPACITY + i + 1, 2)}` })),
     };
   }
@@ -164,10 +165,10 @@ function nameHtml(work) {
   const n = cat.name(work.id);
   if (work.house) {
     const h = work.house;
-    const note = h.note ? `<span class="sub"><span lang="ja">${esc(h.note.ja)}</span> ${lang() === "ja" ? "" : esc(h.note.en)}</span>` : "";
-    return `<b>${work.code}</b><span class="ja" lang="ja">${esc(h.ja)}</span><span class="kana" lang="ja">${esc(h.reading)}</span>${desc(cat.houseDesc(h))}${note}<span class="sub"><span lang="ja">${esc(n.ja)}</span> ${esc(n.desc)}</span>`;
+    const note = h.note ? `<span class="sub"><span lang="ja">${ruby(h.note.ja, h.note.reading)}</span> ${lang() === "ja" ? "" : esc(h.note.en)}</span>` : "";
+    return `<b>${work.code}</b><span class="ja" lang="ja">${ruby(h.ja, h.reading)}</span>${desc(cat.houseDesc(h))}${note}<span class="sub"><span lang="ja">${ruby(n.ja, n.reading)}</span> ${esc(n.desc)}</span>`;
   }
-  return `<b>${work.code}</b><span class="ja" lang="ja">${esc(n.ja)}</span><span class="kana" lang="ja">${esc(n.reading)}</span>${desc(n.desc)}`;
+  return `<b>${work.code}</b><span class="ja" lang="ja" style="--name-chars:${[...n.ja].length}">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
 }
 function labelHtml(work) {
   let more = complexityLine(cat, work.id);
@@ -225,7 +226,7 @@ function buildRoom(next, id, closer) {
     const spot = at(wall, pos, 3, FLOOR - 218);
     const node = place(piece("door"), { ...spot, w: 250, h: 436 });
     const title = room.inside && target?.kind === "hall" ? t("door.out") : target?.title() ?? t("building.corridor");
-    const sign = piece("sign", `<b>↗</b><span class="ja"${target?.titleLang ? ` lang="${target.titleLang}"` : ""}>${esc(title)}</span>`);
+    const sign = piece("sign", `<b>↗</b><span class="ja"${target?.titleLang ? ` lang="${target.titleLang}"` : ""}>${target?.titleHtml ?? esc(title)}</span>`);
     world.append(node, place(sign, { ...at(wall, pos, 4, FLOOR - 436 - 53), w: 290, h: 94 }));
     sign.dataset.door = edge.door.id;
     return { kind: "door", edge, node, sign, wall, w: 620, h: 520, cy: FLOOR - 230, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
@@ -249,7 +250,7 @@ function buildRoom(next, id, closer) {
   }
 
   $("room-plan").href = planPath(room, id);
-  $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${esc(room.title())}</span><span class="room-en">${esc([t("finder.floor", { floor: physical.level }), room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
+  $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${room.titleHtml ?? esc(room.title())}</span><span class="room-en">${esc([t("finder.floor", { floor: physical.level }), room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
   likes.readRoom(room.works.map((w) => w.id));
   leave();
   close = false;
@@ -399,13 +400,13 @@ function openGrid() {
   leave();
   close = false;
   camera.go({ x: 0, y: 0, z: 0, pitch: 64 });
-  $("grid-title").innerHTML = `<b>${room.no}</b><span class="ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}>${esc(room.title())}</span>${desc(room.desc())}<small>${t("grid.works", { n: works.length })}</small>`;
+  $("grid-title").innerHTML = `<b>${room.no}</b><span class="ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}>${room.titleHtml ?? esc(room.title())}</span>${desc(room.desc())}<small>${t("grid.works", { n: works.length })}</small>`;
   const tiles = $("tiles");
   tiles.className = `tiles n${works.length > 8 ? 10 : 8}`;
   tiles.innerHTML = works
     .map((w, i) => {
       const n = cat.name(w.id);
-      const head = w.house ? `<span class="ja" lang="ja">${esc(w.house.ja)}</span><span class="desc">${cat.houseDesc(w.house) ? `${esc(cat.houseDesc(w.house))} · ` : ""}<span lang="ja">${esc(n.ja)}</span></span>` : `<span class="ja" lang="ja">${esc(n.ja)}</span>${desc(n.desc)}`;
+      const head = w.house ? `<span class="ja" lang="ja">${ruby(w.house.ja, w.house.reading)}</span><span class="desc">${cat.houseDesc(w.house) ? `${esc(cat.houseDesc(w.house))} · ` : ""}<span lang="ja">${ruby(n.ja, n.reading)}</span></span>` : `<span class="ja" lang="ja" style="--name-chars:${[...n.ja].length}">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
       return `<button type="button" class="tile${w === from ? " from" : ""}" data-index="${i}" style="--i:${i}"><span class="tile-sheet"><span class="crest"></span></span><span class="tile-name"><b>${w.code}</b>${head}${w === from ? `<em>${t("grid.from")}</em>` : ""}</span></button>`;
     })
     .join("");
@@ -515,12 +516,12 @@ function renderBook() {
       : families
           .map(
             (f) =>
-              `<section><h4><i>${pad(f.no)}</i><span lang="ja">${esc(f.ja)}</span>${cat.familyDesc(f) ? `<span>${esc(cat.familyDesc(f))}</span>` : ""}</h4>` +
+              `<section><h4><i>${pad(f.no)}</i><span lang="ja">${ruby(f.ja, f.reading)}</span>${cat.familyDesc(f) ? `<span>${esc(cat.familyDesc(f))}</span>` : ""}</h4>` +
               mine
                 .filter((e) => cat.familyOf[e.id] === f.id)
                 .map((e) => {
                   const n = cat.name(e.id);
-                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.desc)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><span class="entry-day" data-kept="${esc(e.at ?? "")}"></span><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="${t("book.poster")}" title="${t("strip.poster")}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="${t("share.label")}" title="${t("strip.share")}">${SHARE_ICON}</button></span></div>`;
+                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${ruby(n.ja, n.reading)}</span><span class="row-en">${esc(n.desc)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><span class="entry-day" data-kept="${esc(e.at ?? "")}"></span><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="${t("book.poster")}" title="${t("strip.poster")}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="${t("share.label")}" title="${t("strip.share")}">${SHARE_ICON}</button></span></div>`;
                 })
                 .join("") +
               `</section>`,
@@ -773,14 +774,14 @@ const finder = mountFinder($("finder"), cat, {
   galleryTags: (chapter) => walkingRooms.filter((r) => r.family?.chapter === chapter.id).map((r) => ({
     go: r.part ? `${r.go}/${r.crests[0]}` : r.go,
     key: r.key,
-    html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${esc(r.family.ja)}</span>${desc(cat.familyDesc(r.family))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key).level })}</small>`,
+    html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${ruby(r.family.ja, r.family.reading)}</span>${desc(cat.familyDesc(r.family))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key).level })}</small>`,
   })),
   onSearch: updateSearchAddress,
   onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
     { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / TOWER_CAPACITY)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, key: r.key, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
     { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: `${t("finder.goldenNote")} · ${t("finder.floor", { floor: places.get("golden").level })}`, tags: [{ go: "pavilion", key: "golden", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, key: r.key, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
-    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length} · ${t("finder.floor", { floor: places.get(samuraiRooms[0].key).level })}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, key: r.key, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${esc(h.ja)}</span>${desc(cat.houseDesc(h))}` }))) },
+    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length} · ${t("finder.floor", { floor: places.get(samuraiRooms[0].key).level })}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, key: r.key, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${ruby(h.ja, h.reading)}</span>${desc(cat.houseDesc(h))}` }))) },
     { id: "about", mark: MARKS.about, name: t("finder.about"), note: "", tags: [{ go: "credits", html: `<i>i</i>${t("page.credits")}` }, { go: "works", html: `<i>W</i>${t("page.works")}` }] },
   ],
 });
@@ -921,13 +922,13 @@ let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.5, loop: false, guides: true, pen: false, options: { widths: false } }) };
 const noteName = (id) => {
   const n = cat.name(id);
-  return `${desc(n.desc)}<span lang="ja">${esc(n.ja)}</span>`;
+  return `${desc(n.desc)}<span lang="ja">${ruby(n.ja, n.reading)}</span>`;
 };
 const splashPlayer = new Player($("splash-crest"), SPLASH[0], splashSettings);
 /** The big plate number beside the sun: the crest's number in the catalogue, with its id and its place in the galleries. */
 function showNumber(id) {
   const family = cat.family[cat.familyOf[id]];
-  $("home-number").innerHTML = `<small>№</small><b>${pad(cat.no(id))}</b><span>${id} · ${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)} <span lang="ja">${family.ja}</span></span>${complexity(cat, id)}`;
+  $("home-number").innerHTML = `<small>№</small><b>${pad(cat.no(id))}</b><span>${id} · ${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)} <span lang="ja">${ruby(family.ja, family.reading)}</span></span>${complexity(cat, id)}`;
 }
 const playSplash = () => {
   $("splash-note").replaceChildren();
@@ -1001,6 +1002,7 @@ $("splash-crest-count").textContent = thousands(cat.count);
 $("splash-gallery-count").textContent = thousands(plan.filter((r) => r.kind === "gallery").length);
 $("splash-wing-count").textContent = thousands(cat.chapters.length);
 document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
+document.querySelector("#splash .p-title [lang=ja]").innerHTML = ruby(BRAND, BRAND_READING);
 $("enter").addEventListener("click", () => goTo("tomoe"));
 
 const showPoster = (id) => poster.open(id, { label: "chrome.toEntrance", onBack: () => goHome() });

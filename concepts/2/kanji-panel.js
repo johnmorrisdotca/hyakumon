@@ -1,13 +1,13 @@
 // "Write the name": each kanji of a crest's name with its readings, its meaning (English and French only: the data has no other language) and its stroke order.
 // The readings come from data/kanji.js (made at build time from jisho); the stroke order is fetched from jisho when the panel opens.
-import { esc } from "./core.js";
+import { esc, ruby } from "./core.js";
 import { lang, t } from "./i18n/index.js";
 import { openPanel } from "./panel.js";
 
 const STROKES = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/strokes.js";
 const HAN = /\p{Script=Han}/u;
 
-export async function openKanjiPanel(name) {
+export async function openKanjiPanel({ ja: name, reading }) {
   const chars = [...new Set([...name].filter((c) => HAN.test(c)))];
   if (!chars.length) return;
   const { default: data } = await import("./data/kanji.js");
@@ -34,7 +34,7 @@ export async function openKanjiPanel(name) {
     return `<div class="kj-draw"></div><div class="kj-facts">${facts}</div>`;
   };
 
-  const dialog = openPanel("kanji-panel", `<h2><span lang="ja">${esc(name)}</span><small>${t("kanji.title")}</small></h2>`,
+  const dialog = openPanel("kanji-panel", `<h2><span lang="ja">${ruby(name, reading)}</span><small>${t("kanji.title")}</small></h2>`,
     `<div class="kj-chips" role="group" aria-label="${esc(t("kanji.pick"))}">${chars.map((k, i) => `<button type="button" lang="ja" data-k="${k}" aria-pressed="${i === 0}">${esc(k)}</button>`).join("")}</div><div class="kj-detail"></div><p class="info-credit">${t("kanji.credit")}</p>`);
   const box = dialog.querySelector(".kj-detail");
   let chosen = chars[0];

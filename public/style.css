@@ -57,8 +57,7 @@
 .work .crest { width: 100%; height: 100%; }
 .label { padding: 0 0 0 12px; border-left: 2px solid #141414; font-size: 11px; line-height: 1.35; color: #141414; display: grid; align-content: end; gap: 2px; }
 .label b { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; color: rgb(20 20 20 / 0.55); }
-.label .ja { font-family: var(--ui-font-ja); font-size: 19px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; }
-.label .kana { font-size: 9.5px; letter-spacing: 0.1em; color: rgb(20 20 20 / 0.6); }
+.label .ja { font-family: var(--ui-font-ja); font-size: min(19px, calc(124px / var(--name-chars, 1))); font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; }
 .label .desc { font-size: 11px; }
 .label::after { content: ""; position: absolute; right: 4px; top: 0; width: 12px; height: 20px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); background: var(--red); transform-origin: 50% 0; transform: scale(0); transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .label.is-kept::after { transform: scale(1); }
@@ -98,7 +97,6 @@
 .pl-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .pl-name b { font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: 0.08em; }
 .pl-name .ja { font-size: 20px; font-weight: 700; }
-.pl-name .kana { font-size: 10.5px; letter-spacing: 0.1em; color: rgb(20 20 20 / 0.6); }
 .pl-name .desc { font-size: 13px; color: rgb(20 20 20 / 0.8); }
 .caption { justify-items: start; text-align: left; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
 .caption .cap-n { grid-row: span 2; font-weight: 700; color: var(--red); opacity: 1; }
@@ -158,6 +156,8 @@
   .strip-actions { grid-column: 2; grid-row: 2; padding: 0 8px 6px; justify-content: flex-end; }
   .step { grid-row: span 2; }
   .pl-name .ja { font-size: 17px; }
+  .strip-main { container-type: inline-size; }
+  .strip .pl-name .ja { font-size: min(17px, calc((100cqi - 54px) / var(--name-chars, 1))); }
 }
 @media (prefers-reduced-motion: reduce) {
   #splash, .sun, #veil { transition-duration: 0.01s !important; transition-delay: 0s !important; }
@@ -230,9 +230,9 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .tile-sheet { display: block; aspect-ratio: 1; max-height: 30vh; padding: 9%; background: #fdfcfa; border: 4px solid #161616; color: var(--ink); box-shadow: 0 10px 20px rgb(40 36 28 / 0.12); justify-self: start; height: 100%; }
 .tile:hover .tile-sheet, .tile:focus-visible .tile-sheet { box-shadow: 6px 6px 0 var(--red); }
 .tile .crest { display: block; width: 100%; height: 100%; }
-.tile-name { display: grid; gap: 1px; padding-left: 9px; border-left: 2px solid #141414; font-size: 11.5px; line-height: 1.3; }
+.tile-name { display: grid; gap: 1px; padding-left: 9px; border-left: 2px solid #141414; font-size: 11.5px; line-height: 1.3; container-type: inline-size; }
 .tile-name b { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; color: rgb(20 20 20 / 0.55); }
-.tile-name .ja { font-size: 16px; font-weight: 600; }
+.tile-name .ja { font-size: min(16px, calc(100cqi / var(--name-chars, 1))); font-weight: 600; }
 .tile-name em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--red); letter-spacing: 0.06em; }
 .tile.from .tile-sheet { border-color: var(--red); }
 
@@ -351,8 +351,11 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .entry-poster:hover { opacity: 1; background: rgb(20 20 20 / 0.07); }
 
 .xposter { position: fixed; inset: 0; z-index: 42; background: #f1eee7; color: #141414; overflow: hidden; }
+.crest-heading { --margin: clamp(24px, 8vw, 100px); margin: var(--margin); }
+.crest-heading h1 { margin: 0; font-size: min(clamp(22px, 5vw, 60px), calc((100vw - 2 * var(--margin)) / var(--chars))); }
 .crest-poster .p-title { bottom: 148px; line-height: 0.98; }
 .crest-poster .p-title span { font-size: min(calc(50vw / var(--chars)), calc((92vw - min(74vh, 46vw) - 60px) / (var(--chars) * 0.98)), calc(48vh / var(--lines)), 40vh); letter-spacing: -0.02em; }
+.crest-poster .p-title rt { font-size: min(0.45em, 36px); }
 .crest-poster .p-title small { font-size: clamp(12px, 1.2vw, 18px); letter-spacing: 0.3em; text-transform: uppercase; margin-top: 12px; }
 .crest-poster .p-tag { width: min(34vw, 460px); }
 .crest-poster .p-figures dt { font-size: 38px; }
@@ -478,7 +481,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 #world.pavilion .work.window .mat { height: 100%; border-radius: 50%; padding: 9%; background: var(--speck), radial-gradient(circle, #fbf4e3, #efe3c8); box-shadow: inset 0 0 40px rgb(96 60 0 / 0.18); overflow: hidden; }
 #world.pavilion .work.window .sheet { height: 100%; }
 #world.pavilion .label { padding: 10px 10px 10px 12px; background: var(--lacquer); border-left: 0; box-shadow: 0 0 0 1px #8a6a25; color: #ecd590; }
-#world.pavilion .label b, #world.pavilion .label .kana { color: rgb(236 213 144 / 0.7); }
+#world.pavilion .label b { color: rgb(236 213 144 / 0.7); }
 #world.pavilion .label .ja { font-weight: 500; letter-spacing: 0.1em; }
 #world.pavilion .door { background: radial-gradient(ellipse 60% 45% at 50% 55%, rgb(255 238 178 / 0.45), transparent 70%), var(--leaf); box-shadow: 0 0 0 10px var(--lacquer), 0 0 0 11px #8a6a25; }
 #world.pavilion .sign { padding: 8px 10px; background: var(--lacquer); color: #ecd590; box-shadow: 0 0 0 1px #8a6a25; align-content: center; }
@@ -649,12 +652,11 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .strip { height: 96px; min-height: 0; }
 .strip-main { overflow: hidden; align-content: center; }
 .pl-name { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-.pl-name .desc, .pl-name .kana { overflow: hidden; text-overflow: ellipsis; }
+.pl-name .desc { overflow: hidden; text-overflow: ellipsis; }
 .caption .cap-en, .caption .cap-ja { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .caption { min-height: calc(2 * 1.35 * 12.5px); }
 @media (max-width: 720px) {
   .strip { height: 124px; }
-  .pl-name .kana { display: none; }
 }
 
 /* ---------- sharing ---------- */
@@ -794,7 +796,7 @@ html.today-document, .today-document body { height: auto; min-height: 100%; over
 .today-crest { display: grid; gap: 4px; justify-items: center; color: inherit; text-decoration: none; }
 .today-crest .mark { width: 148px; height: 148px; margin-bottom: 6px; }
 .today-ja { font-size: 21px; font-weight: 700; line-height: 1.25; }
-.today-reading, .today-desc { font-size: 13px; line-height: 1.4; }
+.today-desc { font-size: 13px; line-height: 1.4; }
 .today-crest:is(:hover, :focus-visible) .today-ja { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .today-pair { grid-template-columns: minmax(0, 1fr); } }
 
