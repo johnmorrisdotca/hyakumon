@@ -217,7 +217,7 @@ export default {
   "building.modelView": "立体模型",
   "building.whole": "建物全体",
   "building.modelHelp": "ドラッグか矢印キーで回せます。スクロールかピンチで拡大・縮小できます。",
-  "building.modelUnavailable": "立体模型を表示できません。館内は平面図でご覧ください。",
+  "building.modelUnavailable": "このブラウザでは立体模型を表示できません。館内は平面図で見られます。",
   "building.zoomIn": "拡大",
   "building.zoomOut": "縮小",
   "building.resetView": "表示を元に戻す",
