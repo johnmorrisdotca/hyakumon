@@ -4,6 +4,7 @@
 // A picture that already exists is skipped unless --force is given. Run scripts/release.py first so public/ is current.
 // The browser comes from PLAYWRIGHT (the path of @playwright/test's index.mjs); the server takes the first free port from 8930 to 8949.
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "./serve.mjs";
@@ -16,7 +17,7 @@ const args = process.argv.slice(2);
 const option = (name) => args[args.indexOf(name) + 1];
 const force = args.includes("--force");
 const jobs = Number(args.includes("--jobs") ? option("--jobs") : 4);
-const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT ?? "/Users/john/Projects/kamon-crests/node_modules/@playwright/test/index.mjs").href);
+const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT ?? path.join(homedir(), "Projects/kamon-crests/node_modules/@playwright/test/index.mjs")).href);
 const { default: cat } = await import("../catalogue.js");
 
 const ids = Object.keys(cat.crests).sort((a, b) => cat.crests[a][4] - cat.crests[b][4]);

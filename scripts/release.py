@@ -4,6 +4,22 @@ The preview pictures (public/og/) are made apart, by concepts/2/scripts/make-og-
 import re, shutil, subprocess, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 src, out = root / "concepts" / "2", root / "public"
+# no tracked text file names the project's owner; copyright lines, contact addresses, LICENSE, NOTICE, package files and the
+# shipped credit strings in the i18n dictionaries are the exceptions
+name = "".join(chr(c) for c in (74, 111, 104, 110))
+word, email = re.compile(r"\b" + name + r"\b", re.I), re.compile(r"[\w.+-]+@[\w.-]+")
+skip = re.compile(r"(^|/)(LICENSE|NOTICE(\.md)?|package(-lock)?\.json|pnpm-lock\.yaml)$|/i18n/[\w-]+\.js$")
+named = []
+for f in subprocess.run(["git", "ls-files"], cwd=root, check=True, capture_output=True, text=True).stdout.split("\n"):
+    if not f or skip.search(f):
+        continue
+    try:
+        text = (root / f).read_text()
+    except (UnicodeDecodeError, FileNotFoundError):
+        continue
+    named += [f"{f}:{n}" for n, line in enumerate(text.split("\n"), 1) if "©" not in line and "Copyright" not in line and word.search(email.sub("", line))]
+if named:
+    raise SystemExit("a file names the project's owner (state rules plainly, with their date):\n" + "\n".join(named))
 # a language with a gap in its words, or a string left in the code, stops the release here
 subprocess.run(["node", str(src / "scripts" / "check-i18n.mjs")], check=True)
 for check in ("check-works.mjs", "check-coverage.mjs", "check-museum.mjs", "check-building.mjs", "growth.mjs", "check-walk.mjs", "check-house-seats.mjs"):

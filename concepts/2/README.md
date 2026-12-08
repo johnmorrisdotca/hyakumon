@@ -95,7 +95,7 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 
 Two pages set as museum wall text, opened from the entrance poster's top rule, from the directory sign (the "About" wing at the foot), and at `#credits` and `#works`.
 
-- **Credits クレジット.** Concept and site by John Morris; the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
+- **Credits クレジット.** Concept and site by the author (named in the shipped credit line); the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
 - **Other works ほかの作品.** The collection index groups public repositories by subject and counts the entries in the catalogue. Exhibits show their names, descriptions and relevant links.
   - `scripts/make-works.mjs` writes `works.js` from the repository list and the npm registry search response. The page imports the catalogue as a module.
   - The release checks the published npm scope and the Demo links. The catalogue marks apps outside npm with `nonNpm`.
