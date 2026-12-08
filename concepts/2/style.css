@@ -659,6 +659,10 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .p-share svg { width: 16px; height: 16px; margin-right: 8px; }
 .p-tools .p-share span { margin-right: 0; }
 .entry-tools { display: flex; align-items: center; }
+.entry-day { display: block; width: 52px; margin-right: 8px; }
+.entry-day:empty { display: none; }
+.entry-day svg { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .entry-day { width: 34px; margin-right: 2px; } }
 .entry.row { grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto; }
 .f-share { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 52px; width: 40px; height: 40px; display: grid; place-items: center; opacity: 0.3; transition: opacity 0.3s; }
 .f-share svg { width: 16px; height: 16px; }

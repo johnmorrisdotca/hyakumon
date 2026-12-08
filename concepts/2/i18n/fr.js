@@ -152,6 +152,7 @@ export default {
   "book.poster": "Affiche",
   "book.backToBook": "Retour à votre carnet",
   "book.backToGallery": "Retour à la galerie",
+  "book.keptOn": "Ajouté le {date}",
 
   // ---- a crest's poster
   "poster.number": "numéro",

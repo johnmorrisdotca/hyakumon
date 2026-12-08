@@ -152,6 +152,7 @@ export default {
   "book.poster": "ポスター",
   "book.backToBook": "紋帳にもどる",
   "book.backToGallery": "展示室にもどる",
+  "book.keptOn": "{date}に入れました",
 
   // ---- a crest's poster
   "poster.number": "番号",

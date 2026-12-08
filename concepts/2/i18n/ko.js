@@ -152,6 +152,7 @@ export default {
   "book.poster": "포스터",
   "book.backToBook": "문장첩으로 돌아가기",
   "book.backToGallery": "전시실로 돌아가기",
+  "book.keptOn": "{date}에 담았습니다",
 
   // ---- a crest's poster
   "poster.number": "번호",

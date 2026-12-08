@@ -153,6 +153,7 @@ export default {
   "book.poster": "Poster",
   "book.backToBook": "Back to your book",
   "book.backToGallery": "Back to the gallery",
+  "book.keptOn": "Kept on {date}",
 
   // ---- a crest's poster
   "poster.number": "number",

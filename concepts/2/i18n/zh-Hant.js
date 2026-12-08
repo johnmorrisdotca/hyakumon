@@ -152,6 +152,7 @@ export default {
   "book.poster": "海報",
   "book.backToBook": "返回紋冊",
   "book.backToGallery": "返回展廳",
+  "book.keptOn": "{date}收入",
 
   // ---- a crest's poster
   "poster.number": "編號",
