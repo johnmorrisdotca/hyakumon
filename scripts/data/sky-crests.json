@@ -1,0 +1,105 @@
+{
+ "figures": {
+  "sun": "body",
+  "moon": "body",
+  "mercury": "body",
+  "venus": "body",
+  "mars": "body",
+  "jupiter": "body",
+  "saturn": "body",
+  "orion-belt": "三つ星",
+  "big-dipper": "北斗七星"
+ },
+ "groups": {
+  "kuyo": {
+   "figures": [
+    "sun",
+    "moon",
+    "mars",
+    "mercury",
+    "jupiter",
+    "venus",
+    "saturn"
+   ],
+   "crests": [
+    "kuyo",
+    "kage-kasane-kuyo",
+    "oboro-kuyo",
+    "wari-kuyo",
+    "maru-ni-kuyo",
+    "kaku-kuyo",
+    "musubi-kuyo",
+    "hosokawa-kuyo"
+   ]
+  },
+  "shichiyo": {
+   "figures": [
+    "sun",
+    "moon",
+    "mars",
+    "mercury",
+    "jupiter",
+    "venus",
+    "saturn"
+   ],
+   "crests": [
+    "shichiyo",
+    "maru-ni-shichiyo",
+    "tomoe-shichiyo"
+   ]
+  },
+  "moon": {
+   "figures": [
+    "moon"
+   ],
+   "crests": [
+    "mikazuki",
+    "kasumi-zuki",
+    "tsuki-hoshi",
+    "tsukihoshi-cho"
+   ]
+  },
+  "sun": {
+   "figures": [
+    "sun"
+   ],
+   "crests": [
+    "hinomaru-ogi",
+    "maru-ni-hinomaru-ogi"
+   ]
+  },
+  "mitsuboshi": {
+   "figures": [
+    "orion-belt"
+   ],
+   "crests": [
+    "mitsu-boshi",
+    "maru-ni-mitsu-boshi",
+    "chuwa-ni-mitsu-boshi-ni-ichi-no-ji",
+    "kasane-mitsu-boshi",
+    "mitsu-boshi-kuzushi",
+    "ichimonji-mitsuboshi",
+    "itowa-ni-hoso-mitsu-boshi",
+    "mitsu-boshi-ni-hitotsu-hikiryo",
+    "nagato-mitsu-boshi-ichi-no-ji"
+   ]
+  },
+  "moon-mitsuboshi": {
+   "figures": [
+    "moon",
+    "orion-belt"
+   ],
+   "crests": [
+    "futsuka-zuki-mitsu-boshi"
+   ]
+  },
+  "nanatsuboshi": {
+   "figures": [
+    "big-dipper"
+   ],
+   "crests": [
+    "inyo-nanatsu-boshi"
+   ]
+  }
+ }
+}

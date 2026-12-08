@@ -4,6 +4,7 @@ import { CDN, Player, SHARE_ICON, captionText, complexity, cover, esc, pad, reco
 import { onLang, t, translatePage } from "./i18n/index.js";
 import { BRAND } from "./names.js";
 import { languageButton } from "./picker.js";
+import sky from "./data/sky.js";
 import { prefs } from "./store.js";
 
 const GOTHIC = `"Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Arial, sans-serif`;
@@ -318,6 +319,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
         <button type="button" class="p-wall">${t("splash.wall")}</button>
         <button type="button" class="p-photo">${t("strip.photo")}</button>
         ${/\p{Script=Han}/u.test(f.ja) ? `<button type="button" class="p-kanji">${t("kanji.title")}</button>` : ""}
+        ${id in sky.crests ? `<button type="button" class="p-sky">${t("sky.title")}</button>` : ""}
         <button type="button" class="p-share" data-title="strip.share">${SHARE_ICON}<span>${t("share.label")}</span></button>
         <button type="button" class="p-focus" data-label="corner.focus" data-key=".">◎</button>
         <button type="button" class="p-again" data-label="strip.again">↻</button>
@@ -345,6 +347,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
     if (event.target.closest(".p-back")) close();
     else if (event.target.closest(".p-photo")) photo(current, "poster");
     else if (event.target.closest(".p-kanji")) import("./kanji-panel.js").then((module) => module.openKanjiPanel(cat.name(current).ja));
+    else if (event.target.closest(".p-sky")) import("./sky-panel.js").then((module) => module.openSkyPanel(current, cat.name(current).ja));
     else if (event.target.closest(".p-wall")) {
       const id = current;
       close(false);
