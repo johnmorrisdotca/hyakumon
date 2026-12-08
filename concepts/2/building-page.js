@@ -15,8 +15,11 @@ const variants = owned.filter((id) => catalogue.crests[id][7] === "variant").len
 const here = building.floors.flatMap((floor) => floor.rooms).find((room) => room.id === params.get("room"));
 const hereFloor = building.floors.find((floor) => floor.rooms.includes(here));
 const crest = params.get("crest");
-let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? 1;
+const modelView = params.get("view") === "3d";
+let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? (modelView ? 0 : 1);
 let selected = hereFloor?.level === level ? here.id : null;
+let model, modelAvailable;
+const canvas = modelView ? document.createElement("canvas") : null;
 
 const root = document.createElement("main");
 root.className = "building-page";
@@ -26,6 +29,7 @@ document.documentElement.classList.add("has-building");
 const sheet = document.createElement("link");
 sheet.rel = "stylesheet";
 sheet.href = "/building.css";
+sheet.addEventListener("load", () => document.documentElement.classList.remove("pending"), { once: true });
 document.head.append(sheet);
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -37,6 +41,15 @@ const wide = (floor) => {
   return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
 };
 const translatedPath = (path) => path + (linkLanguage ? `?lang=${lang()}` : "");
+function buildingAddress(view) {
+  const query = new URLSearchParams();
+  if (view) query.set("view", "3d");
+  if (level && (modelView || selected || new URLSearchParams(location.search).has("floor"))) query.set("floor", level);
+  if (selected) query.set("room", selected);
+  if (selected && selected === here?.id && crest) query.set("crest", crest);
+  if (linkLanguage) query.set("lang", lang());
+  return `/building${query.size ? `?${query}` : ""}`;
+}
 const roomCode = (r) => {
   if (r.kind === "gallery") return `${String(r.number).padStart(3, "0")}${r.part > 1 ? `·${r.part}` : ""}`;
   if (r.kind === "tower") return `${r.number}F`;
@@ -116,41 +129,83 @@ function detail() {
       <option value="">${t("finder.choose")}</option>
       ${items.map((room) => `<option value="${room.id}"${room === choice ? " selected" : ""}>${esc([roomCode(room), roomLabel(room)].filter(Boolean).join(" · "))}</option>`).join("")}
     </select>
-    ${choice ? `<p class="building-room-info">${choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${t("finder.floor", { floor: level })}${choice.works ? ` · ${t("grid.works", { n: number(choice.works) })}` : ""}</p>
+    ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${t("finder.floor", { floor: level })}${choice.works ? ` · ${t("grid.works", { n: number(choice.works) })}` : ""}</p>
     <a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
+}
+
+function modelDrawing() {
+  return `<div class="building-stage"></div>
+    <p class="building-no-model" hidden role="status">${t("building.modelUnavailable")}</p>
+    <div class="building-model-tools" hidden>
+      <span id="building-model-help">${t("building.modelHelp")}</span>
+      <div>
+        <button type="button" data-model="out" aria-label="${esc(t("building.zoomOut"))}" title="${esc(t("building.zoomOut"))}">−</button>
+        <button type="button" data-model="in" aria-label="${esc(t("building.zoomIn"))}" title="${esc(t("building.zoomIn"))}">+</button>
+        <button type="button" data-model="reset" aria-label="${esc(t("building.resetView"))}" title="${esc(t("building.resetView"))}">↻</button>
+      </div>
+    </div>`;
+}
+
+function updateModelAvailability() {
+  canvas.hidden = modelAvailable !== true;
+  root.querySelector(".building-model-tools").hidden = modelAvailable !== true;
+  root.querySelector(".building-no-model").hidden = modelAvailable !== false;
 }
 
 function render() {
   const floor = building.floors[level - 1];
   const options = building.floors.map(({ level: n }) =>
     `<button type="button" data-floor="${n}" aria-pressed="${n === level}" aria-label="${esc(t("finder.floor", { floor: n }))}">${n}F</button>`).join("");
+  const drawingTitle = floor ? t("finder.floor", { floor: level }) : t("building.whole");
   document.title = `${t("building.title")} · Hyakumon`;
   root.innerHTML = `
     <header class="building-header"><a class="building-brand" href="${translatedPath("/")}" aria-label="${t("chrome.toEntrance")}"><span lang="ja">百紋</span></a>
       <a href="${esc(translatedPath(here?.path ? roomAddress(here) : "/directory"))}">${t(here?.path ? "book.backToGallery" : "chrome.directory")}</a>
       ${languageButton()}</header>
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
-    <nav class="building-floors" aria-label="${t("building.floors")}">${options}</nav>
+    <nav class="building-views" aria-label="${t("building.title")}">
+      <a data-view="plan" href="${esc(buildingAddress(false))}"${modelView ? "" : ' aria-current="page"'}>${t("building.planView")}</a>
+      <a data-view="model" href="${esc(buildingAddress(true))}"${modelView ? ' aria-current="page"' : ""}>${t("building.modelView")}</a>
+    </nav>
+    <nav class="building-floors${modelView ? " building-model-floors" : ""}" aria-label="${t("building.floors")}">
+      ${modelView ? `<button type="button" data-floor="0" aria-pressed="${level === 0}">${t("building.whole")}</button>` : ""}${options}</nav>
     <div class="building-grid">
-      <section class="building-drawing" aria-label="${esc(t("building.plan", { floor: level }))}">
-        <div class="building-drawing-head"><h2>${t("finder.floor", { floor: level })}</h2><span>${t("building.elevation", { z: number(floor.z) })}</span></div>
-        ${floorDrawing(floor)}
-        <div class="building-legend"><span><i class="legend-gallery"></i>${t("chrome.gallery")}</span><span><i class="legend-reserve"></i>${t("building.reserve")}</span><span><i class="legend-core"></i>${t("building.cores")}</span><span><i class="building-dot"></i>${t("finder.here")}</span></div>
+      <section class="building-drawing" aria-labelledby="building-drawing-title">
+        <div class="building-drawing-head"><h2 id="building-drawing-title">${drawingTitle}</h2>${floor ? `<span>${t("building.elevation", { z: number(floor.z) })}</span>` : ""}</div>
+        ${modelView ? modelDrawing() : `${floorDrawing(floor)}
+        <div class="building-legend"><span><i class="legend-gallery"></i>${t("chrome.gallery")}</span><span><i class="legend-reserve"></i>${t("building.reserve")}</span><span><i class="legend-core"></i>${t("building.cores")}</span><span><i class="building-dot"></i>${t("finder.here")}</span></div>`}
       </section>
-      <aside class="building-side">
-        <div class="building-detail">${detail()}</div>
+      <aside class="building-side${modelView ? " building-model-side" : ""}">
+        ${floor ? `<div class="building-detail">${detail()}</div>` : ""}
         <section class="building-facade"><h2>${t("building.section")}</h2>${sectionDrawing()}</section>
-        <section class="building-coverage"><h2>${t("building.coverage")}</h2>
+        ${modelView ? "" : `<section class="building-coverage"><h2>${t("building.coverage")}</h2>
           <dl><div><dt>${t("building.onDisplay")}</dt><dd>${number(hung.size)}</dd></div>
           <div><dt>${t("building.waiting")}</dt><dd>${number(owned.length - hung.size)}</dd></div>
           <div><dt>${t("building.variants")}</dt><dd>${number(variants)}</dd></div></dl>
-        </section>
+        </section>`}
       </aside>
     </div>`;
+  if (modelView) {
+    canvas.tabIndex = 0;
+    canvas.setAttribute("aria-label", t("building.modelView"));
+    canvas.setAttribute("aria-describedby", "building-model-help");
+    root.querySelector(".building-stage").append(canvas);
+    updateModelAvailability();
+  }
+}
+
+function showRoom() {
+  model?.show(level, building.floors[level - 1]?.rooms.find((room) => room.id === selected));
 }
 
 function selectRoom(id) {
   selected = id;
+  if (modelView) {
+    history.replaceState(null, "", buildingAddress(true));
+    showRoom();
+  }
+  root.querySelector('[data-view="plan"]').href = buildingAddress(false);
+  root.querySelector('[data-view="model"]').href = buildingAddress(true);
   root.querySelectorAll("[data-map-room]").forEach((anchor) => anchor.classList.toggle("selected", anchor.dataset.mapRoom === id));
   root.querySelector(".building-detail").innerHTML = detail();
 }
@@ -160,13 +215,22 @@ root.addEventListener("click", (event) => {
   if (tab) {
     level = Number(tab.dataset.floor);
     selected = hereFloor?.level === level ? here.id : null;
-    const url = new URL(location.href);
-    url.searchParams.set("floor", level);
-    history.replaceState(null, "", url);
+    if (modelView) {
+      history.replaceState(null, "", buildingAddress(true));
+      showRoom();
+    } else {
+      const url = new URL(location.href);
+      url.searchParams.set("floor", level);
+      history.replaceState(null, "", url);
+    }
     render();
     root.querySelector(`[data-floor="${level}"]`).focus();
     return;
   }
+  const control = event.target.closest("[data-model]")?.dataset.model;
+  if (control === "reset") model?.reset();
+  if (control === "in") model?.zoomBy(1.2);
+  if (control === "out") model?.zoomBy(1 / 1.2);
   const pin = event.target.closest("[data-map-room]");
   if (!pin || pin.dataset.mapRoom === selected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -178,6 +242,16 @@ root.addEventListener("change", (event) => {
   document.getElementById("map-room").focus();
 });
 render();
+if (modelView) {
+  const availability = (available) => {
+    modelAvailable = available;
+    updateModelAvailability();
+  };
+  import("./building-model.js").then(({ mountModel }) => {
+    model = mountModel(canvas, building, availability);
+    showRoom();
+  }).catch(() => availability(false));
+}
 const picker = mountLanguage(languageDialog);
 onLang(() => {
   if (linkLanguage) {

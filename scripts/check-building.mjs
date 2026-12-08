@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import building from "../concepts/2/building.js";
+import { floorMesh } from "../concepts/2/building-model.js";
 import { exhibitPlan, makeBuilding } from "./make-building.mjs";
 
 const bounds = (polygon) => [polygon[0], polygon[2]];
@@ -123,7 +124,52 @@ export function checkBuilding(data, plan) {
   return maxEgress;
 }
 
+function checkModel(floors) {
+  const near = (a, b) => Math.abs(a - b) < 0.0001;
+  for (const floor of floors) {
+    const { vertices, openCount } = floorMesh(floor);
+    assert(vertices.every(Number.isFinite), `Non-finite geometry on floor ${floor.level}`);
+    let slab = 0, roof = 0;
+    for (let i = 0; i < vertices.length; i += 18) {
+      const [x, y, z] = vertices.subarray(i, i + 3);
+      const [u, v, w] = vertices.subarray(i + 6, i + 9);
+      const [a, b, c] = vertices.subarray(i + 12, i + 15);
+      if (!near(z, w) || !near(z, c)) continue;
+      const area = Math.abs((u - x) * (b - y) - (v - y) * (a - x)) / 2;
+      if (near(z, floor.z - floor.slab)) slab += area;
+      if (near(z, floor.z + floor.height)) {
+        assert(i / 6 >= openCount, `Roof visible in cut on floor ${floor.level}`);
+        roof += area;
+      }
+    }
+    assert(Math.abs(slab - floor.area + floor.slabOpenings.reduce((sum, ring) => sum + areaOf(ring), 0)) < 0.02,
+      `Slab surface on floor ${floor.level}`);
+    assert(Math.abs(roof - floor.roof.reduce((sum, ring) => sum + areaOf(ring), 0)) < 0.02, `Roof surface on floor ${floor.level}`);
+
+    const door = floor.doors.find((entry) => entry.kind === (floor.level === 1 ? "entry" : "door"));
+    assert(door);
+    const wall = floor.walls.find((entry) => entry.openings.includes(door.id)
+      && [0, 1].every((i) => Math.min(entry.from[i], entry.to[i]) <= door.at[i] && Math.max(entry.from[i], entry.to[i]) >= door.at[i]));
+    const along = door.along === "x" ? 0 : 1;
+    const across = 1 - along, face = door.at[across] - wall.thickness / 2;
+    function crosses(height) {
+      for (let i = 0; i < openCount * 6; i += 18) {
+        if (![i, i + 6, i + 12].every((j) => near(vertices[j + across], face))) continue;
+        const positions = [vertices[i + along], vertices[i + 6 + along], vertices[i + 12 + along]];
+        const heights = [vertices[i + 2], vertices[i + 8], vertices[i + 14]];
+        if (Math.min(...positions) < door.at[along] && Math.max(...positions) > door.at[along]
+            && Math.min(...heights) < height && Math.max(...heights) > height) return true;
+      }
+      return false;
+    }
+    assert(!crosses(floor.z + door.height - 0.1), `Blocked opening ${door.id}`);
+    assert(crosses(floor.z + door.height + 0.1), `Missing lintel ${door.id}`);
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   assert.equal(JSON.stringify(building), JSON.stringify(makeBuilding(exhibitPlan, building)), "Regenerate building.js");
-  console.log(`Building checks passed, longest measured exhibit egress ${checkBuilding(building, exhibitPlan).toFixed(2)} m`);
+  const egress = checkBuilding(building, exhibitPlan);
+  checkModel(building.floors);
+  console.log(`Building and 3D geometry checks passed, longest measured exhibit egress ${egress.toFixed(2)} m`);
 }
