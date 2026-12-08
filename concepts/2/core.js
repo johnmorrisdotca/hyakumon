@@ -6,6 +6,7 @@ import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-
 import catalogue from "./catalogue.js";
 import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { prefs } from "./store.js";
+import { matcher, prepareSearch } from "./search.js";
 import { BRAND, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/";
@@ -641,10 +642,10 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
         wings.map((h) => `<button type="button" class="chip" data-chapter="${h.id}" aria-pressed="${h.id === chapter}"><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span></button>`).join("");
     const aHall = wings.find((h) => h.id === chapter);
     if (query) {
-      const q = query.toLowerCase().replace(/[\s-]+/g, "");
+      const found = matcher(query);
       const hits = Object.keys(cat.crests).filter((id) => {
         const [en, ja, reading] = cat.crests[id];
-        return [id, en, ja, reading, cat.family[cat.familyOf[id]].en, cat.name(id).desc].some((s) => s.toLowerCase().replace(/[\s-]+/g, "").includes(q));
+        return found([id, en, ja, reading, cat.family[cat.familyOf[id]].en, cat.name(id).desc], [ja, reading]);
       });
       lead.textContent = t("finder.found", { n: hits.length });
       crestList(hits.slice(0, 90));
@@ -695,6 +696,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     query = search.value.trim();
     render();
   });
+  search.addEventListener("focus", () => prepareSearch(() => query && render()), { once: true });
   // a click, a double click or Enter anywhere on a row goes there
   const choose = (event) => {
     const target = event.target.closest?.(".row");
