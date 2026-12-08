@@ -48,6 +48,8 @@ export default {
   "splash.wall": "See it on the wall",
   "splash.lead": "Seeing is believing.",
   "splash.tag": "A hundred crests, each drawn before your eyes with compass and ruler.",
+  "today.title": "Crest of the day",
+  "today.label": "The crest of the day, with today’s calendar page: {date}",
   "splash.crests": "crests",
   "splash.galleries": "galleries",
   "splash.wings": "wings",

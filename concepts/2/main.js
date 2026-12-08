@@ -8,6 +8,7 @@ import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { fillKeptDays } from "./calendar.js";
+import { mountToday } from "./today.js";
 import { MARKS } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { galleryLayout, places, visitOrder, walkBetween } from "./walk.js";
@@ -882,6 +883,7 @@ const drill = () => (shuffling ? (shuffling.stop = true) : goTo(`${cat.familyOf[
 for (const id of ["sun", "splash-note", "drill"]) $(id).addEventListener("click", drill);
 $("sun").addEventListener("keydown", (event) => (event.key === "Enter" || event.key === " ") && drill());
 
+mountToday(document.querySelector("#splash .poster"), cat, (id) => goTo(`${cat.familyOf[id]}/${id}`));
 const SPLASH = ["hidari-mitsu-tomoe", "kikyo", "maru-ni-chigai-takanoha", "ume-bachi", "janome"].filter((id) => cat.crests[id]);
 let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.5, loop: false, guides: true, pen: false, options: { widths: false } }) };

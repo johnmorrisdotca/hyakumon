@@ -767,3 +767,15 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 .kj-none { font-size: 12px; margin: 0; }
 .kj-facts dd span { margin-right: 10px; font-size: 17px; }
 @media (max-width: 720px) { .kj-detail { grid-template-columns: 1fr; } .kj-draw { width: 100%; justify-items: center; } .kj-chips button { width: 48px; height: 48px; font-size: 26px; } }
+
+/* ---------- the crest of the day, on the entrance poster ---------- */
+.today { position: absolute; left: 40px; top: 200px; display: flex; align-items: flex-start; gap: 18px; padding: 0; text-align: left; }
+.today-page { width: 156px; min-height: 120px; display: block; }
+.today-page svg { width: 156px; height: auto; display: block; }
+.today-crest { display: grid; gap: 4px; justify-items: start; max-width: 220px; }
+.today-crest .mark { width: 84px; height: 84px; }
+.today-crest b { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); }
+.today-ja { font-family: var(--ui-font-ja); font-size: 20px; font-weight: 700; letter-spacing: 0.05em; line-height: 1.2; }
+.today-desc { font-size: 12px; line-height: 1.4; }
+.today:hover .today-ja { color: var(--red); }
+@media (max-width: 720px) { .today { order: 3; gap: 14px; } .today-page, .today-page svg { width: 124px; } .today-crest .mark { width: 60px; height: 60px; } }

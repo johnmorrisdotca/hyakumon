@@ -47,6 +47,8 @@ export default {
   "splash.wall": "An der Wand ansehen",
   "splash.lead": "Sehen heißt glauben.",
   "splash.tag": "Hundert Wappen, jedes vor Ihren Augen mit Zirkel und Lineal gezeichnet.",
+  "today.title": "Wappen des Tages",
+  "today.label": "Das Wappen des Tages mit dem heutigen Kalenderblatt: {date}",
   "splash.crests": "Wappen",
   "splash.galleries": "Säle",
   "splash.wings": "Flügel",

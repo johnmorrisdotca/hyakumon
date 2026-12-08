@@ -47,6 +47,8 @@ export default {
   "splash.wall": "展示室で見る",
   "splash.lead": "百紋は一見に如かず",
   "splash.tag": "コンパスと定規で、紋が目の前で描かれます。",
+  "today.title": "今日の家紋",
+  "today.label": "今日の家紋と、今日のこよみのページ：{date}",
   "splash.crests": "家紋",
   "splash.galleries": "展示室",
   "splash.wings": "棟",

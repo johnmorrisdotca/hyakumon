@@ -47,6 +47,8 @@ export default {
   "splash.wall": "Le voir au mur",
   "splash.lead": "Voir, c’est croire.",
   "splash.tag": "Cent emblèmes, chacun tracé sous vos yeux au compas et à la règle.",
+  "today.title": "L’emblème du jour",
+  "today.label": "L’emblème du jour, avec la page du calendrier d’aujourd’hui : {date}",
   "splash.crests": "emblèmes",
   "splash.galleries": "salles",
   "splash.wings": "ailes",

@@ -47,6 +47,8 @@ export default {
   "splash.wall": "벽에서 보기",
   "splash.lead": "백문이 불여일견",
   "splash.tag": "백 개의 문장을 컴퍼스와 자로 눈앞에서 하나씩 그려 보입니다.",
+  "today.title": "오늘의 문장",
+  "today.label": "오늘의 문장과 오늘의 달력 한 장: {date}",
   "splash.crests": "문장",
   "splash.galleries": "전시실",
   "splash.wings": "전시동",

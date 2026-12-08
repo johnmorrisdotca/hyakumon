@@ -47,6 +47,8 @@ export default {
   "splash.wall": "Verlo en la pared",
   "splash.lead": "Ver para creer.",
   "splash.tag": "Cien emblemas, cada uno dibujado ante sus ojos con compás y regla.",
+  "today.title": "Emblema del día",
+  "today.label": "El emblema del día, con la página del calendario de hoy: {date}",
   "splash.crests": "emblemas",
   "splash.galleries": "galerías",
   "splash.wings": "alas",

@@ -47,6 +47,8 @@ export default {
   "splash.wall": "在展墙上观看",
   "splash.lead": "百闻不如一见。",
   "splash.tag": "一百枚家纹，在您眼前以圆规与直尺逐一绘成。",
+  "today.title": "今日家纹",
+  "today.label": "今日家纹与今天的日历页：{date}",
   "splash.crests": "家纹",
   "splash.galleries": "展厅",
   "splash.wings": "翼楼",
