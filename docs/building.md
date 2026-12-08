@@ -1,8 +1,8 @@
 # The Hyakumon building
 
-The museum is a concrete-frame building on a 7.2 m grid. Seven wings branch off an east–west concourse. Open courts between the wings separate their stair discharges and bring light into the concourse. The south entrance opens onto the main hall, near the book room, shop, café and toilets. The Hall of Samurai lies west of the concourse. The Golden Room and its three period galleries lie east. The Tower rises above the southeast end, on the same footprint from its first floor up.
+The museum is a concrete-frame building on a 7.2 m grid. Seven wings branch off an east–west concourse. Open courts between the wings separate their stair discharges and bring light into the concourse. The south entrance opens onto a vestibule and the entrance hall, beside the ticket and information desk and the cloakroom. The book room, shop and café lie north of the hall, and the café opens onto a garden. Restrooms, with an accessible restroom beside each, sit off both arms of the concourse on the ground floor and off the entrance hall on the next three floors; every Tower floor has its own. A forecourt lies in front of the entrance and a courtyard between the Characters wing and the Tower. The garden, courtyard and forecourt are open ground: they are listed as `grounds` and have no slab or roof. The Hall of Samurai lies west of the concourse. The Golden Room and its three period galleries lie east. The Tower rises above the southeast end, on the same footprint from its first floor up.
 
-The scheme has ten above-ground storeys. The podium has four, with stepped roofs where smaller wings stop. The Tower reaches 48 m. The ground-floor slab covers 13,633.92 m² within a building envelope 201.6 m east–west by 172.8 m north–south. Gross slab area is 39,294.72 m² before subtracting shaft openings. Typical family galleries have a 7.2 × 7.2 m structural bay and space for eight framed works at 2.4 m per work. The Tower galleries occupy two bays and hold ten.
+The scheme has ten above-ground storeys. The podium has four, with stepped roofs where smaller wings stop. The Tower reaches 48 m. The ground-floor slab covers 13,841.28 m² within a building envelope 201.6 m east–west by 172.8 m north–south. Gross slab area is 39,813.12 m² before subtracting shaft openings. Typical family galleries have a 7.2 × 7.2 m structural bay and space for eight framed works at 2.4 m per work. The Tower galleries occupy two bays and hold ten.
 
 The concourse brings visitors to every wing. Each wing's central hallway serves galleries on both sides. Stairs and twin lifts connect occupied levels. The main lifts share a core with a service riser. Separate protected stairs on alternating sides of the hallway discharge directly to the open courts. The Tower has independent east and west stairs. Ground-floor exhibit routes use exterior doors and upper-floor routes use protected stairs. The geometry check measures a maximum of 25.33 m from an exhibit corner to the closest exit or stair door, against a 30 m design target. Occupancy, smoke control, fire separation, final discharge to the public way, accessibility, and the application of Japan's Building Standard Law Enforcement Order Articles 120–123 require design review for a real site. [Building Standard Law Enforcement Order](https://laws.e-gov.go.jp/law/325CO0000000338?occasion_date=20260401)
 
@@ -30,10 +30,10 @@ The simulation allocates crests by the observed proportions of the 148 motif fam
 
 | Crests | Family galleries | Construction since the previous stage | Gross area |
 | ---: | ---: | --- | ---: |
-| 1,000 | 208 | Opening building | 39,295 m² |
-| 1,500 | 261 | One storey each for Plants, Objects and tools, and Patterns and shapes | 46,189 m² |
-| 2,500 | 380 | One storey each for Plants, Animals, Nature and sky, Objects and tools, Buildings, and Patterns and shapes. One annex for Plants. | 62,260 m² |
-| 5,000 | 695 | Two storeys each for Animals and Nature and sky, one for Patterns and shapes. Two annexes each for Plants and Objects and tools, one for Patterns and shapes. | 96,941 m² |
+| 1,000 | 208 | Opening building | 39,813 m² |
+| 1,500 | 261 | One storey each for Plants, Objects and tools, and Patterns and shapes | 46,812 m² |
+| 2,500 | 380 | One storey each for Plants, Animals, Nature and sky, Objects and tools, Buildings, and Patterns and shapes. One annex for Plants. | 62,986 m² |
+| 5,000 | 695 | Two storeys each for Animals and Nature and sky, one for Patterns and shapes. Two annexes each for Plants and Objects and tools, one for Patterns and shapes. | 97,667 m² |
 
 Run `node scripts/growth.mjs` for the per-wing reserves, additions and address checks.
 
