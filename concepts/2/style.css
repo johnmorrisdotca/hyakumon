@@ -347,7 +347,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 
 .xposter { position: fixed; inset: 0; z-index: 42; background: #f1eee7; color: #141414; overflow: hidden; }
 .crest-poster .p-title { bottom: 148px; line-height: 0.98; }
-.crest-poster .p-title span { font-size: min(calc(50vw / var(--chars)), calc(48vh / var(--lines)), 40vh); letter-spacing: -0.02em; }
+.crest-poster .p-title span { font-size: min(calc(50vw / var(--chars)), calc((92vw - min(74vh, 46vw) - 60px) / (var(--chars) * 0.98)), calc(48vh / var(--lines)), 40vh); letter-spacing: -0.02em; }
 .crest-poster .p-title small { font-size: clamp(12px, 1.2vw, 18px); letter-spacing: 0.3em; text-transform: uppercase; margin-top: 12px; }
 .crest-poster .p-tag { width: min(34vw, 460px); }
 .crest-poster .p-figures dt { font-size: 38px; }
