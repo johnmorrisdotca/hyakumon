@@ -1,4 +1,4 @@
-// Two pages set like museum wall text: the credits, and John Morris's other works as a collection index.
+// Two pages set like museum wall text: the credits and the Other works collection index.
 // The source facts in the credits are copied from the package's own NOTICE.md; nothing is added to them.
 import { esc, pad } from "./core.js";
 import { BOOK } from "./names.js";
@@ -8,8 +8,6 @@ import works from "./works.js";
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** A Japanese name, with its romanization after it for a reader of any other language. */
 const named = (ja, roman) => `<span lang="ja">${ja}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
-/** A group's or a word's descriptive name: Japanese in Japanese, English elsewhere. */
-const said = (item) => (lang() === "ja" ? item.ja : item.en);
 
 const credits = () => `<article class="wall-text">
   <header><b>${t("page.credits")}</b></header>
@@ -55,19 +53,22 @@ const credits = () => `<article class="wall-text">
 </article>`;
 
 let number = 0;
-const exhibit = (w) => `<li class="exhibit">
+const exhibit = (w) => {
+  const gloss = w.localized ? t(`works.${w.name}.gloss`) : lang() === "ja" ? "" : w.word?.en;
+  return `<li class="exhibit">
   <b>W–${pad(++number, 2)}</b>
-  <h4>${esc(w.name)}</h4>
-  ${w.word ? `<p class="word"><span lang="ja">${esc(w.word.ja)}</span>${lang() === "ja" ? "" : `<span>${esc(w.word.en)}</span>`}</p>` : ""}
-  ${w.description ? `<p class="about" lang="en">${esc(w.description)}</p>` : ""}
+  <h4>${esc(w.title ?? w.name)}</h4>
+  ${w.word ? `<p class="word"><span lang="ja">${esc(w.word.ja)}</span>${gloss ? `<span>${esc(gloss)}</span>` : ""}</p>` : ""}
+  ${w.localized ? `<p class="about">${esc(t(`works.${w.name}.summary`))}</p>` : w.description ? `<p class="about" lang="en">${esc(w.description)}</p>` : ""}
   <p class="links">${w.site ? link(w.site, t("works.site")) : ""}${w.demo && w.demo !== w.site ? link(w.demo, t("works.demo")) : ""}${w.npm ? link(w.npm, "npm") : ""}${link(w.github, "GitHub")}</p>
 </li>`;
+};
 const collection = () => {
   number = 0;
   const total = works.reduce((sum, g) => sum + g.works.length, 0);
   return `<article class="wall-text collection">
   <header><b>${t("page.works")}</b><small>${t("works.count", { n: total })}</small></header>
-  ${works.map((g, i) => `<section><h3><i>${i + 1}</i><span class="nm">${esc(said(g))}</span><small>${g.works.length}</small></h3><ul>${g.works.map(exhibit).join("")}</ul></section>`).join("")}
+  ${works.map((g, i) => `<section><h3><i>${i + 1}</i><span class="nm">${esc(t(`works.group.${g.id}`))}</span><small>${g.works.length}</small></h3><ul>${g.works.map(exhibit).join("")}</ul></section>`).join("")}
 </article>`;
 };
 

@@ -340,6 +340,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 /* ================= posters, photographs, wallpapers ================= */
 .sun[role="button"] { cursor: pointer; }
 button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
+#splash-note:empty { visibility: hidden; }
 .p-drill { position: absolute; right: 40px; bottom: 116px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 0; border-bottom: 2px solid var(--red); }
 .p-drill:hover { color: var(--red); }
 .again.quiet { opacity: 0.55; }

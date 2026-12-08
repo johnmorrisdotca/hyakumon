@@ -2,8 +2,6 @@
 export default [
  {
   "id": "japan",
-  "en": "Japan and its language",
-  "ja": "日本とことば",
   "works": [
    {
     "name": "kamon-crests",
@@ -84,17 +82,27 @@ export default [
      "en": "calendar"
     },
     "description": "",
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/koyomi-calendars/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/koyomi-calendars",
     "github": "https://github.com/johnmorrisdotca/koyomi-calendars"
+   },
+   {
+    "name": "nanori",
+    "title": "Nanori",
+    "word": {
+     "ja": "名乗り"
+    },
+    "localized": true,
+    "demo": "https://johnmorrisdotca.github.io/nanori/",
+    "site": "",
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/nanori",
+    "github": "https://github.com/johnmorrisdotca/nanori"
    }
   ]
  },
  {
   "id": "space",
-  "en": "Space",
-  "ja": "宇宙",
   "works": [
    {
     "name": "chikyu-earth",
@@ -148,8 +156,6 @@ export default [
  },
  {
   "id": "places",
-  "en": "Maps and places",
-  "ja": "地図と国",
   "works": [
    {
     "name": "chizu",
@@ -200,8 +206,6 @@ export default [
  },
  {
   "id": "sports",
-  "en": "Sports",
-  "ja": "スポーツ",
   "works": [
    {
     "name": "kyogijo-stadiums",
@@ -246,7 +250,7 @@ export default [
      "en": "famous words"
     },
     "description": "",
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/meigen-sports/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/meigen-sports",
     "github": "https://github.com/johnmorrisdotca/meigen-sports"
@@ -267,8 +271,6 @@ export default [
  },
  {
   "id": "games",
-  "en": "Games and puzzles",
-  "ja": "ゲームとパズル",
   "works": [
    {
     "name": "itsutsu",
@@ -280,7 +282,8 @@ export default [
     "demo": "",
     "site": "https://itsutsu.com",
     "npm": "",
-    "github": "https://github.com/johnmorrisdotca/itsutsu"
+    "github": "https://github.com/johnmorrisdotca/itsutsu",
+    "nonNpm": true
    },
    {
     "name": "narabe",
@@ -313,7 +316,7 @@ export default [
      "en": "cards"
     },
     "description": "",
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/fuda-cards/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/fuda-cards",
     "github": "https://github.com/johnmorrisdotca/fuda-cards"
@@ -514,8 +517,6 @@ export default [
  },
  {
   "id": "tools",
-  "en": "Tools and parts",
-  "ja": "ツールと部品",
   "works": [
    {
     "name": "kazoku-ui",
@@ -524,7 +525,7 @@ export default [
      "en": "family"
     },
     "description": "Shared UI for the johnmorrisdotca package family: 3D view controls, picture-tile pickers, theme and language switches, save buttons, address state. No third-party dependencies.",
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/kazoku-ui/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui",
     "github": "https://github.com/johnmorrisdotca/kazoku-ui"
@@ -548,7 +549,7 @@ export default [
      "en": "box"
     },
     "description": "",
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/hako-devices/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/hako-devices",
     "github": "https://github.com/johnmorrisdotca/hako-devices"
@@ -560,7 +561,8 @@ export default [
     "demo": "",
     "site": "",
     "npm": "",
-    "github": "https://github.com/johnmorrisdotca/kinshu"
+    "github": "https://github.com/johnmorrisdotca/kinshu",
+    "nonNpm": true
    },
    {
     "name": "sumilabu",
@@ -569,7 +571,20 @@ export default [
     "demo": "",
     "site": "https://sumilabu.com",
     "npm": "",
-    "github": "https://github.com/johnmorrisdotca/sumilabu"
+    "github": "https://github.com/johnmorrisdotca/sumilabu",
+    "nonNpm": true
+   },
+   {
+    "name": "rest-in-pieces",
+    "title": "REST in Pieces",
+    "word": {
+     "ja": "レスト・イン・ピーシーズ"
+    },
+    "localized": true,
+    "demo": "https://spxis.github.io/rest-in-pieces/",
+    "site": "",
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/rest-in-pieces",
+    "github": "https://github.com/spxis/rest-in-pieces"
    }
   ]
  }
