@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import building from "../concepts/2/building.js";
-import { galleryLayout, places, visitOrder, walkBetween } from "../concepts/2/walk.js";
+import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "../concepts/2/walk.js";
 
 assert.equal(visitOrder.length, places.size);
 assert.equal(new Set(visitOrder).size, places.size);
@@ -24,6 +24,26 @@ for (const [i, id] of visitOrder.entries()) {
         assert.equal(edge.kind, a.kind === "tower" && b.kind === "tower" ? "stair" : "lift");
       }
     }
+  }
+}
+// every frame with its label keeps clear of the corners, of the next frame and of the doors on its wall
+const MARGIN = 60, DOOR = 250;
+for (const [id, room] of places) {
+  const { portals, slots } = galleryLayout(id);
+  const used = new Map();
+  for (let i = 0; i < room.works; i++) {
+    const [side, offset] = slots[i];
+    const w = room.kind !== "pavilion" ? 300 : i === 1 ? 430 : 240;
+    const { gap, pos } = hang(room.kind, offset);
+    const span = [pos - w / 2, pos + w / 2 + gap + LABEL];
+    assert(span[0] >= -HALF + MARGIN && span[1] <= HALF - MARGIN, `${id}: slot ${i} on ${side} runs into a corner`);
+    for (const [from, to] of used.get(side) ?? []) assert(span[0] >= to + gap || span[1] <= from - gap, `${id}: slot ${i} on ${side} touches its neighbour`);
+    for (const portal of portals) {
+      if (portal.side !== side) continue;
+      const door = [portal.position * HALF * 2 - DOOR / 2, portal.position * HALF * 2 + DOOR / 2];
+      assert(span[1] <= door[0] || span[0] >= door[1], `${id}: slot ${i} on ${side} runs into a door`);
+    }
+    used.set(side, [...(used.get(side) ?? []), span]);
   }
 }
 console.log(`Walk checks passed for ${places.size} exhibit rooms`);

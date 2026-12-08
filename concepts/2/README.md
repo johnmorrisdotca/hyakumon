@@ -22,7 +22,8 @@ Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`,
 
 | Key | Does |
 | --- | --- |
-| ← → | The work before or after. Past the last work you face the doorway, and once more goes through it into the next gallery. The same going back. |
+| ← → | The next stop: a work, then its wall label (centred and close enough to read), then the next work. Past the last label you face the doorway, and once more goes through it into the next gallery. The same going back. |
+| L | The wall label of the work you face, and again back to the work |
 | [ ] or Page Up, Page Down | The previous or next room. In the tower, Page Up climbs and Page Down goes down. |
 | ↑ | Look up: the whole room as tiles |
 | ↓ or Esc | Back down, or step back from a work |
@@ -38,7 +39,7 @@ A pressed button gives the focus back at once, and any touch gives the frame the
 2. **Looking up is the room's visual index.** Drag the view down, press ↑, or push the wheel away: the camera tilts to the ceiling and the room opens as tiles. Every work is a tile with its number and name, in the room's order, under the room's name; the one you came from is outlined in red and marked. A click on a tile brings you back down, face-on to that work. The small grid button at the right edge does the same. There is no separate ceiling surprise.
 3. **Drawing timing.** The rub-out of the guide lines is not changed from the site: the package is getting an option for it. `GUIDE_FADE_SECONDS = 1.4` is in `core.js`, and is passed to `animatedSvg` in `Player.play` once that option exists. What the site does do: a finished crest fades out over 0.9 s before it is drawn again, instead of vanishing, and a repeating drawing rests 4.2 s between rounds.
 4. **A click mid-draw finishes the crest.** It never starts it over. Only ↻ (or R) replays. The "start drawing" setting now reads "When I face it" or "When I press ↻".
-5. **The name zooms in; full screen.** Clicking the work's name in the strip steps up face-on. The small corner button at the right edge (or F) shows the crest as large as the screen and draws it there. It asks the browser for real full screen and, when that is refused, the page-filling view is already showing.
+5. **The name zooms in; full screen.** Clicking the work's name in the strip steps up face-on. The small corner button at the top right (or F) shows the crest as large as the screen and draws it there. It asks the browser for real full screen and, when that is refused, the page-filling view is already showing.
 6. **Directory rows.** A row is one target: a click, a double click or Enter anywhere on it goes there.
 7. **No broken images.** See "Works in a sandboxed frame".
 8. **Directory as a museum sign.** Two views, with the sign first. The **sign** is the board at a museum entrance: each wing with its big number, its name and its range of gallery numbers, and every gallery as a numbered line; a red dot legend and a black bar mark where you are. Below the seven wings are the Tower, the Hall of Samurai and your crest book. The **list** is the earlier register, one wing at a time, with a crest mark on each row. I kept both because they answer different questions: the sign shows the whole building on one board, the list shows what each family looks like. Search works in either and gives crest rows.
@@ -87,7 +88,7 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 ## The plate number and the complexity line
 
 - **The number.** The entrance poster and every crest's poster set the crest's catalogue number as a large numeral (`№ 087`), with its id and its gallery code small beside it. It is the crest's `no` in the package manifest. It changes with the crest, and riffles with the shuffle. The manifest's numbers run from 1 to 915 with one number unused, so the range in the top rule is worked out from the data and reads `№ 001 — 915`.
-- **Complexity.** One small line under the number: the package's `stats.score` as an integer with thousands separators, the rank among all crests (most complex is 1st; equal scores share a rank), and a thin bar that is the package's own `meter` (0 to 100). No top score is written anywhere; a five-digit score fits. It is also in the poster view and in the crest book's entries. **On a wall label it is quieter:** at rest only the thin meter and a tiny score, under the name; clicking the label, or stepping up close to the work, opens one line that never wraps (`Complexity 複雑さ 46 · 741 / 914`). In the tower that line is always open. The Hall of Samurai's labels do not carry it, to leave room for the house and its notes.
+- **Complexity.** One small line under the number: the package's `stats.score` as an integer with thousands separators, the rank among all crests (most complex is 1st; equal scores share a rank), and a thin bar that is the package's own `meter` (0 to 100). No top score is written anywhere; a five-digit score fits. It is also in the poster view and in the crest book's entries. **On a wall label it is quieter:** at rest only the thin meter and a tiny score, under the name; stepping up close to the work, or clicking the label (which brings it to the middle of the screen), opens one line that never wraps (`Complexity 複雑さ 46 · 741 / 914`). In the tower that line is always open. The Hall of Samurai's labels do not carry it, to leave room for the house and its notes.
 - Score, meter and number are in `catalogue.js` (values five to seven of each crest); the rank is worked out in `loadCatalogue`.
 
 ## Credits and Other works

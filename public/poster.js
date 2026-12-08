@@ -1,14 +1,14 @@
 // A crest's own exhibition poster, in the manner of the entrance, and "take a photo": three files a visitor can save.
 // Images are drawn on a canvas in the browser from the package's own SVG. Nothing is sent anywhere.
 import { CDN, Player, SHARE_ICON, captionText, complexity, cover, esc, pad, recover, uncover } from "./core.js";
-import { onLang, t, translatePage } from "./i18n/index.js";
+import { lang, onLang, t, translatePage } from "./i18n/index.js";
 import { BRAND } from "./names.js";
 import { languageButton } from "./picker.js";
 import sky from "./data/sky.js";
 import { prefs } from "./store.js";
 
 const GOTHIC = `"Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Arial, sans-serif`;
-const RED = "#d3281d", BLACK = "#141414", SHEET = "#f1eee7";
+const RED = "#d3281d", BLACK = "#141414";
 const framed = (() => {
   try {
     return window.self !== window.top;
@@ -17,12 +17,16 @@ const framed = (() => {
   }
 })();
 
-/** How a name is set on the poster: one line up to three characters, then two lines, then three; the size follows. */
+/** How a name is set on the poster: one line up to three characters, then two lines, never more; the size follows. */
 export function titleLines(name) {
   const chars = [...name];
-  const count = chars.length <= 3 ? 1 : chars.length <= 8 ? 2 : 3;
-  const per = Math.ceil(chars.length / count);
-  return Array.from({ length: count }, (_, i) => chars.slice(i * per, (i + 1) * per).join("")).filter(Boolean);
+  if (chars.length <= 3) return [name];
+  // a long name breaks near its middle, and if it can, after a kana and in front of a kanji, so a word is not cut in two
+  const half = Math.ceil(chars.length / 2);
+  const kana = (c) => /[\u3041-\u309f]/.test(c);
+  const around = [half, half + 1, half - 1];
+  const cut = chars.length > 8 ? around.find((i) => kana(chars[i - 1]) && !kana(chars[i])) ?? around.find((i) => !kana(chars[i])) ?? half : half;
+  return [chars.slice(0, cut).join(""), chars.slice(cut).join("")];
 }
 
 export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onShare }) {
@@ -89,42 +93,116 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
     return canvas;
   }
   async function posterPng(f) {
-    const W = 2400, H = 1500, [canvas, ctx] = canvasOf(W, H);
-    ctx.fillStyle = SHEET;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(20,20,20,.07)";
-    for (let i = 0; i <= 12; i++) ctx.fillRect(66 + (i * (W - 132)) / 12, 0, 2, H);
-    ctx.fillStyle = BLACK;
-    ctx.fillRect(66, 104, W - 132, 5);
-    text(ctx, f.family.ja, 66, 84, `700 26px ${GOTHIC}`, BLACK, 5);
-    if (f.familyDesc) text(ctx, f.familyDesc.toUpperCase(), 66 + ctx.measureText(f.family.ja).width + 40, 84, `700 20px ${GOTHIC}`, BLACK, 5);
-    text(ctx, `№ ${f.code}`, W - 66, 84, `700 20px ${GOTHIC}`, RED, 4, "right");
-    ctx.fillStyle = RED;
-    ctx.beginPath();
-    ctx.arc(1640, 790, 570, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.drawImage(await picture(await svgOf(f.id), "#fbf6ee", 980), 1150, 300, 980, 980);
-    const lines = titleLines(f.ja);
-    const size = Math.min(1120 / Math.max(...lines.map((l) => [...l].length)), 760 / lines.length / 0.98);
-    ctx.globalCompositeOperation = "multiply";
-    lines.forEach((line, i) => text(ctx, line, 54, 1150 - (lines.length - 1 - i) * size * 0.98, `800 ${size}px ${GOTHIC}`, BLACK, -size * 0.02));
-    ctx.globalCompositeOperation = "source-over";
-    text(ctx, f.reading, 66, 170, `700 34px ${GOTHIC}`, BLACK, 8);
-    if (f.desc) {
-      text(ctx, f.desc, 66, 216, `400 28px ${GOTHIC}`);
-      text(ctx, f.desc.toUpperCase(), 70, 1218, `700 24px ${GOTHIC}`, BLACK, 12);
-    }
-    ctx.fillStyle = BLACK;
-    ctx.fillRect(66, 1290, 900, 5);
-    [[f.code, t("poster.number")], [f.family.ja, [t("poster.family"), f.familyDesc].filter(Boolean).join(" ")], [String(f.chapter.no), `${t("poster.wing")} ${f.chapterName}`]].map(([big, small]) => [big, small.toUpperCase()]).reduce((x, [big, small]) => {
-      text(ctx, big, x, 1384, `800 70px ${GOTHIC}`, BLACK, -1);
-      const w = ctx.measureText(big).width;
-      text(ctx, small, x, 1426, `600 18px ${GOTHIC}`, BLACK, 3);
-      return x + Math.max(w, ctx.measureText(small).width) + 70;
-    }, 66);
-    text(ctx, "hyakumon.com", W - 66, 1426, `700 24px ${GOTHIC}`, RED, 6, "right");
-    text(ctx, BRAND, W - 66, 1384, `800 44px ${GOTHIC}`, BLACK, 4, "right");
+    const [canvas, ctx] = canvasOf(2400, 1500);
+    await sheet(f.id, ctx, 2400, 1500, [2400, 1500]);
     return canvas;
+  }
+
+  // ----- the page's own poster, painted -----
+  // The poster is laid out by the page itself, in a hidden copy of the page at the size of the picture, and each of its
+  // lines, rules and circles is painted where that copy puts it, so the picture and the page cannot drift apart.
+
+  let copy = null;
+  async function copyOf(id, width, height) {
+    if (!copy || copy.dataset.crest !== id || copy.dataset.lang !== lang()) {
+      copy?.remove();
+      copy = Object.assign(document.createElement("iframe"), { title: "" });
+      copy.dataset.crest = id;
+      copy.dataset.lang = lang();
+      copy.tabIndex = -1;
+      copy.setAttribute("aria-hidden", "true");
+      copy.style.cssText = "position:fixed;left:-99999px;top:0;border:0;pointer-events:none";
+      copy.style.width = width + "px";
+      copy.style.height = height + "px";
+      copy.src = `${new URL("/", location.href).href}?${new URLSearchParams({ sheet: id, lang: lang() })}`;
+      document.body.append(copy);
+    }
+    copy.style.width = width + "px";
+    copy.style.height = height + "px";
+    for (let i = 0; i < 400 && copy.contentDocument?.body?.dataset.sheet !== "ready"; i++) await new Promise((done) => setTimeout(done, 50));
+    if (copy.contentDocument?.body?.dataset.sheet !== "ready") throw new Error("the poster could not be laid out");
+    await new Promise((done) => setTimeout(done, 150));
+    return copy.contentDocument;
+  }
+  dialog.addEventListener("close", () => {
+    copy?.remove();
+    copy = null;
+  });
+
+  /** Paints the page's poster for crest `id` onto `ctx`, `w` by `h`. `layout` is the size of the picture it will be saved at, which decides the page's layout. */
+  async function sheet(id, ctx, w, h, layout) {
+    const scale = layout[1] > layout[0] ? Math.max(1, Math.round(layout[0] / 400)) : Math.max(1, Math.round(layout[0] / 1440));
+    const cw = Math.round(layout[0] / scale), ch = Math.round(layout[1] / scale);
+    const doc = await copyOf(id, cw, ch);
+    const win = doc.defaultView;
+    const range = doc.createRange();
+    ctx.save();
+    ctx.scale(w / cw, h / ch);
+    ctx.fillStyle = win.getComputedStyle(doc.querySelector(".xposter")).backgroundColor;
+    ctx.fillRect(0, 0, cw, ch);
+    if (win.getComputedStyle(doc.querySelector(".crest-poster")).backgroundImage !== "none") {
+      ctx.fillStyle = "rgba(20,20,20,.07)";
+      for (let i = 0; i < 12; i++) ctx.fillRect(40 + (i * (cw - 80)) / 12, 0, 1, ch);
+    }
+    async function paint(node) {
+      const style = win.getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") return;
+      const box = node.getBoundingClientRect();
+      ctx.save();
+      if (style.mixBlendMode !== "normal") ctx.globalCompositeOperation = style.mixBlendMode;
+      if (style.overflowX !== "visible") {
+        ctx.beginPath();
+        ctx.rect(box.left, box.top, box.width, box.height);
+        ctx.clip();
+      }
+      if (node.matches(".sun")) {
+        ctx.fillStyle = style.backgroundColor;
+        ctx.beginPath();
+        ctx.arc(box.left + box.width / 2, box.top + box.height / 2, box.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        const crest = node.querySelector(".crest").getBoundingClientRect();
+        const svg = new win.XMLSerializer().serializeToString(node.querySelector(".crest svg"));
+        ctx.drawImage(await picture(svg, style.color, Math.round((crest.width * w) / cw)), crest.left, crest.top, crest.width, crest.height);
+      } else if (node.matches(".cx em")) {
+        const meter = parseFloat(node.style.getPropertyValue("--meter")) / 100;
+        ctx.fillStyle = "#141414";
+        ctx.fillRect(box.left, box.top, box.width * meter, box.height);
+        ctx.fillStyle = "rgba(20,20,20,.14)";
+        ctx.fillRect(box.left + box.width * meter, box.top, box.width * (1 - meter), box.height);
+      } else {
+        for (const side of ["Top", "Bottom"]) {
+          const width = parseFloat(style[`border${side}Width`]);
+          if (width > 0 && style[`border${side}Style`] !== "none") {
+            ctx.fillStyle = style[`border${side}Color`];
+            ctx.fillRect(box.left, side === "Top" ? box.top : box.bottom - width, box.width, width);
+          }
+        }
+        for (const child of node.childNodes) {
+          if (child.nodeType === 1) await paint(child);
+          else if (child.nodeType === 3 && child.data.trim()) {
+            ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            ctx.fillStyle = style.color;
+            ctx.textBaseline = "alphabetic";
+            const ascent = ctx.measureText("M").fontBoundingBoxAscent ?? parseFloat(style.fontSize) * 0.9;
+            for (let at = 0; at < child.data.length; ) {
+              const length = child.data.codePointAt(at) > 0xffff ? 2 : 1;
+              const letter = child.data.slice(at, at + length);
+              range.setStart(child, at);
+              range.setEnd(child, at + length);
+              const where = range.getClientRects()[0];
+              if (where && letter.trim()) ctx.fillText(style.textTransform === "uppercase" ? letter.toUpperCase() : letter, where.left, where.top + ascent);
+              at += length;
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+    try {
+      await paint(doc.querySelector(".crest-poster"));
+    } finally {
+      ctx.restore();
+    }
   }
 
   // ----- saving -----
@@ -166,35 +244,12 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
   const STYLES = ["poster", "paper", "dark"];
 
   /** One wallpaper, at any size. On a phone the crest sits below the clock and above the home bar; on a desktop, clear of the menu bar and the Dock. */
-  async function wallpaper(ctx, w, h, style, f) {
+  async function wallpaper(ctx, w, h, style, f, layout = [w, h]) {
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--ink").trim() || BLACK, paper = css.getPropertyValue("--paper").trim() || "#fbfaf7";
     const tall = h > w, u = Math.min(w, h);
     const svg = await svgOf(f.id);
-    const lines = titleLines(f.ja), longest = Math.max(...lines.map((l) => [...l].length));
-    if (style === "poster") {
-      ctx.fillStyle = SHEET;
-      ctx.fillRect(0, 0, w, h);
-      const r = tall ? w * 0.4 : h * 0.33, cx = tall ? w / 2 : w * 0.68, cy = tall ? h * 0.55 : h * 0.49;
-      ctx.fillStyle = RED;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-      const size = r * 1.7;
-      ctx.drawImage(await picture(svg, "#fbf6ee", Math.round(size)), cx - size / 2, cy - size / 2, size, size);
-      ctx.globalCompositeOperation = "multiply";
-      if (tall) {
-        // the name under the sun, in the band between it and the home bar
-        const px = Math.min((w * 0.84) / longest, (h * 0.86 - (cy + r)) / lines.length / 1.02, w * 0.2);
-        lines.forEach((line, i) => text(ctx, line, w / 2, cy + r + px * (i + 0.98), `800 ${px}px ${GOTHIC}`, BLACK, 0, "center"));
-      } else {
-        const px = Math.min((w * 0.4) / longest, (h * 0.5) / lines.length);
-        lines.forEach((line, i) => text(ctx, line, w * 0.06, h * 0.78 - (lines.length - 1 - i) * px * 0.98, `800 ${px}px ${GOTHIC}`, BLACK, 0));
-      }
-      ctx.globalCompositeOperation = "source-over";
-      text(ctx, "hyakumon.com", tall ? w / 2 : w * 0.94, tall ? h * 0.895 : h * 0.86, `700 ${u * 0.017}px ${GOTHIC}`, RED, u * 0.004, tall ? "center" : "right");
-      return;
-    }
+    if (style === "poster") return sheet(f.id, ctx, w, h, layout);
     const dark = style === "dark";
     ctx.fillStyle = dark ? "#151517" : paper;
     ctx.fillRect(0, 0, w, h);
@@ -218,7 +273,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
     canvas.style.height = canvas.height / 2 + "px";
     dialog.querySelector(".wp-dims").textContent = `${w} × ${h}`;
     try {
-      await wallpaper(canvas.getContext("2d"), canvas.width, canvas.height, style, facts(dialog.dataset.crest));
+      await wallpaper(canvas.getContext("2d"), canvas.width, canvas.height, style, facts(dialog.dataset.crest), [w, h]);
     } catch {
       /* the preview is only a preview */
     }
@@ -292,18 +347,20 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
   let player = null, back = null, current = null, held = null, shown = null;
   /** `card` is the clean sheet the preview pictures are taken of: no buttons, no address change, and the crest already finished. It resolves when the crest is on the paper.
       `label` is the key of the words on the way back. */
-  function open(id, { label, onBack, card = false }) {
+  function open(id, { label, onBack, card = false, sheet = false }) {
+    // `sheet` is the page's own poster without its buttons, the picture a download is painted from
+    const plain = card || sheet;
     const f = facts(id);
-    shown = { label, onBack, card };
+    shown = { label, onBack, card: plain };
     current = id;
     back = onBack;
     player?.halt();
-    if (!card) held ? recover(held, id) : (held = cover(id));
+    if (!plain) held ? recover(held, id) : (held = cover(id));
     const lines = titleLines(f.ja);
     const longest = Math.max(...lines.map((l) => [...l].length));
     const small = (text) => (text ? `<span>${esc(text)}</span>` : "");
     root.innerHTML = `<div class="poster crest-poster" style="--chars:${longest};--lines:${lines.length}">
-      <p class="p-top"><span lang="ja">${esc(f.family.ja)}</span>${small(f.familyDesc)}<span class="p-no">№ ${f.code}</span>${card ? "" : languageButton("quiet")}</p>
+      <p class="p-top"><span lang="ja">${esc(f.family.ja)}</span>${small(f.familyDesc)}<span class="p-no">№ ${f.code}</span>${plain ? "" : languageButton("quiet")}</p>
       <div class="sun"><div class="crest"></div></div>
       <h1 class="p-title"><span lang="ja">${lines.map(esc).join("<br />")}</span><small>${esc(f.desc)}</small></h1>
       <p class="p-tag"><span lang="ja">${esc(f.reading)}</span>${small(f.desc)}</p>
@@ -313,7 +370,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
         <div><dt>${f.chapter.no}</dt><dd>${t("poster.wing")} · ${esc(f.chapterName)}</dd></div>
       </dl>
       <p class="p-number"><small>№</small><b>${pad(cat.no(id))}</b><span>${id}</span>${complexity(cat, id)}</p>
-      ${card ? `<p class="p-brand"><b lang="ja">${BRAND}</b><span>hyakumon.com</span></p>` : `<p class="p-note"></p>
+      ${plain ? `<p class="p-brand"><b lang="ja">${BRAND}</b><span>hyakumon.com</span></p>` : `<p class="p-note"></p>
       <div class="p-tools">
         <button type="button" class="p-back"><b aria-hidden="true">←</b><span>${t(label)}</span></button>
         <button type="button" class="p-wall">${t("splash.wall")}</button>
@@ -331,7 +388,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
       const note = root.querySelector(".p-note");
       if (note && caption) note.innerHTML = `<span>${esc(captionText(caption))}</span>`;
     });
-    return card ? player.still() : player.play();
+    return plain ? player.still() : player.play();
   }
   function close(goBack = true) {
     if (root.hidden) return false;

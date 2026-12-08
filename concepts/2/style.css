@@ -22,6 +22,9 @@
 
 /* ---------- the room ---------- */
 #view { background: #e9e6e0; cursor: grab; }
+/* the room paints in a layer of its own, and the header, the bar and the view buttons each keep theirs above it */
+#view { isolation: isolate; contain: paint; }
+.bar, .strip, .corner { will-change: transform; }
 #view.dragging { cursor: grabbing; }
 .wall {
   background:
@@ -112,7 +115,7 @@
 .poster { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(20 20 20 / 0.07) 0 1px, transparent 1px calc((100vw - 80px) / 12)) 40px 0 / calc(100% - 80px) 100% no-repeat; }
 .p-top { position: absolute; left: 40px; right: 40px; top: 26px; margin: 0; padding-bottom: 10px; border-bottom: 3px solid #141414; display: flex; gap: 22px; align-items: baseline; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
 .p-top .p-no { margin-left: auto; color: var(--red); letter-spacing: 0.12em; }
-.sun { position: absolute; right: 8vw; top: 52%; width: min(74vh, 46vw); aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: var(--red); color: #fbf6ee; padding: 7%; overflow: hidden; transition: transform 1s cubic-bezier(0.7, 0, 0.3, 1); }
+.sun { position: absolute; right: 8vw; top: 52%; width: min(74vh, 46vw); aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: var(--red); color: #fbf6ee; padding: 7%; transition: transform 1s cubic-bezier(0.7, 0, 0.3, 1); }
 .p-title { position: absolute; left: 34px; bottom: 150px; margin: 0; font-family: var(--ui-font-ja); font-weight: 800; line-height: 0.92; display: grid; mix-blend-mode: multiply; }
 .p-title span { font-size: min(21vw, 40vh); letter-spacing: -0.02em; }
 .p-title small { font-family: var(--ui-font); font-size: clamp(13px, 1.5vw, 22px); font-weight: 700; letter-spacing: 0.62em; margin: 14px 0 0 0.5em; }
@@ -206,7 +209,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .toast { position: fixed; z-index: 35; left: 50%; top: 74px; transform: translateX(-50%); padding: 9px 16px; background: #141414; color: #fbfaf7; font-size: 12.5px; letter-spacing: 0.04em; white-space: nowrap; }
 
 /* the two small view controls */
-.corner { position: fixed; z-index: 15; right: 16px; bottom: calc(126px + env(safe-area-inset-bottom)); display: grid; gap: 6px; }
+.corner { position: fixed; z-index: 15; right: 16px; top: calc(72px + env(safe-area-inset-top)); display: flex; gap: 6px; }
 .corner :is(button, a) { width: 34px; height: 34px; display: grid; place-items: center; background: rgb(251 250 247 / 0.9); border: 1px solid rgb(20 20 20 / 0.45); opacity: 0.7; }
 .corner :is(button, a):is(:hover, :focus-visible) { opacity: 1; border-color: #141414; }
 .corner svg { width: 16px; height: 16px; fill: none; stroke: #141414; stroke-width: 1.4; }
@@ -310,7 +313,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
   .bar .room { order: 5; flex: 1 0 100%; padding: 4px 8px; background: rgb(251 250 247 / 0.86); }
   .room-en { max-width: none !important; }
   .toast { top: 108px; max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
-  .corner { right: 12px; bottom: calc(168px + env(safe-area-inset-bottom)); }
+  .corner { right: 12px; top: calc(108px + env(safe-area-inset-top)); }
   .grid header { margin: 0 14px; }
   .tiles, .tiles.n10 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 14px; align-content: start; }
   .tile-sheet { max-height: none; height: auto; width: 100%; }
@@ -673,7 +676,9 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .p-brand { position: absolute; right: 40px; bottom: 34px; margin: 0; display: flex; align-items: baseline; gap: 12px; }
 .p-brand b { font-family: var(--ui-font-ja); font-size: 30px; font-weight: 800; letter-spacing: 0.1em; }
 .p-brand span { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: var(--red); }
-html.card { overflow: hidden; }
+html.card, html.sheet { overflow: hidden; }
+html.sheet *, html.sheet *::after { transition: none !important; }
+@media (max-width: 720px) { .p-brand { order: 6; justify-content: flex-end; } }
 html.card .p-figures, html.card .p-number .cx { display: none; }
 html.card .crest-poster .p-title { bottom: 156px; }
 html.card .crest-poster .p-number { left: 40px; right: auto; top: auto; bottom: 34px; justify-content: start; text-align: left; align-items: baseline; }
