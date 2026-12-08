@@ -59,7 +59,16 @@ export default {
   "stat.circles": "cercles",
   "stat.lines": "droites",
   "stat.widths": "ouvertures de compas",
-  "stat.notes": "Notices à venir",
+  "house.where": "Où était cette maison ?",
+  "house.mapHome": "Région d’origine aujourd’hui",
+  "house.mapSeat": "Siège",
+  "house.mapOld": "Ancien nom",
+  "house.mapMany": "Cette maison a eu plusieurs sièges au fil du temps. Le plus connu est indiqué.",
+  "house.mapNone": "Cette maison n’a pas de siège unique : rien n’est marqué sur la carte.",
+  "house.mapNote": "L’épingle marque la ville sur la carte actuelle, qui ne montre pas les anciennes provinces ni les anciens fiefs.",
+  "house.mapLabel": "Carte du Japon avec {prefecture} en couleur et une épingle à {town}",
+  "house.mapLabelNone": "Carte du Japon",
+  "house.mapCredit": "Carte : Natural Earth, domaine public, via chizu. Positions des villes : kuni.",
 
   // ---- rooms and halls
   "room.tower": "Tour de la complexité, étage {floor}",

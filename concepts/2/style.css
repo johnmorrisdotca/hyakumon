@@ -175,7 +175,8 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .label .stat i { font-style: normal; font-size: 17px; font-weight: 800; color: var(--red); letter-spacing: 0; }
 .label .stat em { grid-column: 1 / -1; height: 3px; margin-top: 3px; background: linear-gradient(90deg, #141414 var(--meter), rgb(20 20 20 / 0.14) var(--meter)); }
 .label .counts { font-size: 8.5px; line-height: 1.5; color: rgb(20 20 20 / 0.75); }
-.label .notes { margin-top: 6px; padding: 7px 6px; border: 1px dashed rgb(20 20 20 / 0.35); font-size: 9px; line-height: 1.35; color: rgb(20 20 20 / 0.55); display: grid; }
+.label .notes { margin-top: 6px; padding: 7px 6px; border: 1px solid #141414; font-size: 9px; line-height: 1.35; color: #141414; display: grid; text-align: left; cursor: pointer; }
+.label .notes:hover { background: #141414; color: #fbfaf7; }
 
 /* the tower's stairs, and a more formal hall */
 .door.stairs { background: repeating-linear-gradient(0deg, #cfccc5 0 2px, #f1efea 2px 22px, #dddad3 22px 31px), #e6e3dc; }
@@ -728,3 +729,29 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
 
 .finder-plan { color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
+
+/* ---------- small panels over a view: a house's map, a crest name's kanji, the sky behind a crest ---------- */
+#info { border: 1px solid #141414; box-shadow: 10px 10px 0 rgb(20 20 20 / 0.9); max-height: 100dvh; overflow: auto; width: min(880px, 100vw); background: #fbfaf7; color: #141414; }
+.info-head { display: flex; align-items: flex-end; gap: 16px; padding: 18px 22px 10px; margin-bottom: 10px; border-bottom: 3px solid #141414; }
+.info-head h2 { flex: 1; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 28px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.1; }
+.info-head h2 small { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: rgb(20 20 20 / 0.6); }
+.info-close { width: 36px; height: 36px; font-size: 24px; line-height: 1; }
+.info-body { padding: 0 22px 20px; }
+.info dl { margin: 0; display: grid; gap: 8px; }
+.info dt { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); }
+.info dd { margin: 2px 0 0; font-size: 15px; }
+.info dd b { font-weight: 700; }
+.info p { margin: 12px 0 0; font-size: 12.5px; line-height: 1.65; }
+.info .info-credit { font-size: 10.5px; color: rgb(20 20 20 / 0.6); }
+.house-map .info-body { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+.hm-map { width: 100%; max-height: 62dvh; height: auto; display: block; }
+.hm-map path { fill: rgb(20 20 20 / 0.08); stroke: #fbfaf7; stroke-width: 0.6; stroke-linejoin: round; }
+.hm-map path.lit { fill: var(--red); }
+.hm-halo { fill: none; stroke: #141414; stroke-width: 3; }
+.hm-pin { fill: #141414; stroke: #fbfaf7; stroke-width: 3; }
+@media (max-width: 720px) {
+  .info-head { padding: 14px 16px 8px; }
+  .info-body { padding: 0 16px 16px; }
+  .house-map .info-body { grid-template-columns: 1fr; }
+  .hm-map { max-height: 44dvh; }
+}

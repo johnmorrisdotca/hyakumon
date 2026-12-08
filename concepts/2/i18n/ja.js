@@ -59,7 +59,16 @@ export default {
   "stat.circles": "円",
   "stat.lines": "直線",
   "stat.widths": "コンパスの幅",
-  "stat.notes": "解説は準備中",
+  "house.where": "ゆかりの地を地図で見る",
+  "house.mapHome": "今の都道府県",
+  "house.mapSeat": "本拠の町",
+  "house.mapOld": "むかしの呼び名",
+  "house.mapMany": "この家は時代によって本拠が変わりました。いちばん知られている町を示しています。",
+  "house.mapNone": "この家は本拠を1つに決められないため、地図に印はありません。",
+  "house.mapNote": "印は今の地図での町の位置です。むかしの国や藩の境は示していません。",
+  "house.mapLabel": "日本地図。{prefecture}を色づけし、{town}に印をつけています",
+  "house.mapLabelNone": "日本地図",
+  "house.mapCredit": "地図：Natural Earth（パブリックドメイン）、chizu 経由。町の位置：kuni。",
 
   // ---- rooms
   "room.tower": "複雑な紋の塔 {floor}階",

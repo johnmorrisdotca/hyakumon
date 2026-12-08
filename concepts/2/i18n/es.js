@@ -59,7 +59,16 @@ export default {
   "stat.circles": "círculos",
   "stat.lines": "líneas",
   "stat.widths": "aperturas del compás",
-  "stat.notes": "Notas en preparación",
+  "house.where": "¿Dónde estaba esta casa?",
+  "house.mapHome": "Zona de origen hoy",
+  "house.mapSeat": "Sede",
+  "house.mapOld": "Nombre antiguo",
+  "house.mapMany": "Esta casa tuvo más de una sede a lo largo del tiempo. Se muestra la más conocida.",
+  "house.mapNone": "Esta casa no tiene una sede única, así que no se marca nada en el mapa.",
+  "house.mapNote": "El marcador señala la ciudad en el mapa actual, que no muestra las antiguas provincias ni los antiguos dominios.",
+  "house.mapLabel": "Mapa de Japón con {prefecture} resaltada y un marcador en {town}",
+  "house.mapLabelNone": "Mapa de Japón",
+  "house.mapCredit": "Mapa: Natural Earth, dominio público, mediante chizu. Posiciones de las ciudades: kuni.",
 
   // ---- rooms and halls
   "room.tower": "Torre de la Complejidad, planta {floor}",

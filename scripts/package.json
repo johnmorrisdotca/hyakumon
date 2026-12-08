@@ -1,0 +1,14 @@
+{
+  "name": "hyakumon-build-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Packages read only at build time by the make-*.mjs scripts; the site itself imports none of them.",
+  "devDependencies": {
+    "@johnmorrisdotca/chizu": "2.1.3",
+    "@johnmorrisdotca/hoshi-stars": "1.1.0",
+    "@johnmorrisdotca/jisho": "2.12.0",
+    "@johnmorrisdotca/koyomi-calendars": "0.4.1",
+    "@johnmorrisdotca/kuni": "1.20.0",
+    "@johnmorrisdotca/wakusei-planets": "1.0.1"
+  }
+}

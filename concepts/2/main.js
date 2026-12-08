@@ -174,9 +174,14 @@ function labelHtml(work) {
     const s = work.stats;
     more += `<span class="counts">${t("stat.arcs")} ${thousands(s.arcs)} · ${t("stat.circles")} ${thousands(s.circles)} · ${t("stat.lines")} ${thousands(s.lines)}<br />${t("stat.widths")} ${thousands(s.widths)}</span>`;
   }
-  if (work.house) more = `<span class="notes">${t("stat.notes")}</span>`;
+  if (work.house) more = `<button type="button" class="notes house-where" data-house="${esc(work.house.ja)}">${t("house.where")}</button>`;
   return nameHtml(work) + more;
 }
+
+const houseSlot = el('<span id="house-slot"></span>');
+$("like-slot").before(houseSlot);
+houseSlot.addEventListener("click", (event) => event.target.closest("[data-house]") && showHouseMap(event.target.closest("[data-house]").dataset.house));
+const showHouseMap = (ja) => import("./hall-map.js").then((module) => module.openHouseMap(HOUSES.find((h) => h.ja === ja)));
 
 // ---------- building a room ----------
 
@@ -275,6 +280,7 @@ function leave(keep) {
   $("name").hidden = true;
   $("caption").hidden = true;
   $("actions").hidden = true;
+  houseSlot.replaceChildren();
   $("hint").hidden = false;
 }
 
@@ -294,6 +300,7 @@ function arrive() {
   $("name").innerHTML = nameHtml(work);
   $("name").hidden = false;
   $("like-slot").replaceChildren(likeButton(work.id));
+  houseSlot.replaceChildren(...(work.house ? [el(`<button class="again quiet" type="button" data-house="${esc(work.house.ja)}" aria-label="${esc(t("house.where"))}" title="${esc(t("house.where"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5l4-1.5 5 2 4-1.5v10.5l-4 1.5-5-2-4 1.5z"/><path d="M7.5 4v10.5M12.5 6v10.5"/></svg></button>`)] : []));
   $("keep-slot").replaceChildren(keepButton(work.id));
   $("hint").hidden = true;
   $("actions").hidden = false;
@@ -680,6 +687,8 @@ const release = (event) => {
   }
   if (busy) return;
   const hit = document.elementFromPoint(event.clientX, event.clientY) ?? target;
+  const where = hit.closest?.(".house-where");
+  if (where) return showHouseMap(where.dataset.house);
   const label = hit.closest?.(".label");
   if (label) return label.classList.toggle("open");
   const node = hit.closest?.(".work");

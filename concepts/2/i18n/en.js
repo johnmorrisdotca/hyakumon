@@ -60,7 +60,16 @@ export default {
   "stat.circles": "circles",
   "stat.lines": "lines",
   "stat.widths": "compass widths",
-  "stat.notes": "Notes coming",
+  "house.where": "Where was this house?",
+  "house.mapHome": "Home area today",
+  "house.mapSeat": "Seat",
+  "house.mapOld": "Old name",
+  "house.mapMany": "This house held more than one seat over the years. The best known is shown.",
+  "house.mapNone": "This house has no single seat, so nothing is marked on the map.",
+  "house.mapNote": "The pin is the town on today’s map, which does not show the old provinces or domains.",
+  "house.mapLabel": "Map of Japan with {prefecture} lit and a pin at {town}",
+  "house.mapLabelNone": "Map of Japan",
+  "house.mapCredit": "Map: Natural Earth, public domain, through chizu. Town positions: kuni.",
 
   // ---- rooms and halls
   "room.tower": "Tower of Complexity, floor {floor}",

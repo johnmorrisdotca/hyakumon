@@ -59,7 +59,16 @@ export default {
   "stat.circles": "圓",
   "stat.lines": "直線",
   "stat.widths": "圓規開度",
-  "stat.notes": "解說籌備中",
+  "house.where": "這個家族在哪裡？",
+  "house.mapHome": "如今所在的地區",
+  "house.mapSeat": "據點城鎮",
+  "house.mapOld": "舊稱",
+  "house.mapMany": "這個家族在不同時期有過多處據點，圖中標出的是最著名的一處。",
+  "house.mapNone": "這個家族沒有唯一的據點，所以地圖上沒有標記。",
+  "house.mapNote": "圖釘標出的是今天地圖上的城鎮位置，圖上沒有舊時的國或藩的邊界。",
+  "house.mapLabel": "日本地圖，{prefecture}以顏色標出，{town}處有圖釘",
+  "house.mapLabelNone": "日本地圖",
+  "house.mapCredit": "地圖：Natural Earth（公有領域），經由 chizu。城鎮位置：kuni。",
 
   // ---- rooms
   "room.tower": "複雜度之塔，第 {floor} 層",

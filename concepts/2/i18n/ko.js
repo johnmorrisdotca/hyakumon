@@ -59,7 +59,16 @@ export default {
   "stat.circles": "원",
   "stat.lines": "직선",
   "stat.widths": "컴퍼스 너비",
-  "stat.notes": "해설 준비 중",
+  "house.where": "이 가문의 근거지는?",
+  "house.mapHome": "지금의 근거지 지역",
+  "house.mapSeat": "본거지 도시",
+  "house.mapOld": "옛 이름",
+  "house.mapMany": "이 가문은 시대에 따라 근거지가 여러 곳이었습니다. 가장 잘 알려진 곳을 표시했습니다.",
+  "house.mapNone": "이 가문은 근거지를 한 곳으로 정할 수 없어 지도에 표시하지 않았습니다.",
+  "house.mapNote": "핀은 오늘날 지도에서의 도시 위치이며, 옛 지방이나 번의 경계는 나타내지 않습니다.",
+  "house.mapLabel": "{prefecture}을(를) 강조하고 {town}에 핀을 꽂은 일본 지도",
+  "house.mapLabelNone": "일본 지도",
+  "house.mapCredit": "지도: Natural Earth(퍼블릭 도메인), chizu 제공. 도시 위치: kuni.",
 
   // ---- rooms and halls
   "room.tower": "복잡한 문장의 탑 {floor}층",

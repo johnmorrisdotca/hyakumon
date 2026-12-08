@@ -59,7 +59,16 @@ export default {
   "stat.circles": "Kreise",
   "stat.lines": "Geraden",
   "stat.widths": "Zirkelweiten",
-  "stat.notes": "Erläuterungen folgen",
+  "house.where": "Wo war dieses Haus zu Hause?",
+  "house.mapHome": "Heimatgebiet heute",
+  "house.mapSeat": "Stammsitz",
+  "house.mapOld": "Alter Name",
+  "house.mapMany": "Dieses Haus hatte im Lauf der Zeit mehrere Stammsitze. Gezeigt wird der bekannteste.",
+  "house.mapNone": "Dieses Haus hat keinen einzelnen Stammsitz, daher ist nichts auf der Karte markiert.",
+  "house.mapNote": "Die Nadel markiert die Stadt auf der heutigen Karte, die alte Provinzen und Lehen nicht zeigt.",
+  "house.mapLabel": "Karte von Japan mit hervorgehobenem {prefecture} und einer Nadel bei {town}",
+  "house.mapLabelNone": "Karte von Japan",
+  "house.mapCredit": "Karte: Natural Earth, gemeinfrei, über chizu. Lage der Städte: kuni.",
 
   // ---- rooms and halls
   "room.tower": "Turm der Komplexität, Etage {floor}",
