@@ -1,4 +1,4 @@
-// Writes works.js: John Morris's other open-source projects, for the "Other works" page.
+// Writes works.js: the author's other open-source projects, for the "Other works" page.
 //   node scripts/make-works.mjs <repos.json from `gh repo list`> <file listing the names that are on npm, one a line, name first>
 // The repositories, descriptions and links come from those two files. Only the grouping and the Japanese word behind each
 // name are written here, and the Japanese is for review.

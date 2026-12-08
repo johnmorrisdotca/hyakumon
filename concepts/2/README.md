@@ -1,9 +1,9 @@
 # The White Room 白い展示室: second round
 
-John chose this concept. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
+This concept was chosen. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
 
 ```sh
-python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
+python3 -m http.server 8928 --directory ~/Projects/hyakumon/concepts/2   # http://localhost:8928
 ```
 
 Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Serve it with `node concepts/2/scripts/serve.mjs <port>` after `python3 scripts/release.py`.
@@ -53,7 +53,7 @@ Favourites are a place, separate from likes: a ribbon on each work keeps it in y
 - An empty book says so and asks you to press a ribbon. An empty chapter says "nothing yet".
 - Keeping a crest shows a short line ("Kept in your crest book") and the "My book" button turns red for a moment, with the new count.
 - It opens from the top bar and from the directory sign.
-- **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is how John wants it arranged; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
+- **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is the arrangement chosen; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
 - **Storage:** `localStorage` key `hyakumon.book`, one array, oldest first, of `{ id, at }` (crest id, ISO time). **Sync plugs in at `book` in `core.js`** and nowhere else: after sign-in, merge the server's list by id, and send each `toggle` as one write.
 
 ## A crest's own poster
@@ -95,7 +95,7 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 
 Two pages set as museum wall text, opened from the entrance poster's top rule, from the directory sign (the "About" wing at the foot), and at `#credits` and `#works`.
 
-- **Credits クレジット.** Concept and site by John Morris; the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
+- **Credits クレジット.** Concept and site by the author (named in the shipped credit line); the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
 - **Other works ほかの作品.** 45 public repositories as a collection index in six groups (Japan and its language, Space, Maps and places, Sports, Games and puzzles, Tools and parts). Each exhibit has an accession number, the name, the Japanese word in the name with its meaning where there is one, the repository's description, and links: Site, Demo, npm, GitHub.
   - `scripts/make-works.mjs` writes `works.js` from the repository list and the npm list. It is a module, not a JSON file, because the page must not fetch.
   - npm links are given only for names on the npm list: all but `itsutsu`, `kinshu` and `sumilabu`.
@@ -275,7 +275,7 @@ Applied from the second review: 複雑な紋の塔, 黄金の間 (The Golden Roo
 | この館について | About (the wing at the foot of the sign) |
 | クレジット | Credits |
 | ほかの作品 | Other works |
-| このサイト / 企画・制作：John Morris | The site / Concept and site by John Morris |
+| このサイト / 企画・制作：(author) | The site / Concept and site by (author) |
 | 家紋 / もとになった本 / 書体 | The crests / The source book / Type |
 | ここにある家紋は、すべてオープンソースのパッケージ …（MITライセンス）のものです。コンパスと定規で、割付から描いています。 | Every crest here comes from the open-source package … (MIT licence), where each is drawn from its construction with compass and ruler. |
 | パッケージのデモ | Package demo |
@@ -285,7 +285,7 @@ Applied from the second review: 複雑な紋の塔, 黄金の間 (The Golden Roo
 | 薫志堂、東京、1892年（明治25年） | Kunshidō, Tokyo, 1892 |
 | この本の画像は、パッケージにいっさい入っていません。入っているのは、そこから描き起こした線だけです。紋の意匠はだれのものでもなく、図はこのパッケージが描いたものです。 | No scan, crop or picture of the book is in the package: only the paths drawn from it. The designs belong to no one; the drawings are the package's own. |
 | フォントは、お使いの端末に入っているものを使っています。ダウンロードはしません。 | The fonts are the ones already on your device. None is downloaded. |
-| John Morris のオープンソース作品 ○点 | ○ open-source projects by John Morris |
+| (author) のオープンソース作品 ○点 | ○ open-source projects by (author) |
 | サイト / デモ | Site / Demo |
 | 日本とことば / 宇宙 / 地図と国 / スポーツ / ゲームとパズル / ツールと部品 | the six group names |
 

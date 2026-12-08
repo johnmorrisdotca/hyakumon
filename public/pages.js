@@ -1,4 +1,4 @@
-// Two pages set like museum wall text: the credits, and John Morris's other works as a collection index.
+// Two pages set like museum wall text: the credits, and the author's other works as a collection index.
 // The source facts in the credits are copied from the package's own NOTICE.md; nothing is added to them.
 import { esc, pad } from "./core.js";
 import { BOOK } from "./names.js";
