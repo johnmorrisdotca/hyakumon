@@ -1,9 +1,9 @@
 # The White Room 白い展示室: second round
 
-This concept was chosen. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
+John chose this concept. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
 
 ```sh
-python3 -m http.server 8928 --directory ~/Projects/hyakumon/concepts/2   # http://localhost:8928
+python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
 ```
 
 Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `npm ci --prefix scripts`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
@@ -53,7 +53,7 @@ Favourites are a place, separate from likes: a ribbon on each work keeps it in y
 - An empty book says so and asks you to press a ribbon. An empty chapter says "nothing yet".
 - Keeping a crest shows a short line ("Kept in your crest book") and the "My book" button turns red for a moment, with the new count.
 - It opens from the top bar and from the directory sign.
-- **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is the arrangement chosen; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
+- **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is how John wants it arranged; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
 - **Storage:** `localStorage` key `hyakumon.book`, one array, oldest first, of `{ id, at }` (crest id, ISO time). **Sync plugs in at `book` in `core.js`** and nowhere else: after sign-in, merge the server's list by id, and send each `toggle` as one write.
 
 ## A crest's own poster
@@ -95,7 +95,7 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 
 Two pages set as museum wall text, opened from the entrance poster's top rule, from the directory sign (the "About" wing at the foot), and at `#credits` and `#works`.
 
-- **Credits クレジット.** Concept and site by the author (named in the shipped credit line); the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
+- **Credits クレジット.** Concept and site by John Morris; the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
 - **Other works ほかの作品.** The collection index groups public repositories by subject and counts the entries in the catalogue. Exhibits show their names, descriptions and relevant links.
   - `scripts/make-works.mjs` writes `works.js` from the repository list and the npm registry search response. The page imports the catalogue as a module.
   - The release checks the published npm scope and the Demo links. The catalogue marks apps outside npm with `nonNpm`.
@@ -275,7 +275,7 @@ Applied from the second review: 複雑な紋の塔, 黄金の間 (The Golden Roo
 | この館について | About (the wing at the foot of the sign) |
 | クレジット | Credits |
 | ほかの作品 | Other works |
-| このサイト / 企画・制作：(author) | The site / Concept and site by (author) |
+| このサイト / 企画・制作：John Morris | The site / Concept and site by John Morris |
 | 家紋 / もとになった本 / 書体 | The crests / The source book / Type |
 | ここにある家紋は、すべてオープンソースのパッケージ …（MITライセンス）のものです。コンパスと定規で、割付から描いています。 | Every crest here comes from the open-source package … (MIT licence), where each is drawn from its construction with compass and ruler. |
 | パッケージのデモ | Package demo |

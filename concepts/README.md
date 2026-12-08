@@ -1,6 +1,6 @@
 # hyakumon.com: three concepts
 
-> **Concept 2, The White Room, was chosen.** Its second round (keys, the room index, the directory sign, the crest book, posters, photographs and wallpapers, the Tower of Complexity and the Hall of Samurai) is described in [`2/README.md`](2/README.md). The first round of all three is kept in `v1/`. Concept 3 was reworked once more after this file was written (a straight walk, a crest on every lantern, a finer print look) and then set aside; concept 1's entrance no longer shows the compass-width numbers.
+> **John chose concept 2, The White Room.** Its second round (keys, the room index, the directory sign, the crest book, posters, photographs and wallpapers, the Tower of Complexity and the Hall of Samurai) is described in [`2/README.md`](2/README.md). The first round of all three is kept in `v1/`. Concept 3 was reworked once more after this file was written (a straight walk, a crest on every lantern, a finer print look) and then set aside; concept 1's entrance no longer shows the compass-width numbers.
 
 Three working prototypes for the gallery site of `@johnmorrisdotca/kamon-crests`. Each has an entrance screen, a 3D walk with crests hung as artworks, a settings popover, a favourite mark on every crest and a "Sign in" placeholder. Each takes its look from a different Japanese period.
 
@@ -13,9 +13,9 @@ Three working prototypes for the gallery site of `@johnmorrisdotca/kamon-crests`
 ## View them
 
 ```sh
-python3 -m http.server 8927 --directory ~/Projects/hyakumon/concepts/1   # http://localhost:8927
-python3 -m http.server 8928 --directory ~/Projects/hyakumon/concepts/2   # http://localhost:8928
-python3 -m http.server 8929 --directory ~/Projects/hyakumon/concepts/3   # http://localhost:8929
+python3 -m http.server 8927 --directory /Users/john/Projects/hyakumon/concepts/1   # http://localhost:8927
+python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
+python3 -m http.server 8929 --directory /Users/john/Projects/hyakumon/concepts/3   # http://localhost:8929
 ```
 
 They need a network connection, because the crests are loaded from the package on jsDelivr. A link can open a family or a crest directly: `http://localhost:8927/#kiri/gosan-no-kiri`.
@@ -51,7 +51,7 @@ The crests are SVG with CSS animation. In a CSS 3D scene a crest is a real eleme
 **Scaling.** One room per family (147), each as long as the family needs: two crests a bay. Only the bays near you are drawn. The floor plan lists a chapter's rooms; a wing is a chapter.
 
 **Trade-offs.**
-- The richest and most "Japan" of the three, and the closest to the brief of a hallway with paintings.
+- The richest and most "Japan" of the three, and the closest to John's brief of a hallway with paintings.
 - The gold is strong. On a phone the corridor view is tall and narrow, so most of the time is spent facing one scroll.
 - A family of 27 crests is a 14-bay corridor. "Next crest" makes that easy, but it is a long room.
 
@@ -105,7 +105,7 @@ The crests are SVG with CSS animation. In a CSS 3D scene a crest is a real eleme
 3. It scales with no extra design. A chapter is a road however long it is, and a new chapter or the Hall of Samurai is one more road.
 4. The moment the brief asks for, turn to a work and it draws itself, is the whole experience here: the lantern lights, then the crest is drawn in it.
 
-For a true corridor with works on the walls, concept 1 is the one, and it is ready to the same level. Concept 2's poster would make a fine "about" page or print in any case.
+If John wants a true corridor with works on the walls, concept 1 is the one, and it is ready to the same level. Concept 2's poster would make a fine "about" page or print in any case.
 
 ## Limits of these prototypes
 
