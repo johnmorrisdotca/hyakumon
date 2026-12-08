@@ -6,7 +6,7 @@ John chose this concept. This file covers what was added to it. The first round,
 python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
 ```
 
-Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<id>` for one crest. Old `#room/crest` links are taken to their paths. Serve it with `node concepts/2/scripts/serve.mjs <port>` after `python3 scripts/release.py`.
+Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Serve it with `node concepts/2/scripts/serve.mjs <port>` after `python3 scripts/release.py`.
 
 ## The building
 
@@ -296,8 +296,6 @@ The Japanese word given for each repository name, with the meaning shown: 家紋
 
 ## A link for every crest
 
-- **Address.** Wherever one crest is on show (the entrance sun, a crest's poster, focus mode), the address is that crest's own link, `/mon/<id>`, written with `replaceState` so the back button is not filled. When the view is left the page's own address is back: `/`, or a wall's path (`/gallery/<family>/<crest>`). Old `#room/crest` links are taken to their paths. `cover` and `uncover` in `core.js` are the whole of it; the entrance keeps `/`.
-- **Opening a link.** `/mon/<id>` opens that crest's poster, drawing; "Back to the entrance" and Esc lead to the entrance, "See it on the wall" to its wall. An id that is not a crest shows the entrance.
-- **Share.** `shareCrest` in `core.js` shares `https://hyakumon.com/mon/<id>` with the phone's share sheet, or copies it and says "Link copied".
-- **Pages and pictures, made by the release.** `python3 scripts/release.py` copies this folder into `public/` and runs `scripts/make-crest-pages.mjs`: one `public/mon/<id>.html` per crest (its own title, description, canonical address and preview tags) and `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` (1200 × 630, from `/?card=<id>`, the poster without its buttons); it skips pictures that exist, so give `--force` after the poster's look changes, or `--only id,id` for a few.
-- **Looking at it locally.** `node scripts/serve.mjs 8930` serves `public/` the way the site does (`/mon/<id>` is `mon/<id>.html`).
+- A crest poster and focus mode use `/mon/<no>/<id>`, where `no` is the package's permanent crest number. The address is replaced in place. Closing the view restores the underlying page.
+- Opening `/mon/885/ura-yamabuki`, `/mon/885` or `/mon/ura-yamabuki` shows the same crest poster and gives it the full address in the browser. The share button uses the full address.
+- `python3 scripts/release.py` writes one `public/mon/<no>/<id>.html` per crest with its own title, description, canonical address and preview tags. It also writes `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` from the poster at `/?card=<id>`. Use `--force` to redraw existing pictures or `--only id,id` for selected crests.

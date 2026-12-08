@@ -7,7 +7,7 @@ import catalogue from "./catalogue.js";
 import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { prefs } from "./store.js";
 import { matcher, prepareSearch } from "./search.js";
-import { BRAND, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
+import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -67,7 +67,6 @@ export function loadCatalogue() {
 // crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
 // A link that carried ?lang= keeps it in the address, so what is shared carries the language too.
 
-export const crestPath = (id) => `/mon/${id}`;
 export const crestUrl = (id) => `${ORIGIN}${crestPath(id)}${lang() === "en" ? "" : `?lang=${lang()}`}`;
 let page = location.pathname;
 let linked = linkLanguage;

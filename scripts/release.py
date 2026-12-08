@@ -37,4 +37,5 @@ if "og:title" not in s:
 page.write_text(s)
 # one page for every crest, and the sitemap
 subprocess.run(["node", str(src / "scripts" / "make-crest-pages.mjs")], check=True)
+subprocess.run(["node", str(root / "scripts" / "check-addresses.mjs")], check=True)
 print("public/ updated:", sorted(p.name for p in out.iterdir()))

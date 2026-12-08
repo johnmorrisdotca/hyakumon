@@ -9,7 +9,7 @@ import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { fillKeptDays } from "./calendar.js";
 import { mountToday } from "./today.js";
-import { MARKS } from "./names.js";
+import { crestAt, crestPath, MARKS } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
 
@@ -107,7 +107,7 @@ function find(go) {
 }
 
 // ---------- the addresses ----------
-// /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<crest>,
+// /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<no>/<id>,
 // and the views /book, /directory, /credits, /works. The entrance is /.
 
 const OVERLAYS = ["book", "directory", "credits", "works"];
@@ -994,19 +994,21 @@ function route({ initial = false } = {}) {
   syncPage();
   const pathname = decodeURIComponent(location.pathname).replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   const [first, second] = pathname.split("/").filter(Boolean);
+  const id = crestAt(pathname);
   const named = OVERLAYS.includes(first) && !second ? first : null;
   if (!initial) {
     if (focus.isOpen()) focus.close();
     closeBig();
-    if (poster.isOpen() && !(first === "mon" && poster.current() === second)) poster.close(false);
+    if (poster.isOpen() && poster.current() !== id) poster.close(false);
     if (overlay && overlay.name !== named) closeOverlays();
   }
-  if (first === "mon" && second && cat.crests[second]) {
+  if (id) {
+    setPage(crestPath(id));
     if (initial) {
       $("splash").hidden = true;
-      splashPlayer.id = second;
+      splashPlayer.id = id;
     }
-    if (!poster.isOpen() || poster.current() !== second) showPoster(second);
+    if (!poster.isOpen() || poster.current() !== id) showPoster(id);
     return;
   }
   const found = lookup(pathname);

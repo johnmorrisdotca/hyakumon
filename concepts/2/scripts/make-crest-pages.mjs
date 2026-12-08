@@ -1,4 +1,4 @@
-// Writes public/mon/<id>.html for every crest in the catalogue, and public/sitemap.xml.
+// Writes public/mon/<no>/<id>.html for every crest in the catalogue, and public/sitemap.xml.
 // Each page is the entrance page (public/index.html, made by scripts/release.py) with its own title, description, preview picture and address.
 //   node concepts/2/scripts/make-crest-pages.mjs
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -10,8 +10,8 @@ const publicDir = path.resolve(here, "../../../public");
 const { default: cat } = await import("../catalogue.js");
 const { BAY_HOUSES, GOLDEN, HOUSES, TOWER } = await import("../halls.js");
 const { museumPlan } = await import("../plan.js");
+const { crestPath, ORIGIN } = await import("../names.js");
 
-const ORIGIN = "https://hyakumon.com";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pad = (n, width = 3) => String(n).padStart(width, "0");
 
@@ -28,13 +28,19 @@ const bare = template
   .replace(/<base [^>]*>\n?/, "");
 if (!bare.includes('<meta name="viewport"') || !bare.includes('<section id="splash"')) throw new Error("public/index.html is not the page this expects: run scripts/release.py first");
 
-mkdirSync(path.join(publicDir, "mon"), { recursive: true });
-for (const old of readdirSync(path.join(publicDir, "mon"))) if (old.endsWith(".html")) rmSync(path.join(publicDir, "mon", old));
+const mon = path.join(publicDir, "mon");
+mkdirSync(mon, { recursive: true });
+for (const old of readdirSync(mon, { withFileTypes: true })) {
+  if (old.name.endsWith(".html") || (old.isDirectory() && /^\d+$/.test(old.name))) {
+    rmSync(path.join(mon, old.name), { recursive: old.isDirectory() });
+  }
+}
 
 for (const id of ids) {
   const [en, ja, reading, , no] = cat.crests[id];
   const f = family[id];
-  const url = `${ORIGIN}/mon/${id}`;
+  const address = crestPath(id);
+  const url = ORIGIN + address;
   const title = `${ja} ${en}｜百紋 Hyakumon`;
   const description =
     `${en} (${ja}, ${reading}): crest № ${pad(no)} in the ${f.en} family (${f.ja}). Watch it drawn with compass and ruler. ` +
@@ -56,7 +62,9 @@ for (const id of ids) {
   const page = bare
     .replace(/(<meta name="viewport"[^>]*>\n?)/, `$1${head}\n`)
     .replace('<section id="splash"', '<section id="splash" hidden');
-  writeFileSync(path.join(publicDir, "mon", `${id}.html`), page);
+  const file = path.join(publicDir, address + ".html");
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, page);
 }
 
 // the rooms, as the site's own paths (see pathOf in main.js)
@@ -66,7 +74,7 @@ const rooms = [
   "/credits",
   "/works",
 ];
-const addresses = [`${ORIGIN}/`, ...rooms.map((p) => `${ORIGIN}${p}`), ...ids.map((id) => `${ORIGIN}/mon/${id}`)];
+const addresses = [`${ORIGIN}/`, ...rooms.map((p) => ORIGIN + p), ...ids.map((id) => ORIGIN + crestPath(id))];
 writeFileSync(
   path.join(publicDir, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + addresses.map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n") + `\n</urlset>\n`,
