@@ -220,7 +220,7 @@ export default {
   "building.planView": "Plan d’étage",
   "building.modelView": "Modèle 3D",
   "building.whole": "Bâtiment entier",
-  "building.modelHelp": "Faites glisser ou utilisez les flèches pour faire tourner le modèle. Pour le déplacer, faites glisser en maintenant le bouton central ou le bouton droit, ou la touche Ctrl ou Commande. Zoomez avec la molette ou en pinçant.",
+  "building.modelHelp": "Faites glisser ou utilisez les flèches pour faire tourner le modèle. Pour le déplacer, faites glisser avec le bouton central ou le bouton droit, ou en maintenant la touche Ctrl ou Commande enfoncée. Zoomez avec la molette ou en pinçant.",
   "building.modelUnavailable": "Le modèle 3D n’est pas disponible. Explorez le musée sur le plan d’étage.",
   "building.floors": "Choisir un étage",
   "building.totals": "{n} étages · {area} m² de superficie brute",
@@ -317,5 +317,5 @@ export default {
   "view.slow": "Lent",
   "view.medium": "Moyen",
   "view.fast": "Rapide",
-  "view.gestures": "Tourner : faire glisser. Incliner : faire glisser vers le haut ou le bas. Déplacer : faire glisser avec le bouton central ou le bouton droit, avec Ctrl ou Commande, avec Espace, ou avec deux doigts. Zoom : molette, pincement, ou Ctrl ou Commande avec la molette. Touches : les flèches font tourner, plus et moins règlent le zoom, Début revient à Ajuster.",
+  "view.gestures": "Tourner : faire glisser. Incliner : faire glisser vers le haut ou le bas. Déplacer : faire glisser avec le bouton central ou le bouton droit, avec la touche Ctrl ou Commande, avec la touche Espace, ou avec deux doigts. Zoom : molette, pincement, ou Ctrl ou Commande avec la molette. Touches : les flèches font tourner, plus et moins règlent le zoom, Début revient à Ajuster.",
 };
