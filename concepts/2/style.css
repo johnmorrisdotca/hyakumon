@@ -723,3 +723,6 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
 
 .finder-plan { color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
+.wall-text .packages { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.wall-text .packages li { line-height: 1.6; }
+.wall-text .packages a { margin-left: 10px; font-size: 12.5px; }
