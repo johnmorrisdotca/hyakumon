@@ -8,7 +8,9 @@ import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } f
 import { prefs } from "./store.js";
 import { matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
+import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/ruby/index.js";
 
+export { ruby };
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -630,7 +632,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
   const crestRow = (id) => {
     const n = cat.name(id);
     const f = cat.family[cat.familyOf[id]];
-    return row(`${f.id}/${id}`, `${mark(id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.desc)}</span><span class="row-n"><i>${pad(f.no)}</i> <span lang="ja">${esc(f.ja)}</span></span>`);
+    return row(`${f.id}/${id}`, `${mark(id)}<span class="row-ja" lang="ja">${ruby(n.ja, n.reading)}</span><span class="row-en">${esc(n.desc)}</span><span class="row-n"><i>${pad(f.no)}</i> <span lang="ja">${ruby(f.ja, f.reading)}</span></span>`);
   };
   const crestList = (ids) => {
     register.className = "register crests";
@@ -682,7 +684,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
       const total = c.families.reduce((sum, f) => sum + f.crests.length, 0);
       lead.textContent = t("finder.wing", { no: c.no, name: cat.chapterName(c), range: range(c), total });
       register.className = "register";
-      register.innerHTML = c.families.map((f) => row(f.id, `${mark(f.base)}<span class="row-ja" lang="ja">${esc(f.ja)}<small>${esc(f.reading)}</small></span><span class="row-en">${esc(cat.familyDesc(f))}</span><span class="row-n"><i>${pad(f.no)}</i></span>`)).join("");
+      register.innerHTML = c.families.map((f) => row(f.id, `${mark(f.base)}<span class="row-ja" lang="ja">${ruby(f.ja, f.reading)}</span><span class="row-en">${esc(cat.familyDesc(f))}</span><span class="row-n"><i>${pad(f.no)}</i></span>`)).join("");
     }
     register.scrollTop = 0;
     fillMarks(register);

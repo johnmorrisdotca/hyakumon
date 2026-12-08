@@ -14,7 +14,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ui-accent);
 [lang="zh-Hans"] { font-family: var(--ui-font-zh-hans, inherit); }
 [lang="zh-Hant"] { font-family: var(--ui-font-zh-hant, inherit); }
 [lang="ko"] { font-family: var(--ui-font-ko, inherit); }
-html.pending body > * { visibility: hidden; }
+html.pending body > :not(#xposter) { visibility: hidden; }
+rt { font-size: 0.55em; font-weight: 500; letter-spacing: 0; line-height: 1; }
 
 /* the stage */
 #view { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -94,8 +95,7 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
 .row { display: grid; grid-template-columns: 34px minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 2px; text-align: left; border-bottom: 1px solid var(--ui-line); }
 .row:hover, .row:focus-visible { background: var(--ui-hover); }
 .mark { width: 34px; height: 34px; filter: var(--ui-mark-filter, none); }
-.row-ja { font-size: 19px; letter-spacing: 0.06em; white-space: nowrap; display: grid; }
-.row-ja small { font-size: 10px; letter-spacing: 0.12em; opacity: 0.65; }
+.row-ja { font-size: 19px; letter-spacing: 0.06em; white-space: nowrap; }
 .row-en { font-size: 12.5px; line-height: 1.3; opacity: 0.85; }
 .row-n { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .register.crests .row-ja { font-size: 15px; white-space: normal; }

@@ -6,7 +6,7 @@ This concept was chosen. This file covers what was added to it. The first round,
 python3 -m http.server 8928 --directory ~/Projects/hyakumon/concepts/2   # http://localhost:8928
 ```
 
-Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Serve it with `node concepts/2/scripts/serve.mjs <port>` after `python3 scripts/release.py`.
+Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `npm ci --prefix scripts`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
 
 ## The building
 

@@ -2,11 +2,14 @@
 // Each page is the entrance page (public/index.html, made by scripts/release.py) with its own title, description, preview picture and address.
 //   node concepts/2/scripts/make-crest-pages.mjs
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(here, "../../../public");
+const fromScripts = createRequire(new URL("../../../scripts/package.json", import.meta.url));
+const { ruby } = await import(fromScripts.resolve("@johnmorrisdotca/kazoku-ui/ruby"));
 const { default: cat } = await import("../catalogue.js");
 const { BAY_HOUSES, GOLDEN, HOUSES, TOWER } = await import("../halls.js");
 const { museumPlan } = await import("../plan.js");
@@ -62,7 +65,9 @@ for (const id of ids) {
   ].join("\n");
   const page = bare
     .replace(/(<meta name="viewport"[^>]*>\n?)/, `$1${head}\n`)
-    .replace('<section id="splash"', '<section id="splash" hidden');
+    .replace('<section id="splash"', '<section id="splash" hidden')
+    .replace('<section class="xposter" id="xposter" hidden></section>', () =>
+      `<section class="xposter" id="xposter"><header class="crest-heading"><h1 lang="ja">${ruby(ja, reading)}</h1><p>${esc(en)}</p></header></section>`);
   const file = path.join(publicDir, address + ".html");
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, page);

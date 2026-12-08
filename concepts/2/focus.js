@@ -1,6 +1,6 @@
 // Focus mode: everything goes but one crest drawing itself, and then the next, like a slow slideshow.
 // It is its own layer over the page, so leaving it puts back exactly what was there.
-import { Player, SHARE_ICON, cover, esc, pad, recover, reduced, uncover } from "./core.js";
+import { Player, SHARE_ICON, cover, esc, pad, recover, reduced, ruby, uncover } from "./core.js";
 import { BRAND } from "./names.js";
 import { translatePage } from "./i18n/index.js";
 
@@ -20,7 +20,7 @@ export function mountFocus(root, { cat, settings, onShare }) {
     index = (index + step + ids.length) % ids.length;
     const id = ids[index], n = cat.name(id);
     held ? recover(held, id) : (held = cover(id));
-    name.innerHTML = `<span class="f-no"><small>№</small>${pad(cat.no(id))}</span><span class="f-ja" lang="ja">${esc(n.ja)}</span>${n.desc ? `<span class="f-en">${esc(n.desc)}</span>` : ""}`;
+    name.innerHTML = `<span class="f-no"><small>№</small>${pad(cat.no(id))}</span><span class="f-ja" lang="ja">${ruby(n.ja, n.reading)}</span>${n.desc ? `<span class="f-en">${esc(n.desc)}</span>` : ""}`;
     player = new Player(host, id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) });
     // when one crest is finished it rests a moment, then the next begins (under reduced motion each simply rests longer)
     player.onEnd = () => (timer = setTimeout(() => open && show(1), reduced.matches ? 6500 : 2800));
