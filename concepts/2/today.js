@@ -1,7 +1,9 @@
 // The crest of the day: one crest picked by the date, the same for everyone, beside today's calendar page. It changes at midnight, where the visitor is.
-import { esc, fillMarks, mark } from "./core.js";
+import { esc, fillMarks, loadCatalogue, mark, pad } from "./core.js";
 import { dayPage, longDate } from "./calendar.js";
-import { onLang, t } from "./i18n/index.js";
+import { lang, linkLanguage, onLang, translatePage } from "./i18n/index.js";
+import { crestPath } from "./names.js";
+import { languageButton, mountLanguage } from "./picker.js";
 
 const DAY = 86400000;
 /** The index of the day's crest among `count`: a step co-prime with the count, so every crest comes round once before any repeats. */
@@ -10,35 +12,49 @@ export const pickFor = (date, count) => {
   return (((days * 7919 + 13) % count) + count) % count;
 };
 
-export function mountToday(host, cat, onOpen) {
-  const ids = Object.keys(cat.crests).sort((a, b) => cat.no(a) - cat.no(b));
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "today";
-  host.append(card);
-  let shownDay = "";
-  async function render() {
-    const now = new Date();
-    shownDay = now.toDateString();
-    const id = ids[pickFor(now, ids.length)];
-    const n = cat.name(id);
-    card.dataset.crest = id;
-    card.setAttribute("aria-label", t("today.label", { date: longDate(now) }));
-    card.innerHTML = `<span class="today-page"></span><span class="today-crest">${mark(id)}<b>${t("today.title")}</b><span class="today-ja" lang="ja">${esc(n.ja)}</span>${n.desc ? `<span class="today-desc">${esc(n.desc)}</span>` : ""}</span>`;
-    fillMarks(card);
-    const svg = await dayPage(now, 156);
-    const page = card.querySelector(".today-page");
-    if (svg && page) page.innerHTML = svg.replace(/ role="img"/, ' aria-hidden="true"');
-  }
-  card.addEventListener("click", () => onOpen(card.dataset.crest));
-  render();
-  onLang(render);
-  // a single timer to the next midnight, and a look when the page comes back to the front
-  const toMidnight = () => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime() + 1000;
-  };
-  const again = () => setTimeout(() => (render(), again()), toMidnight());
-  again();
-  document.addEventListener("visibilitychange", () => !document.hidden && new Date().toDateString() !== shownDay && render());
+const cat = loadCatalogue();
+const ids = Object.keys(cat.crests).sort((a, b) => cat.no(a) - cat.no(b));
+const page = document.querySelector(".today-page");
+const date = document.querySelector(".today-calendar time");
+const crest = document.querySelector(".today-crest");
+const home = document.getElementById("today-home");
+const directory = document.getElementById("today-directory");
+document.getElementById("today-language").innerHTML = languageButton("tool");
+mountLanguage(document.getElementById("langs"));
+
+let shown;
+async function render() {
+  const now = new Date();
+  shown = now;
+  const id = ids[pickFor(now, ids.length)];
+  const name = cat.name(id);
+  const language = linkLanguage ? `?lang=${lang()}` : "";
+  home.href = `/${language}`;
+  directory.href = `/directory${language}`;
+  crest.href = crestPath(id) + language;
+  crest.innerHTML = `${mark(id)}<span class="today-ja" lang="ja">${esc(name.ja)}</span><span class="today-reading" lang="ja">${esc(name.reading)}</span>${name.desc ? `<span class="today-desc">${esc(name.desc)}</span>` : ""}`;
+  fillMarks(crest);
+  date.textContent = longDate(now);
+  date.dateTime = `${now.getFullYear()}-${pad(now.getMonth() + 1, 2)}-${pad(now.getDate(), 2)}`;
+  const svg = await dayPage(now, 240);
+  if (shown === now && svg) page.innerHTML = svg;
 }
+
+translatePage();
+render();
+onLang(() => {
+  translatePage();
+  render();
+});
+
+// A single timer to the next midnight, and a look when the page comes back to the front.
+function again() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  setTimeout(() => {
+    render();
+    again();
+  }, next - now + 1000);
+}
+again();
+document.addEventListener("visibilitychange", () => !document.hidden && new Date().toDateString() !== shown.toDateString() && render());

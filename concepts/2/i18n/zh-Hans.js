@@ -49,7 +49,7 @@ export default {
   "splash.lead": "百闻不如一见。",
   "splash.tag": "一百枚家纹，在您眼前以圆规与直尺逐一绘成。",
   "today.title": "今日家纹",
-  "today.label": "今日家纹与今天的日历页：{date}",
+  "today.page": "今天",
   "sky.title": "天上的星体",
   "sky.credit": "这是天空的线描，不是家纹：太阳、月亮和行星来自 wakusei-planets，星象图形来自 hoshi-stars。",
   "sky.fig.sun": "太阳",

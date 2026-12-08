@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="today-document">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="/" />
+<title data-t="today.page">Today</title>
+<meta name="theme-color" content="#f3f1ec" />
+<link rel="stylesheet" href="core.css" />
+<link rel="stylesheet" href="style.css" />
+<script type="module" src="today.js"></script>
+<link rel="canonical" href="https://hyakumon.com/today" />
+</head>
+<body>
+<header class="today-header">
+  <a class="brand" id="today-home" href="/" data-label="chrome.toEntrance"><span lang="ja">百紋</span></a>
+  <a id="today-directory" href="/directory" data-t="chrome.directory">Directory</a>
+  <span id="today-language"></span>
+</header>
+<main class="today">
+  <h1 data-t="today.page">Today</h1>
+  <div class="today-pair">
+    <figure class="today-calendar">
+      <div class="today-page" aria-hidden="true"></div>
+      <figcaption><time></time></figcaption>
+    </figure>
+    <section class="today-exhibit">
+      <h2 data-t="today.title">Crest of the day</h2>
+      <a class="today-crest"></a>
+    </section>
+  </div>
+</main>
+<dialog id="langs"></dialog>
+</body>
+</html>

@@ -49,7 +49,7 @@ export default {
   "splash.lead": "Sehen heißt glauben.",
   "splash.tag": "Hundert Wappen, jedes vor Ihren Augen mit Zirkel und Lineal gezeichnet.",
   "today.title": "Wappen des Tages",
-  "today.label": "Das Wappen des Tages mit dem heutigen Kalenderblatt: {date}",
+  "today.page": "Heute",
   "sky.title": "Am Himmel",
   "sky.credit": "Strichzeichnungen des Himmels, nicht des Wappens: Sonne, Mond und Planeten von wakusei-planets, die Sternfiguren von hoshi-stars.",
   "sky.fig.sun": "Die Sonne",

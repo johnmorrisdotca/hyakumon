@@ -43,8 +43,8 @@ for (const key of keys) if (/[<>&"]/.test(english[key])) fail(`en: "${key}" hold
 // ---- the code against the dictionary
 const read = (file) => readFileSync(path.join(root, file), "utf8");
 const DATA = new Set(["catalogue.js", "halls.js", "works.js", "names.js"]);
-const sources = readdirSync(root).filter((f) => f.endsWith(".js") && !DATA.has(f));
-const text = Object.fromEntries([...sources, "index.html"].map((f) => [f, read(f)]));
+const sources = readdirSync(root).filter((f) => (f.endsWith(".js") || f.endsWith(".html")) && !DATA.has(f));
+const text = Object.fromEntries(sources.map((f) => [f, read(f)]));
 const everything = Object.values(text).join("\n");
 const asked = new Set();
 for (const m of everything.matchAll(/\bt\(\s*["'`]([\w.]+)["'`]/g)) asked.add(m[1]);
@@ -73,7 +73,7 @@ for (const [tag] of text["index.html"].matchAll(/<[^>]*data-(?:label|aria|title)
 // ---- nothing is said in the code itself
 const strip = (source, file) => {
   let body = source;
-  if (file === "index.html") body = body.replace(/<head>[\s\S]*?<\/head>/, "");
+  if (file.endsWith(".html")) body = body.replace(/<head>[\s\S]*?<\/head>/, "");
   return body.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 };
 const CJK = /[぀-ヿ㐀-鿿＀-￯]/;

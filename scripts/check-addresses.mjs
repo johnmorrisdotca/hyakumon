@@ -35,3 +35,13 @@ assert.equal(searchPath(""), "/search");
 const text = "裏山吹 & kerria + #";
 assert.equal(new URL(searchPath(text), ORIGIN).searchParams.get("q"), text);
 console.log("Static search page, sitemap and query encoding checked");
+
+const todayUrl = `${ORIGIN}/today`;
+const todayPage = read("/today-page.html");
+assert(todayPage.includes(`<link rel="canonical" href="${todayUrl}" />`));
+assert(todayPage.includes('<main class="today">'));
+assert(!read("/index.html").includes('<main class="today">'));
+assert(sitemap.includes(`<loc>${todayUrl}</loc>`));
+const { rewrites } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+assert.equal(rewrites.find((route) => route.source === "/today")?.destination, "/today-page");
+console.log("Static Today page, rewrite and sitemap checked");

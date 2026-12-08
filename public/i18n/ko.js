@@ -49,7 +49,7 @@ export default {
   "splash.lead": "백문이 불여일견",
   "splash.tag": "백 개의 문장을 컴퍼스와 자로 눈앞에서 하나씩 그려 보입니다.",
   "today.title": "오늘의 문장",
-  "today.label": "오늘의 문장과 오늘의 달력 한 장: {date}",
+  "today.page": "오늘",
   "sky.title": "하늘에서",
   "sky.credit": "문장이 아니라 하늘을 선으로 그린 그림입니다. 해·달·행성은 wakusei-planets, 별자리 도형은 hoshi-stars의 것입니다.",
   "sky.fig.sun": "태양",

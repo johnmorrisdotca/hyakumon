@@ -303,3 +303,7 @@ The Japanese word given for each repository name, with the meaning shown: 家紋
 ## Share a search
 
 The directory's search opens directly at `/search?q=yamabuki`. Typing updates the address. Submitting with Enter or the search button adds a history entry, so Back restores the previous submitted query. The release writes the static search page and includes it in the sitemap.
+
+## Today
+
+The directory links to `/today`, where a tear-off calendar sits beside the day's crest. Both change at local midnight. The crest links to its own poster. The release writes the static page and includes it in the sitemap.
