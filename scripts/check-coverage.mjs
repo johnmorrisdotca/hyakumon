@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import catalogue from "../concepts/2/catalogue.js";
+import { empty, version } from "../concepts/2/data/book-families.js";
 import { coverage } from "./coverage.mjs";
+import { emptyBookFamilies } from "./make-book-families.mjs";
 
 const manifest = {
   version: "test",
@@ -20,4 +23,31 @@ assert.equal(report.exactlyTwice, 1);
 assert.deepEqual(report.locations.two, ["gallery/kiri/1", "tower/1"]);
 assert.deepEqual(report.waitingByChapter, { plants: {}, animals: { cho: ["three"] } });
 assert.deepEqual(report.variants, { package: 2, hung: 1, waiting: 1 });
+
+assert.equal(version, catalogue.version, "Regenerate the 1892 book families after updating the catalogue");
+const cell = { frame: 5, page: "L", row: 1, col: 1, name: null, ourId: null, labelConfidence: "likely" };
+const sample = {
+  families: [{ ja: "船", crests: ["one"] }, { ja: "藤", crests: ["two"] }, { ja: "竹", crests: [] }],
+  crests: { one: ["Boat", "舟の丸"], two: ["Wisteria", "下がり藤"] },
+};
+const rows = [
+  { ...cell, family: "芭蕉" },
+  { ...cell, family: "芭蕉", col: 2, labelConfidence: "sure" },
+  { ...cell, family: "舟", col: 3 },
+  { ...cell, family: "藤", col: 4 },
+  { ...cell, family: "鳩", row: 2, ourId: "old-id" },
+  { ...cell, family: "竹", row: 2, col: 2 },
+  { ...cell, family: "蔓", row: 2, col: 3 },
+  { ...cell, family: "蔓", row: 2, col: 4, ourId: "two" },
+  { ...cell, family: "蔓", row: 3 },
+  { ...cell, family: "藤の花", row: 3, col: 2, name: "下がり藤" },
+  { ...cell, family: null, row: 3, col: 3 },
+];
+assert.deepEqual(emptyBookFamilies(rows, sample), [
+  { family: "芭蕉", frame: 5, page: "L", row: 1, col: 2 },
+  { family: "鳩", frame: 5, page: "L", row: 2, col: 1 },
+  { family: "竹", frame: 5, page: "L", row: 2, col: 2 },
+]);
+assert.equal(new Set(empty.map((record) => record.family)).size, empty.length);
+assert(!empty.some(({ family }) => catalogue.families.some((entry) => entry.ja === family && entry.crests.length)));
 console.log("Coverage checks passed");

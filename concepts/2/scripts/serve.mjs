@@ -1,4 +1,4 @@
-// A small static server that answers like the site does: /mon/<id> is mon/<id>.html, an id with no page shows the entrance,
+// A small static server that answers like the site does: /mon/<no>/<id> is mon/<no>/<id>.html,
 // and the paths of the gallery's views (see REWRITES, the same list as vercel.json) show the entrance page, which reads the path.
 // node concepts/2/scripts/serve.mjs <port> [folder]     (the folder is public/ unless one is given)
 import { createServer } from "node:http";
@@ -8,7 +8,7 @@ import path from "node:path";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".json": "application/json" };
 
-const REWRITES = [/^\/mon\/[^/]+$/, /^\/(gallery|tower|samurai|golden)(\/.*)?$/, /^\/(book|directory|credits|works|building)\/?$/];
+const REWRITES = [/^\/mon\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|samurai|golden)(\/.*)?$/, /^\/(book|directory|search|credits|works|building)\/?$/];
 
 /** Starts the server and resolves to it once it is listening. Rejects if the port is taken. */
 export function serve(dir, port) {

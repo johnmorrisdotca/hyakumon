@@ -7,7 +7,7 @@ import catalogue from "./catalogue.js";
 import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { prefs } from "./store.js";
 import { matcher, prepareSearch } from "./search.js";
-import { BRAND, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
+import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.10.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -67,12 +67,11 @@ export function loadCatalogue() {
 // crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
 // A link that carried ?lang= keeps it in the address, so what is shared carries the language too.
 
-export const crestPath = (id) => `/mon/${id}`;
 export const crestUrl = (id) => `${ORIGIN}${crestPath(id)}${lang() === "en" ? "" : `?lang=${lang()}`}`;
 let page = location.pathname;
 let linked = linkLanguage;
 const covers = [];
-const addressOf = (path) => path + (linked ? `?lang=${lang()}` : "");
+const addressOf = (path) => path + (linked ? `${path.includes("?") ? "&" : "?"}lang=${lang()}` : "");
 const apply = (push = false) => {
   const path = covers.length ? crestPath(covers.at(-1).id) : page;
   if (path == null || addressOf(path) === location.pathname + location.search) return;
@@ -572,12 +571,15 @@ export function mountSignIn(button, dialog) {
 // ---------- the directory: a museum sign board, a list, and a search ----------
 
 /** `halls()` gives the wings that are not chapters: { id, mark, name, note, tags: [{ go, html }] }. A row's `data-go` is where it leads. */
-export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTags, onGo }) {
+export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTags, onSearch, onGo }) {
   let view = prefs.get("finder", "sign") === "list" ? "list" : "sign", chapter = cat.chapters[0].id, query = "", here = null;
   dialog.innerHTML = `<div class="finder">
     <header class="finder-head">
       <h2><b></b></h2>
-      <input type="search" class="finder-search" />
+      <form class="finder-form" role="search" action="/search">
+        <input type="search" class="finder-search" name="q" />
+        <button type="submit" class="btn"></button>
+      </form>
       <div class="views" role="group">
         <button type="button" data-view="sign"></button><button type="button" data-view="list"></button>
       </div>
@@ -592,10 +594,12 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
   const lead = dialog.querySelector(".finder-lead");
   const register = dialog.querySelector(".register");
   const search = dialog.querySelector(".finder-search");
+  const form = search.form;
   const words = () => {
     dialog.querySelector("h2 b").textContent = t("chrome.directory");
     search.placeholder = t("finder.search");
     search.setAttribute("aria-label", t("finder.searchLabel"));
+    form.querySelector("button").textContent = t("finder.searchLabel");
     const views = dialog.querySelector(".views");
     views.setAttribute("aria-label", t("finder.view"));
     views.querySelector("[data-view=sign]").textContent = t("finder.sign");
@@ -690,11 +694,17 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     view = b.dataset.view;
     prefs.set("finder", view);
     query = search.value = "";
+    onSearch(null, false);
     render();
   });
   search.addEventListener("input", () => {
     query = search.value.trim();
+    onSearch(search.value, false);
     render();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    onSearch(search.value, true);
   });
   search.addEventListener("focus", () => prepareSearch(() => query && render()), { once: true });
   // a click, a double click or Enter anywhere on a row goes there
@@ -716,12 +726,14 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
   });
   return {
     /** `at` is the `go` of the room the visitor stands in; `chapterId` the wing to show in the list. */
-    open(at, chapterId) {
+    open(at, chapterId, text = "") {
       here = at ?? null;
       if (chapterId) chapter = chapterId;
-      query = search.value = "";
+      search.value = text;
+      query = text.trim();
       if (!dialog.open) dialog.showModal();
       render();
+      if (query) prepareSearch(() => query && dialog.open && render());
     },
   };
 }

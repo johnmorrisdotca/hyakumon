@@ -1,5 +1,6 @@
 import building from "./building.js";
 import catalogue from "./catalogue.js";
+import { empty as emptyFamilies } from "./data/book-families.js";
 import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
@@ -208,8 +209,15 @@ function render() {
         ${modelView ? "" : `<section class="building-coverage"><h2>${t("building.coverage")}</h2>
           <dl><div><dt>${t("building.onDisplay")}</dt><dd>${number(hung.size)}</dd></div>
           <div><dt>${t("building.waiting")}</dt><dd>${number(owned.length - hung.size)}</dd></div>
-          <div><dt>${t("building.variants")}</dt><dd>${number(variants)}</dd></div></dl>
+          <div><dt>${t("building.variants")}</dt><dd>${number(variants)}</dd></div>
+          <div><dt id="building-empty-count">${t("building.emptyFamilies")}</dt><dd>${number(emptyFamilies.length)}</dd></div></dl>
         </section>`}
+        ${!modelView && emptyFamilies.length ? `<ul class="building-empty-families" aria-labelledby="building-empty-count">
+          ${emptyFamilies.map(({ family, frame, page, row, col }) => `<li data-family="${esc(family)}">
+            <span lang="ja">${esc(family)}</span><span class="building-coming">${t("building.coming")}</span>
+            <small>${t("building.bookCell", { frame: number(frame), page: t(page === "L" ? "building.bookLeft" : "building.bookRight"), row: number(row), col: number(col) })}</small>
+          </li>`).join("")}
+        </ul>` : ""}
       </aside>
     </div>`;
   if (modelView) {

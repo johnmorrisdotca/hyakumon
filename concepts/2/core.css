@@ -76,6 +76,7 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
 .finder { height: 100%; display: grid; grid-template-rows: auto auto auto 1fr; }
 .finder-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px 12px; }
 .finder-head h2 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: 0.1em; white-space: nowrap; }
+.finder-form { display: flex; flex: 1; gap: 8px; min-width: 0; }
 .finder-search { flex: 1; min-width: 0; height: 40px; padding: 0 12px; font: inherit; font-size: 14px; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--ui-line-strong, currentColor); border-radius: 0; }
 .finder-search::placeholder { color: inherit; opacity: 0.5; }
 .finder-close { width: 40px; height: 40px; font-size: 24px; line-height: 1; }
@@ -102,7 +103,7 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
   #finder { width: 100vw; height: 100dvh; border: 0; }
   .finder-head { flex-wrap: wrap; padding: 14px 16px 8px; }
   .finder-head h2 { flex: 1; }
-  .finder-search { order: 3; flex-basis: 100%; }
+  .finder-form { order: 3; flex-basis: 100%; }
   .chips { padding: 4px 16px 10px; }
   .finder-lead { padding: 4px 16px 10px; }
   .register { padding: 0 16px 16px; grid-template-columns: 1fr; }

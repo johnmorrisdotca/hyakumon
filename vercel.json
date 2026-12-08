@@ -24,7 +24,8 @@
     }
   ],
   "rewrites": [
-    { "source": "/mon/:id", "destination": "/" },
+    { "source": "/mon/:no/:id", "destination": "/" },
+    { "source": "/mon/:numberOrId", "destination": "/" },
     { "source": "/gallery/:path*", "destination": "/" },
     { "source": "/tower/:path*", "destination": "/" },
     { "source": "/samurai/:path*", "destination": "/" },
@@ -32,6 +33,7 @@
     { "source": "/book", "destination": "/" },
     { "source": "/building", "destination": "/" },
     { "source": "/directory", "destination": "/" },
+    { "source": "/search", "destination": "/" },
     { "source": "/credits", "destination": "/" },
     { "source": "/works", "destination": "/" }
   ]

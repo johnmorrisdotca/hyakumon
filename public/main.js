@@ -9,7 +9,8 @@ import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { fillKeptDays } from "./calendar.js";
 import { mountToday } from "./today.js";
-import { MARKS } from "./names.js";
+import { crestAt, crestPath, MARKS } from "./names.js";
+import { searchPath } from "./search.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
 
@@ -107,7 +108,7 @@ function find(go) {
 }
 
 // ---------- the addresses ----------
-// /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<crest>,
+// /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<no>/<id>,
 // and the views /book, /directory, /credits, /works. The entrance is /.
 
 const OVERLAYS = ["book", "directory", "credits", "works"];
@@ -775,6 +776,7 @@ const finder = mountFinder($("finder"), cat, {
     key: r.key,
     html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${esc(r.family.ja)}</span>${desc(cat.familyDesc(r.family))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key).level })}</small>`,
   })),
+  onSearch: updateSearchAddress,
   onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
     { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / TOWER_CAPACITY)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, key: r.key, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
@@ -801,7 +803,7 @@ const OPENERS = {
     renderBook();
     if (!bookDialog.open) bookDialog.showModal();
   },
-  directory: () => finder.open(room?.key, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind),
+  directory: (query) => finder.open(room?.key, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind, query),
   credits: () => pages.open("credits"),
   works: () => pages.open("works"),
 };
@@ -810,11 +812,24 @@ function address(path, push = false) {
   bgPath = path;
   if (!overlay) setPage(path, push);
 }
-function openOverlay(name, { push = true, initial = false } = {}) {
+function openOverlay(name, { push = true, initial = false, query = null } = {}) {
   const was = overlay;
-  overlay = { name, pushed: was ? was.pushed : push || !initial };
-  setPage(`/${name}`, push && !was);
-  OPENERS[name]();
+  const path = query === null ? `/${name}` : searchPath(query);
+  overlay = { name, path, pushed: was ? was.pushed : push || !initial };
+  setPage(path, push && !was);
+  OPENERS[name](query ?? "");
+}
+function updateSearchAddress(query, submit) {
+  if (overlay?.name !== "directory") return;
+  const path = query === null ? "/directory" : searchPath(query);
+  const push = submit && path !== overlay.path;
+  if (push) {
+    // Restore the last submitted address before adding the current draft to history.
+    setPage(overlay.path);
+    overlay.path = path;
+  }
+  if (query === null) overlay.path = path;
+  setPage(path, push);
 }
 /** The view's history entry is about to be taken over by another view: it no longer closes by going back. */
 function dropOverlay() {
@@ -827,7 +842,7 @@ for (const [name, dialog] of Object.entries(overlayDialog))
     if (!overlay || overlay.name !== name) return;
     const { pushed } = overlay;
     overlay = null;
-    if (pushed) history.back();
+    if (pushed && location.pathname !== "/search") history.back();
     else setPage(bgPath);
   });
 const closeOverlays = () => {
@@ -860,13 +875,17 @@ function showRoom(found, push) {
 function goTo(go, { push = true } = {}) {
   const found = find(go);
   if (!found) return;
+  const fromSearch = overlay?.name === "directory" && location.pathname === "/search";
   if (overlay) {
     overlay = null;
-    push = false;
-    setPage(bgPath);
+    if (!fromSearch) {
+      push = false;
+      setPage(bgPath);
+    }
   }
   if (room === found.room && $("splash").hidden) {
     const work = found.id && works.find((w) => w.id === found.id);
+    if (fromSearch) address(pathOf(room, work?.id ?? current()?.id), push);
     if (work && work !== current()) face(work, true);
     return;
   }
@@ -994,19 +1013,23 @@ function route({ initial = false } = {}) {
   syncPage();
   const pathname = decodeURIComponent(location.pathname).replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   const [first, second] = pathname.split("/").filter(Boolean);
-  const named = OVERLAYS.includes(first) && !second ? first : null;
+  const id = crestAt(pathname);
+  const searching = pathname === "/search";
+  const query = searching ? new URLSearchParams(location.search).get("q") ?? "" : null;
+  const named = searching ? "directory" : OVERLAYS.includes(first) && !second ? first : null;
   if (!initial) {
     if (focus.isOpen()) focus.close();
     closeBig();
-    if (poster.isOpen() && !(first === "mon" && poster.current() === second)) poster.close(false);
+    if (poster.isOpen() && poster.current() !== id) poster.close(false);
     if (overlay && overlay.name !== named) closeOverlays();
   }
-  if (first === "mon" && second && cat.crests[second]) {
+  if (id) {
+    setPage(crestPath(id));
     if (initial) {
       $("splash").hidden = true;
-      splashPlayer.id = second;
+      splashPlayer.id = id;
     }
-    if (!poster.isOpen() || poster.current() !== second) showPoster(second);
+    if (!poster.isOpen() || poster.current() !== id) showPoster(id);
     return;
   }
   const found = lookup(pathname);
@@ -1016,7 +1039,7 @@ function route({ initial = false } = {}) {
   }
   if (named) {
     if (initial) playSplash();
-    if (overlay?.name !== named) openOverlay(named, { push: false, initial });
+    if (overlay?.name !== named || named === "directory") openOverlay(named, { push: false, initial, query });
     return;
   }
   if (initial) playSplash();
