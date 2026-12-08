@@ -40,7 +40,7 @@ try {
   await desktop.getByRole("button", { name: "Floor 1", exact: true }).click();
   await desktop.locator(".building-plan .map-hit-cafe").first().hover();
   await desktop.locator(".map-pop").waitFor({ state: "visible" });
-  assert.match(await desktop.locator(".map-pop").textContent(), /Café/);
+  assert.match(await desktop.locator(".map-pop").textContent(), /Mon Café/);
   await desktop.keyboard.press("Escape");
   await desktop.locator(".map-pop").waitFor({ state: "hidden" });
   await desktop.getByRole("button", { name: "Floor 5", exact: true }).click();
