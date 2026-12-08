@@ -16,9 +16,11 @@ The 1.10.0 package has 1,003 crests, including 92 entries whose origin is varian
 
 Wall segments are measured on their centrelines. Each lists its adjoining rooms and the door IDs that cut through it. Door centres, widths, heights and axes describe those openings. Columns give their grid centres and square widths. Structural sizing, stair flights, facades and furnishings can be detailed inside these envelopes.
 
-The 3D tab at `/building?view=3d` uses the same model as the floor plan. A floor cut leaves the selected storey open at the top and keeps the lower storeys in place. A room passed from the plan opens its storey with the room marked in red. Both views link to the room and preserve its position when switching views.
+The 3D tab at `/building?view=3d` uses the same model as the floor plan. The whole building shows a glass facade over the floors, the roof, and the site around it: lawn, paths, the garden and courtyard as open ground, trees and a soft shadow. The Glass, Roof and Floors above buttons peel those layers away to see inside; their state is kept in the address (`glass=0`, `roof=0`, `above=0`). A floor cut leaves the selected storey open at the top with a red edge, and keeps the lower storeys in place. A room passed from the plan opens its storey with the room marked in red. Room names float over the model as small labels, thinned where they would overlap, and hovering, focusing or tapping a label opens the same popup as the plan. Facilities are coloured volumes. Both views link to the room and preserve its position when switching views.
 
-The renderer uses native WebGL in a 12 KB module with no additional library. Each storey uploads one mesh for its slabs, shaft openings, roof plates, walls, door lintels, cores and columns. The selected room and the grid each use a small separate mesh. The model uses flat colours and redraws when the view changes.
+The view is steered by the `kazoku-view-controls` element from `@johnmorrisdotca/kazoku-ui` (loaded from the CDN, version 1.1.0): drag to turn and tilt, the middle or right button, Ctrl or Command with a drag, or two fingers to move, the wheel or a pinch to zoom, the arrow keys to turn, and an auto-turn control that spins the model slowly to the left or the right (`spin=left` or `spin=right` in the address). Fit puts the zoom and the position back.
+
+The renderer uses native WebGL with no additional library. Each storey uploads a few meshes: solids, the roof and parapet, the glass panes and mullions, the room plates and facility blocks, and the selected room's edge. The site has its own mesh, and the glass is drawn last with blending. The camera is orthographic. The labels are plain elements projected from the model each frame it changes, so nothing runs on the server and nothing polls.
 
 ## Expansion
 
@@ -39,6 +41,6 @@ Run `node scripts/growth.mjs` for the per-wing reserves, additions and address c
 
 ## Checking the reference page
 
-The release runs the catalogue, geometry, growth, walk and dictionary checks before it writes the static site. With a browser test module available as `BROWSER_MODULE`, run `node scripts/check-building-page.mjs 8931` after the release to check the interactive page and save desktop and phone views in `concepts/shots/`.
+The release runs the catalogue, geometry, growth, walk and dictionary checks before it writes the static site. With a browser test module available as `BROWSER_MODULE`, run `node scripts/check-building-page.mjs 8933` after the release to check the interactive page and save desktop and phone views in `concepts/shots/`.
 
-Run `node scripts/check-building-3d.mjs 8931` with the same module to check software rendering, floor cuts, room links and camera controls. It saves the whole building, a floor cut and a phone view of a highlighted room in `concepts/shots/`.
+Run `node scripts/check-building-3d.mjs 8935` with the same module to check software rendering, the layers, labels and popup, floor cuts, room links and the camera controls. It saves the whole building, a floor cut and a phone view of a highlighted room in `concepts/shots/`.
