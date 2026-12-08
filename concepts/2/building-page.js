@@ -1,6 +1,7 @@
 import building from "./building.js";
 import catalogue from "./catalogue.js";
 import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
+import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
 import { describe, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
 import { languageButton, mountLanguage } from "./picker.js";
@@ -34,7 +35,6 @@ document.head.append(sheet);
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const poly = (ring) => ring.map((p) => p.join(",")).join(" ");
-const outline = (floor) => floor.outline.map((ring) => `M${poly(ring)}Z`).join(" ");
 const wide = (floor) => {
   const all = floor.outline.flat();
   const x = all.map((p) => p[0]), y = all.map((p) => p[1]);
@@ -73,36 +73,23 @@ function roomAddress(r) {
   return r.path;
 }
 
+const hitTarget = (r) => {
+  const tag = r.href ? "a" : "g";
+  const attrs = r.href ? ` href="${esc(r.href)}"` : "";
+  return `<${tag}${attrs} class="map-hit map-hit-${r.kind}${r.selected ? " selected" : ""}" data-map-room="${r.id}" tabindex="0" aria-label="${esc(placeName(r.room))}"><polygon points="${poly(r.polygon)}"/></${tag}>`;
+};
+
 function floorDrawing(floor) {
-  const [x, y, u, v] = wide(floor);
-  const size = u - x > 40 ? 2 : 2.3;
-  const pad = 8;
-  return `<svg class="building-plan" role="img" viewBox="${x - pad} ${y - pad} ${u - x + 2 * pad} ${v - y + 2 * pad}" aria-label="${esc(t("building.plan", { floor: floor.level }))}">
-    <defs><pattern id="grid-lines" width="${building.grid}" height="${building.grid}" patternUnits="userSpaceOnUse"><path d="M${building.grid},0H0V${building.grid}"/></pattern>
-    <pattern id="reserve-lines" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V2"/></pattern></defs>
-    <rect x="${x - pad}" y="${y - pad}" width="${u - x + 2 * pad}" height="${v - y + 2 * pad}" fill="url(#grid-lines)"/>
-    ${floor.rooms.map((r) => {
-      const [[a, b], , [c, d]] = r.polygon;
-      const code = roomCode(r);
-      const label = roomLabel(r);
-      const point = r === here ? `<circle class="map-here" cx="${c - 1.05}" cy="${b + 1.05}" r="0.75"/>` : "";
-      const tag = r.path ? "a" : "g";
-      const attrs = r.path ? ` href="${esc(translatedPath(roomAddress(r)))}" data-map-room="${r.id}" tabindex="-1"` : "";
-      return `<${tag}${attrs} class="map-room map-${r.kind}${r.id === selected ? " selected" : ""}">
-        <title>${esc(code ? `${code} · ${label}` : label)}</title><polygon points="${poly(r.polygon)}"/>
-        ${code ? `<text class="map-code" x="${(a + c) / 2}" y="${(b + d) / 2}" font-size="${size}">${code}</text>` : ""}
-        ${point}</${tag}>`;
-    }).join("")}
-    <path d="${outline(floor)}" class="map-outline" fill-rule="evenodd"/>
-    ${floor.doors.map((door) => {
-      const [a, b] = door.at, d = door.width / 2;
-      const path = door.along === "x" ? `M${a - d},${b}h${door.width}` : `M${a},${b - d}v${door.width}`;
-      return `<path d="${path}" class="map-door${door.kind === "entry" ? " entry" : ""}"/>`;
-    }).join("")}
-    <g class="map-north" transform="translate(${u + 4} ${y})"><path d="M0 5V0L-1.2 1.4M0 0l1.2 1.4"/><text y="-1.8">${esc(t("building.north"))}</text></g>
-    <g class="map-scale" transform="translate(${x} ${v + 4})"><path d="M0 -1V0H${building.grid * 2}V-1"/><text x="${building.grid}" y="2.8">${esc(t("building.metres", { n: number(building.grid * 2) }))}</text></g>
-  </svg>`;
+  return floorSvg(floor, {
+    name: roomLabel, code: roomCode, here: hereFloor === floor ? here : null, selected, hit: hitTarget,
+    href: (r) => translatedPath(roomAddress(r)),
+    ariaLabel: t("building.plan", { floor: floor.level }), entryName: t("building.vestibule"),
+    north: t("building.north"), scale: t("building.metres", { n: number(building.grid * 5) }),
+  });
 }
+
+const placeName = (r) => [roomCode(r), roomLabel(r)].filter(Boolean).join(" · ");
+const roomsOf = (floor) => [...floor.rooms, ...floor.grounds];
 
 function sectionDrawing() {
   const [left, , right] = wide(building.floors[0]);
@@ -120,17 +107,42 @@ function sectionDrawing() {
   </svg>`;
 }
 
+const MARKS = 6;
+const isFacility = (r) => !r.path;
+const marksOf = (r, limit) => {
+  const ids = byId.get(r.id)?.crests ?? [];
+  if (ids.length <= limit + 2) limit = ids.length;
+  return `<span class="map-marks">${ids.slice(0, limit).map((id) => `<span class="mark" data-crest="${esc(id)}" aria-hidden="true"></span>`).join("")}${ids.length > limit ? `<span class="map-more">${t("building.more", { n: number(ids.length - limit) })}</span>` : ""}</span>`;
+};
+const noteOf = (r) => (["cafe", "shop", "info", "cloak"].includes(r.kind) ? t(`building.hours.${r.kind}`) : "");
+
+function popup(r, floor) {
+  const name = roomLabel(r), code = roomCode(r);
+  const works = r.works === undefined ? null : r.works;
+  const meta = works === null ? t(`building.about.${r.kind}`) : `${t("finder.floor", { floor: floor.level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`;
+  const note = works === null && !OPEN_GROUND.includes(r.kind) ? noteOf(r) : "";
+  return `<p class="map-pop-code">${code ? `${esc(code)} · ` : ""}${t(works === null ? "building.facility" : "chrome.gallery")}</p>
+    <h3>${esc(name)}</h3><p class="map-pop-meta">${esc(meta)}</p>
+    ${works ? marksOf(r, MARKS) : ""}${note ? `<p class="map-pop-note">${esc(note)}</p>` : ""}
+    ${r.path ? `<a class="map-pop-open" href="${esc(translatedPath(roomAddress(r)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
+}
+
 function detail() {
   const floor = building.floors[level - 1];
-  const choice = floor.rooms.find((room) => room.id === selected);
-  const items = floor.rooms.filter((room) => room.path);
+  const choice = roomsOf(floor).find((room) => room.id === selected);
+  const options = (items) => items.map((room) => `<option value="${room.id}"${room === choice ? " selected" : ""}>${esc(placeName(room))}</option>`).join("");
+  const galleries = floor.rooms.filter((room) => room.path);
+  const others = floor.rooms.filter((room) => !room.path && !["corridor", "concourse", "reserve"].includes(room.kind)).concat(floor.grounds.filter((g) => g.kind !== "plaza"));
+  const works = choice?.works;
   return `<label for="map-room">${t("building.roomPicker")}</label>
     <select id="map-room">
       <option value="">${t("finder.choose")}</option>
-      ${items.map((room) => `<option value="${room.id}"${room === choice ? " selected" : ""}>${esc([roomCode(room), roomLabel(room)].filter(Boolean).join(" · "))}</option>`).join("")}
+      <optgroup label="${esc(t("building.galleries"))}">${options(galleries)}</optgroup>
+      <optgroup label="${esc(t("building.facilities"))}">${options(others)}</optgroup>
     </select>
-    ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${t("finder.floor", { floor: level })}${choice.works ? ` · ${t("grid.works", { n: number(choice.works) })}` : ""}</p>
-    <a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
+    ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${works === undefined ? esc(t(`building.about.${choice.kind}`)) : `${t("finder.floor", { floor: level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`}</p>
+    ${works ? marksOf(choice, 10) : ""}
+    ${choice.path ? `<a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
 }
 
 function modelDrawing() {
@@ -172,8 +184,8 @@ function render() {
     <div class="building-grid">
       <section class="building-drawing" aria-labelledby="building-drawing-title">
         <div class="building-drawing-head"><h2 id="building-drawing-title">${drawingTitle}</h2>${floor ? `<span>${t("building.elevation", { z: number(floor.z) })}</span>` : ""}</div>
-        ${modelView ? modelDrawing() : `${floorDrawing(floor)}
-        <div class="building-legend"><span><i class="legend-gallery"></i>${t("chrome.gallery")}</span><span><i class="legend-reserve"></i>${t("building.reserve")}</span><span><i class="legend-core"></i>${t("building.cores")}</span><span><i class="building-dot"></i>${t("finder.here")}</span></div>`}
+        ${modelView ? modelDrawing() : `<div class="building-plan-scroll">${floorDrawing(floor)}</div><div class="map-pop" hidden></div>
+        <div class="building-legend"><span><i class="legend-gallery"></i>${t("chrome.gallery")}</span><span><i class="legend-reserve"></i>${t("building.reserve")}</span><span><i class="legend-facility"></i>${t("building.facilities")}</span><span><i class="legend-core"></i>${t("building.cores")}</span><span><i class="legend-garden"></i>${t("building.garden")}</span><span><i class="legend-exit"></i>${t("building.exit")}</span><span><i class="legend-main"></i>${t("building.vestibule")}</span><span><i class="building-dot"></i>${t("finder.here")}</span></div>`}
       </section>
       <aside class="building-side${modelView ? " building-model-side" : ""}">
         ${floor ? `<div class="building-detail">${detail()}</div>` : ""}
@@ -192,6 +204,9 @@ function render() {
     root.querySelector(".building-stage").append(canvas);
     updateModelAvailability();
   }
+  pop = null;
+  popFor = null;
+  loadMarks(root.querySelector(".building-detail") ?? root);
 }
 
 function showRoom() {
@@ -208,6 +223,7 @@ function selectRoom(id) {
   root.querySelector('[data-view="model"]').href = buildingAddress(true);
   root.querySelectorAll("[data-map-room]").forEach((anchor) => anchor.classList.toggle("selected", anchor.dataset.mapRoom === id));
   root.querySelector(".building-detail").innerHTML = detail();
+  loadMarks(root.querySelector(".building-detail"));
 }
 
 root.addEventListener("click", (event) => {
@@ -232,9 +248,67 @@ root.addEventListener("click", (event) => {
   if (control === "in") model?.zoomBy(1.2);
   if (control === "out") model?.zoomBy(1 / 1.2);
   const pin = event.target.closest("[data-map-room]");
-  if (!pin || pin.dataset.mapRoom === selected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  selectRoom(pin.dataset.mapRoom);
+  if (!pin) return;
+  const touch = event.pointerType === "touch" || event.pointerType === "pen";
+  if (touch) event.preventDefault();
+  else if (pin.dataset.mapRoom === selected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  else event.preventDefault();
+  if (pin.dataset.mapRoom !== selected) selectRoom(pin.dataset.mapRoom);
+  if (touch) showPop(pin);
+});
+
+let pop, popFor, hideTimer, core;
+function loadMarks(scope) {
+  if (!scope.querySelector(".mark")) return;
+  (core ??= import("./core.js")).then(({ fillMarks }) => fillMarks(scope)).catch(() => {});
+}
+function showPop(target) {
+  clearTimeout(hideTimer);
+  const id = target.dataset.mapRoom;
+  pop = root.querySelector(".map-pop");
+  if (!pop || (popFor === id && !pop.hidden)) return;
+  const floor = building.floors[level - 1];
+  const room = roomsOf(floor).find((item) => item.id === id);
+  if (!room) return;
+  pop.innerHTML = popup(room, floor);
+  pop.hidden = false;
+  popFor = id;
+  const host = pop.parentElement.getBoundingClientRect(), box = target.getBoundingClientRect();
+  const left = Math.max(8, Math.min(host.width - pop.offsetWidth - 8, box.left + box.width / 2 - host.left - pop.offsetWidth / 2));
+  const above = box.top - host.top - pop.offsetHeight - 8;
+  const top = above > 56 ? above : Math.min(box.bottom - host.top + 8, host.height - pop.offsetHeight - 8);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+  loadMarks(pop);
+}
+function hidePop() {
+  clearTimeout(hideTimer);
+  if (pop) pop.hidden = true;
+  popFor = null;
+}
+const near = (node) => node?.closest?.(".map-hit, .map-pop");
+root.addEventListener("pointerover", (event) => {
+  if (event.pointerType !== "mouse") return;
+  const hit = event.target.closest(".map-hit");
+  if (hit) showPop(hit);
+  else if (event.target.closest(".map-pop")) clearTimeout(hideTimer);
+});
+root.addEventListener("pointerout", (event) => {
+  if (event.pointerType !== "mouse" || !near(event.target) || near(event.relatedTarget)) return;
+  hideTimer = setTimeout(hidePop, 220);
+});
+root.addEventListener("focusin", (event) => {
+  const hit = event.target.closest(".map-hit");
+  if (hit) showPop(hit);
+});
+root.addEventListener("focusout", (event) => {
+  if (near(event.target) && !near(event.relatedTarget)) hidePop();
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!near(event.target)) hidePop();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") hidePop();
 });
 root.addEventListener("change", (event) => {
   if (event.target.id !== "map-room") return;
