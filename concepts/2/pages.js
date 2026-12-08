@@ -28,6 +28,12 @@ const credits = () => `<article class="wall-text">
       <li><b><code>@johnmorrisdotca/kamon-crests</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/kamon-crests", "npm")} ${link("https://github.com/johnmorrisdotca/kamon-crests", "GitHub")}<br>${t("credits.usedCrests")}</li>
       <li><b><code>@johnmorrisdotca/kazoku-ui</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui", "npm")} ${link("https://github.com/johnmorrisdotca/kazoku-ui", "GitHub")}<br>${t("credits.usedKazoku")}</li>
       <li><b><code>@johnmorrisdotca/hata</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/hata", "npm")} ${link("https://github.com/johnmorrisdotca/hata", "GitHub")}<br>${t("credits.usedHata")}</li>
+      <li><b><code>@johnmorrisdotca/koyomi-calendars</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/koyomi-calendars", "npm")} ${link("https://github.com/johnmorrisdotca/koyomi-calendars", "GitHub")}<br>${t("credits.usedKoyomi")}</li>
+      <li><b><code>@johnmorrisdotca/jisho</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/jisho", "npm")} ${link("https://github.com/johnmorrisdotca/jisho", "GitHub")}<br>${t("credits.usedJisho")}</li>
+      <li><b><code>@johnmorrisdotca/chizu</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/chizu", "npm")} ${link("https://github.com/johnmorrisdotca/chizu", "GitHub")}<br>${t("credits.usedChizu")}</li>
+      <li><b><code>@johnmorrisdotca/kuni</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/kuni", "npm")} ${link("https://github.com/johnmorrisdotca/kuni", "GitHub")}<br>${t("credits.usedKuni")}</li>
+      <li><b><code>@johnmorrisdotca/hoshi-stars</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/hoshi-stars", "npm")} ${link("https://github.com/johnmorrisdotca/hoshi-stars", "GitHub")}<br>${t("credits.usedHoshi")}</li>
+      <li><b><code>@johnmorrisdotca/wakusei-planets</code></b> ${link("https://www.npmjs.com/package/@johnmorrisdotca/wakusei-planets", "npm")} ${link("https://github.com/johnmorrisdotca/wakusei-planets", "GitHub")}<br>${t("credits.usedWakusei")}</li>
     </ul>
   </section>
   <section>
