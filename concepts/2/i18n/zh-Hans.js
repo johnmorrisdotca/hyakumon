@@ -19,6 +19,7 @@ export default {
   "strip.again": "重新绘制",
   "strip.construction": "查看作图",
   "strip.closer": "靠近或后退",
+  "strip.label": "阅读展签",
   "strip.poster": "此家纹的海报",
   "strip.photo": "拍照",
   "strip.share": "分享此家纹",

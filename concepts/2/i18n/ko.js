@@ -19,6 +19,7 @@ export default {
   "strip.again": "다시 그리기",
   "strip.construction": "작도 보기",
   "strip.closer": "가까이 또는 멀리",
+  "strip.label": "작품 설명 읽기",
   "strip.poster": "이 문장을 포스터로",
   "strip.photo": "사진 찍기",
   "strip.share": "이 문장 공유",

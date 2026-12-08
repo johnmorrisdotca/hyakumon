@@ -19,6 +19,7 @@ export default {
   "strip.again": "Noch einmal zeichnen",
   "strip.construction": "Konstruktion ansehen",
   "strip.closer": "Näher oder weiter weg",
+  "strip.label": "Wandbeschriftung lesen",
   "strip.poster": "Dieses Wappen als Plakat",
   "strip.photo": "Foto aufnehmen",
   "strip.share": "Dieses Wappen teilen",

@@ -19,6 +19,7 @@ export default {
   "strip.again": "もう一度描く",
   "strip.construction": "作図を見る",
   "strip.closer": "近づく・下がる",
+  "strip.label": "キャプションを読む",
   "strip.poster": "この紋のポスター",
   "strip.photo": "写真を撮る",
   "strip.share": "この家紋を共有",

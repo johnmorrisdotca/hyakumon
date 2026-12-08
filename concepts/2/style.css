@@ -205,7 +205,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .toast { position: fixed; z-index: 35; left: 50%; top: 74px; transform: translateX(-50%); padding: 9px 16px; background: #141414; color: #fbfaf7; font-size: 12.5px; letter-spacing: 0.04em; white-space: nowrap; }
 
 /* the two small view controls */
-.corner { position: fixed; z-index: 15; right: 16px; bottom: calc(126px + env(safe-area-inset-bottom)); display: grid; gap: 6px; }
+.corner { position: fixed; z-index: 15; right: 16px; top: calc(72px + env(safe-area-inset-top)); display: flex; gap: 6px; }
 .corner :is(button, a) { width: 34px; height: 34px; display: grid; place-items: center; background: rgb(251 250 247 / 0.9); border: 1px solid rgb(20 20 20 / 0.45); opacity: 0.7; }
 .corner :is(button, a):is(:hover, :focus-visible) { opacity: 1; border-color: #141414; }
 .corner svg { width: 16px; height: 16px; fill: none; stroke: #141414; stroke-width: 1.4; }
@@ -309,7 +309,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
   .bar .room { order: 5; flex: 1 0 100%; padding: 4px 8px; background: rgb(251 250 247 / 0.86); }
   .room-en { max-width: none !important; }
   .toast { top: 108px; max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
-  .corner { right: 12px; bottom: calc(168px + env(safe-area-inset-bottom)); }
+  .corner { right: 12px; top: calc(108px + env(safe-area-inset-top)); }
   .grid header { margin: 0 14px; }
   .tiles, .tiles.n10 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 14px; align-content: start; }
   .tile-sheet { max-height: none; height: auto; width: 100%; }

@@ -19,6 +19,7 @@ export default {
   "strip.again": "重新繪製",
   "strip.construction": "檢視作圖",
   "strip.closer": "靠近或後退",
+  "strip.label": "閱讀展籤",
   "strip.poster": "此家紋的海報",
   "strip.photo": "拍照",
   "strip.share": "分享此家紋",

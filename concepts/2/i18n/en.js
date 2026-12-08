@@ -20,6 +20,7 @@ export default {
   "strip.again": "Draw again",
   "strip.construction": "See the construction",
   "strip.closer": "Step closer or back",
+  "strip.label": "Read the wall label",
   "strip.poster": "This crest as a poster",
   "strip.photo": "Take a photo",
   "strip.share": "Share this crest",

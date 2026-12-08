@@ -19,6 +19,7 @@ export default {
   "strip.again": "Dibujar de nuevo",
   "strip.construction": "Ver la construcción",
   "strip.closer": "Acercarse o alejarse",
+  "strip.label": "Leer la cartela",
   "strip.poster": "Este emblema como póster",
   "strip.photo": "Tomar una foto",
   "strip.share": "Compartir este emblema",
