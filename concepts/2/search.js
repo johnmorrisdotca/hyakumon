@@ -4,6 +4,8 @@ const ROMAJI = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/
 let toKana = null;
 let pending = null;
 
+export const searchPath = (query) => query ? `/search?${new URLSearchParams({ q: query })}` : "/search";
+
 /** Fetches the romaji reader once; `then` runs when it has arrived, so a query already typed can be matched again. */
 export const prepareSearch = (then) => (pending ??= import(/* @vite-ignore */ ROMAJI).then((module) => (toKana = module.romajiToKana)).catch(() => null)).then(() => toKana && then?.());
 

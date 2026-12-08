@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import catalogue from "../concepts/2/catalogue.js";
 import { crestAt, crestPath, ORIGIN } from "../concepts/2/names.js";
+import { searchPath } from "../concepts/2/search.js";
 
 const read = (path) => readFileSync(new URL(`../public${path}`, import.meta.url), "utf8");
 const sitemap = read("/sitemap.xml");
@@ -26,3 +27,11 @@ assert.equal(crestAt("/mon/0"), null);
 assert.equal(crestAt("/mon/constructor"), null);
 assert.equal(crestAt("/mon/885/ura-yamabuki/extra"), null);
 console.log(`${expected.size} canonical crest pages and their aliases checked`);
+
+const searchUrl = `${ORIGIN}/search`;
+assert(read("/search.html").includes(`<link rel="canonical" href="${searchUrl}" />`));
+assert(sitemap.includes(`<loc>${searchUrl}</loc>`));
+assert.equal(searchPath(""), "/search");
+const text = "裏山吹 & kerria + #";
+assert.equal(new URL(searchPath(text), ORIGIN).searchParams.get("q"), text);
+console.log("Static search page, sitemap and query encoding checked");

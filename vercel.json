@@ -33,6 +33,7 @@
     { "source": "/book", "destination": "/" },
     { "source": "/building", "destination": "/" },
     { "source": "/directory", "destination": "/" },
+    { "source": "/search", "destination": "/" },
     { "source": "/credits", "destination": "/" },
     { "source": "/works", "destination": "/" }
   ]

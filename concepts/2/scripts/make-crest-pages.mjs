@@ -11,6 +11,7 @@ const { default: cat } = await import("../catalogue.js");
 const { BAY_HOUSES, GOLDEN, HOUSES, TOWER } = await import("../halls.js");
 const { museumPlan } = await import("../plan.js");
 const { crestPath, ORIGIN } = await import("../names.js");
+const { default: en } = await import("../i18n/en.js");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pad = (n, width = 3) => String(n).padStart(width, "0");
@@ -67,12 +68,21 @@ for (const id of ids) {
   writeFileSync(file, page);
 }
 
+const searchTitle = en["finder.searchLabel"];
+const searchUrl = `${ORIGIN}/search`;
+writeFileSync(path.join(publicDir, "search.html"), template
+  .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(searchTitle)} · Hyakumon</title>`)
+  .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${searchUrl}" />`)
+  .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${searchUrl}" />`)
+  .replace(/<meta property="og:title"[^>]*>/, () => `<meta property="og:title" content="${esc(searchTitle)}" />`));
+
 // the rooms, as the site's own paths (see pathOf in main.js)
 const rooms = [
   ...museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES).map((room) => room.path),
   "/building",
   "/credits",
   "/works",
+  "/search",
 ];
 const addresses = [`${ORIGIN}/`, ...rooms.map((p) => ORIGIN + p), ...ids.map((id) => ORIGIN + crestPath(id))];
 writeFileSync(

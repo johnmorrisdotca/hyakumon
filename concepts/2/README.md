@@ -299,3 +299,7 @@ The Japanese word given for each repository name, with the meaning shown: 家紋
 - A crest poster and focus mode use `/mon/<no>/<id>`, where `no` is the package's permanent crest number. The address is replaced in place. Closing the view restores the underlying page.
 - Opening `/mon/885/ura-yamabuki`, `/mon/885` or `/mon/ura-yamabuki` shows the same crest poster and gives it the full address in the browser. The share button uses the full address.
 - `python3 scripts/release.py` writes one `public/mon/<no>/<id>.html` per crest with its own title, description, canonical address and preview tags. It also writes `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` from the poster at `/?card=<id>`. Use `--force` to redraw existing pictures or `--only id,id` for selected crests.
+
+## Share a search
+
+The directory's search opens directly at `/search?q=yamabuki`. Typing updates the address. Submitting with Enter or the search button adds a history entry, so Back restores the previous submitted query. The release writes the static search page and includes it in the sitemap.
