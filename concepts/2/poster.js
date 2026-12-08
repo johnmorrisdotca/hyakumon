@@ -16,12 +16,16 @@ const framed = (() => {
   }
 })();
 
-/** How a name is set on the poster: one line up to three characters, then two lines, then three; the size follows. */
+/** How a name is set on the poster: one line up to three characters, then two lines, never more; the size follows. */
 export function titleLines(name) {
   const chars = [...name];
-  const count = chars.length <= 3 ? 1 : chars.length <= 8 ? 2 : 3;
-  const per = Math.ceil(chars.length / count);
-  return Array.from({ length: count }, (_, i) => chars.slice(i * per, (i + 1) * per).join("")).filter(Boolean);
+  if (chars.length <= 3) return [name];
+  // a long name breaks near its middle, and if it can, after a kana and in front of a kanji, so a word is not cut in two
+  const half = Math.ceil(chars.length / 2);
+  const kana = (c) => /[\u3041-\u309f]/.test(c);
+  const around = [half, half + 1, half - 1];
+  const cut = chars.length > 8 ? around.find((i) => kana(chars[i - 1]) && !kana(chars[i])) ?? around.find((i) => !kana(chars[i])) ?? half : half;
+  return [chars.slice(0, cut).join(""), chars.slice(cut).join("")];
 }
 
 export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onShare }) {
