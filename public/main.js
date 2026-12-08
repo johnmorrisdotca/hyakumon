@@ -7,6 +7,8 @@ import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
+import { fillKeptDays } from "./calendar.js";
+import { mountToday } from "./today.js";
 import { MARKS } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
@@ -173,9 +175,14 @@ function labelHtml(work) {
     const s = work.stats;
     more += `<span class="counts">${t("stat.arcs")} ${thousands(s.arcs)} · ${t("stat.circles")} ${thousands(s.circles)} · ${t("stat.lines")} ${thousands(s.lines)}<br />${t("stat.widths")} ${thousands(s.widths)}</span>`;
   }
-  if (work.house) more = `<span class="notes">${t("stat.notes")}</span>`;
+  if (work.house) more = `<button type="button" class="notes house-where" data-house="${esc(work.house.ja)}">${t("house.where")}</button>`;
   return nameHtml(work) + more;
 }
+
+const houseSlot = el('<span id="house-slot"></span>');
+$("like-slot").before(houseSlot);
+houseSlot.addEventListener("click", (event) => event.target.closest("[data-house]") && showHouseMap(event.target.closest("[data-house]").dataset.house));
+const showHouseMap = (ja) => import("./hall-map.js").then((module) => module.openHouseMap(HOUSES.find((h) => h.ja === ja)));
 
 // ---------- building a room ----------
 
@@ -278,6 +285,7 @@ function leave(keep) {
   $("name").hidden = true;
   $("caption").hidden = true;
   $("actions").hidden = true;
+  houseSlot.replaceChildren();
   $("hint").hidden = false;
 }
 
@@ -298,6 +306,7 @@ function arrive() {
   $("name").innerHTML = nameHtml(work);
   $("name").hidden = false;
   $("like-slot").replaceChildren(likeButton(work.id));
+  houseSlot.replaceChildren(...(work.house ? [el(`<button class="again quiet" type="button" data-house="${esc(work.house.ja)}" aria-label="${esc(t("house.where"))}" title="${esc(t("house.where"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5l4-1.5 5 2 4-1.5v10.5l-4 1.5-5-2-4 1.5z"/><path d="M7.5 4v10.5M12.5 6v10.5"/></svg></button>`)] : []));
   $("keep-slot").replaceChildren(keepButton(work.id));
   $("hint").hidden = true;
   $("actions").hidden = false;
@@ -511,7 +520,7 @@ function renderBook() {
                 .filter((e) => cat.familyOf[e.id] === f.id)
                 .map((e) => {
                   const n = cat.name(e.id);
-                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.desc)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="${t("book.poster")}" title="${t("strip.poster")}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="${t("share.label")}" title="${t("strip.share")}">${SHARE_ICON}</button></span></div>`;
+                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${esc(n.ja)}<small>${esc(n.reading)}</small></span><span class="row-en">${esc(n.desc)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><span class="entry-day" data-kept="${esc(e.at ?? "")}"></span><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="${t("book.poster")}" title="${t("strip.poster")}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="${t("share.label")}" title="${t("strip.share")}">${SHARE_ICON}</button></span></div>`;
                 })
                 .join("") +
               `</section>`,
@@ -529,6 +538,7 @@ function renderBook() {
     </div>
   </div>`;
   fillMarks(bookDialog);
+  fillKeptDays(bookDialog);
 }
 const syncBookCount = () => ($("book-n").textContent = book.list().length || "");
 bookDialog.addEventListener("click", (event) => {
@@ -690,6 +700,8 @@ const release = (event) => {
   }
   if (busy) return;
   const hit = document.elementFromPoint(event.clientX, event.clientY) ?? target;
+  const where = hit.closest?.(".house-where");
+  if (where) return showHouseMap(where.dataset.house);
   const label = hit.closest?.(".label");
   if (label) {
     const owner = works.find((w) => w.label === label);
@@ -886,6 +898,7 @@ const drill = () => (shuffling ? (shuffling.stop = true) : goTo(`${cat.familyOf[
 for (const id of ["sun", "splash-note", "drill"]) $(id).addEventListener("click", drill);
 $("sun").addEventListener("keydown", (event) => (event.key === "Enter" || event.key === " ") && drill());
 
+mountToday(document.querySelector("#splash .poster"), cat, (id) => goTo(`${cat.familyOf[id]}/${id}`));
 const SPLASH = ["hidari-mitsu-tomoe", "kikyo", "maru-ni-chigai-takanoha", "ume-bachi", "janome"].filter((id) => cat.crests[id]);
 let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.5, loop: false, guides: true, pen: false, options: { widths: false } }) };

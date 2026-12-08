@@ -1,0 +1,2 @@
+// Written by scripts/make-sky.mjs. Do not edit by hand.
+export default "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" role=\"img\"><path d=\"M287.4 134.3L203.4 206.5M203.4 206.5L112.6 265.7\" fill=\"none\" stroke=\"#141414\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><g><circle cx=\"287.4\" cy=\"134.3\" r=\"10.8\" fill=\"#d3281d\"/><circle cx=\"112.6\" cy=\"265.7\" r=\"11.3\" fill=\"#d3281d\"/><circle cx=\"203.4\" cy=\"206.5\" r=\"12.0\" fill=\"#d3281d\"/></g></svg>";
