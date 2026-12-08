@@ -67,7 +67,7 @@ for (const id of ids) {
     .replace(/(<meta name="viewport"[^>]*>\n?)/, `$1${head}\n`)
     .replace('<section id="splash"', '<section id="splash" hidden')
     .replace('<section class="xposter" id="xposter" hidden></section>', () =>
-      `<section class="xposter" id="xposter"><header class="crest-heading"><h1 lang="ja">${ruby(ja, reading)}</h1><p>${esc(en)}</p></header></section>`);
+      `<section class="xposter" id="xposter"><header class="crest-heading"><h1 lang="ja" style="--chars:${[...ja].length}">${ruby(ja, reading)}</h1><p>${esc(en)}</p></header></section>`);
   const file = path.join(publicDir, address + ".html");
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, page);

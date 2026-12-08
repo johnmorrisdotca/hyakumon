@@ -1,6 +1,7 @@
 // "In the sky": the Sun, Moon, planets or stars a crest shares its name with, drawn in lines. The drawings were made at build time (scripts/make-sky.mjs).
 import { esc, ruby } from "./core.js";
-import { t } from "./i18n/index.js";
+import { lang, t } from "./i18n/index.js";
+import { SKY_READINGS } from "./names.js";
 import { openPanel } from "./panel.js";
 import sky from "./data/sky.js";
 
@@ -9,6 +10,14 @@ export async function openSkyPanel(id, { ja, reading }) {
   if (!group) return;
   const ids = sky.groups[group];
   const art = await Promise.all(ids.map((f) => import(`./data/sky/${f}.js`).then((m) => m.default)));
+  const figures = ids.map((f, i) => {
+    const label = t(`sky.fig.${f}`);
+    const [name, kana] = SKY_READINGS[f] ?? [];
+    const caption = lang() === "ja" && name && (label === name || label.startsWith(name + "\uFF08"))
+      ? ruby(name, kana) + esc(label.slice(name.length))
+      : esc(label);
+    return `<figure><div class="sk-art" role="img" aria-label="${esc(label)}">${art[i]}</div><figcaption>${caption}</figcaption></figure>`;
+  });
   openPanel("sky-panel", `<h2><span lang="ja">${ruby(ja, reading)}</span><small>${t("sky.title")}</small></h2>`,
-    `<p class="sk-about">${t(`sky.about.${group}`)}</p><div class="sk-figs">${ids.map((f, i) => `<figure><div class="sk-art" role="img" aria-label="${esc(t(`sky.fig.${f}`))}">${art[i]}</div><figcaption>${t(`sky.fig.${f}`)}</figcaption></figure>`).join("")}</div><p class="info-credit">${t("sky.credit")}</p>`);
+    `<p class="sk-about">${t(`sky.about.${group}`)}</p><div class="sk-figs">${figures.join("")}</div><p class="info-credit">${t("sky.credit")}</p>`);
 }

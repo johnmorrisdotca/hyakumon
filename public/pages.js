@@ -1,13 +1,13 @@
 // Two pages set like museum wall text: the credits and the Other works collection index.
 // The source facts in the credits are copied from the package's own NOTICE.md; nothing is added to them.
-import { esc, pad } from "./core.js";
+import { esc, pad, ruby } from "./core.js";
 import { BOOK } from "./names.js";
 import { lang, t } from "./i18n/index.js";
 import works from "./works.js";
 
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** A Japanese name, with its romanization after it for a reader of any other language. */
-const named = (ja, roman) => `<span lang="ja">${ja}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
+const named = (ja, roman, reading) => `<span lang="ja">${ruby(ja, reading)}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
 
 const credits = () => `<article class="wall-text">
   <header><b>${t("page.credits")}</b></header>
@@ -36,10 +36,10 @@ const credits = () => `<article class="wall-text">
   </section>
   <section>
     <h3>${t("credits.book")}</h3>
-    <p class="lead" lang="ja">${BOOK.title}</p>
+    <p class="lead" lang="ja">${ruby(BOOK.title, BOOK.titleReading)}</p>
     <dl>
-      <div><dt>${t("credits.bookTitle")}</dt><dd>${named(BOOK.title, `<i>${BOOK.romanTitle}</i>`)}</dd></div>
-      <div><dt>${t("credits.editor")}</dt><dd>${named(BOOK.editor, BOOK.romanEditor)}</dd></div>
+      <div><dt>${t("credits.bookTitle")}</dt><dd>${named(BOOK.title, `<i>${BOOK.romanTitle}</i>`, BOOK.titleReading)}</dd></div>
+      <div><dt>${t("credits.editor")}</dt><dd>${named(BOOK.editor, BOOK.romanEditor, BOOK.editorReading)}</dd></div>
       <div><dt>${t("credits.publisher")}</dt><dd>${t("credits.publisherText", { press: named(BOOK.press, BOOK.romanPress) })}</dd></div>
       <div><dt>${t("credits.held")}</dt><dd>${t("credits.heldText")}, ${link("https://dl.ndl.go.jp/pid/780550", "info:ndljp/pid/780550")}, ${t("credits.callNumber")} <span lang="ja">${BOOK.callNumber}</span></dd></div>
       <div><dt>${t("credits.rights")}</dt><dd>${t("credits.rightsText")}</dd></div>
@@ -58,7 +58,7 @@ const exhibit = (w) => {
   return `<li class="exhibit">
   <b>W–${pad(++number, 2)}</b>
   <h4>${esc(w.title ?? w.name)}</h4>
-  ${w.word ? `<p class="word"><span lang="ja">${esc(w.word.ja)}</span>${gloss ? `<span>${esc(gloss)}</span>` : ""}</p>` : ""}
+  ${w.word ? `<p class="word"><span lang="ja">${ruby(w.word.ja, w.word.reading)}</span>${gloss ? `<span>${esc(gloss)}</span>` : ""}</p>` : ""}
   ${w.localized ? `<p class="about">${esc(t(`works.${w.name}.summary`))}</p>` : w.description ? `<p class="about" lang="en">${esc(w.description)}</p>` : ""}
   <p class="links">${w.site ? link(w.site, t("works.site")) : ""}${w.demo && w.demo !== w.site ? link(w.demo, t("works.demo")) : ""}${w.npm ? link(w.npm, "npm") : ""}${link(w.github, "GitHub")}</p>
 </li>`;

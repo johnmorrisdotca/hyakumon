@@ -16,7 +16,7 @@ for (const [id, crest] of Object.entries(catalogue.crests)) {
   const html = read(path + ".html");
   assert(html.includes(`<link rel="canonical" href="${canonical}" />`), path);
   assert(html.includes(`<meta property="og:url" content="${canonical}" />`), path);
-  const heading = /<h1 lang="ja">(.*?)<\/h1>/.exec(html)?.[1];
+  const heading = /<h1 lang="ja"[^>]*>(.*?)<\/h1>/.exec(html)?.[1];
   const [, name, reading] = crest;
   const expectedHeading = reading && /\p{Script=Han}/u.test(name) ? `<ruby>${name}<rt>${reading}</rt></ruby>` : name;
   assert.equal(heading, expectedHeading, path);

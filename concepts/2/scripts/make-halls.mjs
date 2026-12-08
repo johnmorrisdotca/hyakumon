@@ -37,7 +37,7 @@ for (const c of crests)
 
 // one entry in the manifest is a man, not a house: he hangs under his house's name, and the label names him
 const yamanaka = houses.get("山中鹿介");
-if (yamanaka) Object.assign(yamanaka, { en: "Yamanaka", ja: "山中氏", reading: "やまなかし", note: { en: "Yamanaka Shikanosuke", ja: "山中鹿介" } });
+if (yamanaka) Object.assign(yamanaka, { en: "Yamanaka", ja: "山中氏", reading: "やまなかし", note: { en: "Yamanaka Shikanosuke", ja: yamanaka.ja, reading: yamanaka.reading } });
 
 const golden = previous.GOLDEN ?? [1, 2, 3].flatMap((n) => opening[`golden/${n}`]);
 const oldBays = previous.BAY_HOUSES ?? samuraiBays(previous.HOUSES).map((bay) => [...new Set(bay.map((w) => w.house.ja))]);

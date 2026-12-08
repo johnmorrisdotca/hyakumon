@@ -1,13 +1,13 @@
 // Focus mode: everything goes but one crest drawing itself, and then the next, like a slow slideshow.
 // It is its own layer over the page, so leaving it puts back exactly what was there.
 import { Player, SHARE_ICON, cover, esc, pad, recover, reduced, ruby, uncover } from "./core.js";
-import { BRAND } from "./names.js";
+import { BRAND, BRAND_READING } from "./names.js";
 import { translatePage } from "./i18n/index.js";
 
 export function mountFocus(root, { cat, settings, onShare }) {
   root.innerHTML = `<div class="f-stage"><div class="f-circle"><div class="crest"></div></div></div>
     <p class="f-hint" data-t="focus.hint"></p>
-    <footer><b lang="ja">${BRAND}</b><span>hyakumon</span><i class="f-name"></i></footer>
+    <footer><b lang="ja">${ruby(BRAND, BRAND_READING)}</b><span>hyakumon</span><i class="f-name"></i></footer>
     <button type="button" class="f-share" data-label="share.label">${SHARE_ICON}</button>
     <button type="button" class="f-exit" data-label="focus.leave" data-key="Esc">×</button>`;
   translatePage(root);

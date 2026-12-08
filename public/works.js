@@ -7,7 +7,8 @@ export default [
     "name": "kamon-crests",
     "word": {
      "ja": "家紋",
-     "en": "family crests"
+     "en": "family crests",
+     "reading": "かもん"
     },
     "description": "Japanese family crests (家紋) as SVG, drawn by compass and ruler, step by step. Searchable parts, zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/kamon-crests/",
@@ -19,7 +20,8 @@ export default [
     "name": "jisho",
     "word": {
      "ja": "辞書",
-     "en": "dictionary"
+     "en": "dictionary",
+     "reading": "じしょ"
     },
     "description": "Jisho 辞書 — Japanese word and kanji data for JavaScript: look words up by reading or written form, a few kilobytes at a time, nothing unfit for children in the default files; grades, JLPT levels, readings and look-alikes of 2,999 kanji.",
     "demo": "https://johnmorrisdotca.github.io/jisho/",
@@ -31,7 +33,8 @@ export default [
     "name": "bushu",
     "word": {
      "ja": "部首",
-     "en": "kanji radicals"
+     "en": "kanji radicals",
+     "reading": "ぶしゅ"
     },
     "description": "Bushu 部首, find a kanji by the parts it is made of: choose radicals and get every kanji that holds them all. The 253 radicals and their 6,355 kanji from RADKFILE, and a radical picker for any page, in English and Japanese. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/bushu/",
@@ -43,7 +46,8 @@ export default [
     "name": "kotoba",
     "word": {
      "ja": "言葉",
-     "en": "words"
+     "en": "words",
+     "reading": "ことば"
     },
     "description": "Word lists and word-game rules for JavaScript and TypeScript: English, French, German and Japanese (kana) dictionaries, guess marking, scoring, romaji input, a word of the day, and a word game for any page. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/kotoba/",
@@ -55,7 +59,8 @@ export default [
     "name": "kumimoji",
     "word": {
      "ja": "組み文字",
-     "en": "letters put together"
+     "en": "letters put together",
+     "reading": "くみもじ"
     },
     "description": "Crossword tile race: each player builds a crossword from a bag of letter tiles, in English or Japanese kana, alone against the clock or at a table of two to eight. Seeded deals, a computer player and a playable table. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/kumimoji/",
@@ -67,7 +72,8 @@ export default [
     "name": "hikidashi",
     "word": {
      "ja": "引き出し",
-     "en": "a drawer"
+     "en": "a drawer",
+     "reading": "ひきだし"
     },
     "description": "Hikidashi 引き出し, a drawer of small Japanese text tools: era dates, kanji numerals both ways, dictionary forms of conjugated words, readings shared over kanji, words pulled from pasted text, and sentence difficulty. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/hikidashi/",
@@ -79,7 +85,8 @@ export default [
     "name": "koyomi-calendars",
     "word": {
      "ja": "暦",
-     "en": "calendar"
+     "en": "calendar",
+     "reading": "こよみ"
     },
     "description": "",
     "demo": "https://johnmorrisdotca.github.io/koyomi-calendars/",
@@ -91,7 +98,8 @@ export default [
     "name": "nanori",
     "title": "Nanori",
     "word": {
-     "ja": "名乗り"
+     "ja": "名乗り",
+     "reading": "なのり"
     },
     "localized": true,
     "demo": "https://johnmorrisdotca.github.io/nanori/",
@@ -108,7 +116,8 @@ export default [
     "name": "chikyu-earth",
     "word": {
      "ja": "地球",
-     "en": "the Earth"
+     "en": "the Earth",
+     "reading": "ちきゅう"
     },
     "description": "A line-drawn globe with country outlines, shared view controls, and Earth-rate rotation.",
     "demo": "https://johnmorrisdotca.github.io/chikyu-earth/",
@@ -120,7 +129,8 @@ export default [
     "name": "wakusei-planets",
     "word": {
      "ja": "惑星",
-     "en": "planets"
+     "en": "planets",
+     "reading": "わくせい"
     },
     "description": "Wakusei Planets 惑星 — The Sun, planets and moons for the web: line drawings, shaded drawings and painted maps",
     "demo": "https://johnmorrisdotca.github.io/wakusei-planets/",
@@ -132,7 +142,8 @@ export default [
     "name": "hoshi-stars",
     "word": {
      "ja": "星",
-     "en": "stars"
+     "en": "stars",
+     "reading": "ほし"
     },
     "description": "",
     "demo": "https://johnmorrisdotca.github.io/hoshi-stars/",
@@ -144,7 +155,8 @@ export default [
     "name": "uchusen-rockets",
     "word": {
      "ja": "宇宙船",
-     "en": "spaceship"
+     "en": "spaceship",
+     "reading": "うちゅうせん"
     },
     "description": "Rockets as line drawings and 3D views: Starship, Falcon, Dragon and more, from published sizes. No logos.",
     "demo": "https://johnmorrisdotca.github.io/uchusen-rockets/",
@@ -161,7 +173,8 @@ export default [
     "name": "chizu",
     "word": {
      "ja": "地図",
-     "en": "map"
+     "en": "map",
+     "reading": "ちず"
     },
     "description": "Chizu 地図, maps for JavaScript and TypeScript: the world and 31 countries' regions from Natural Earth, named in English and Japanese, with zoom, insets, quiz helpers and a callout placer. Drawn as SVG in any page. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/chizu/",
@@ -173,7 +186,8 @@ export default [
     "name": "kuni",
     "word": {
      "ja": "国",
-     "en": "country"
+     "en": "country",
+     "reading": "くに"
     },
     "description": "Kuni 国: every country and its states, provinces and prefectures, with ISO 3166 codes and names in English and Japanese. A typed, zero-dependency dataset from Unicode CLDR and Wikidata, loaded one country at a time.",
     "demo": "https://johnmorrisdotca.github.io/kuni/",
@@ -185,7 +199,8 @@ export default [
     "name": "hata",
     "word": {
      "ja": "旗",
-     "en": "flag"
+     "en": "flag",
+     "reading": "はた"
     },
     "description": "Hata 旗 — Country and region flags as SVG: every country, Japan's prefectures, Canada's provinces and the US states, at true proportions, keyed by ISO 3166 code.",
     "demo": "https://johnmorrisdotca.github.io/hata/",
@@ -211,7 +226,8 @@ export default [
     "name": "kyogijo-stadiums",
     "word": {
      "ja": "競技場",
-     "en": "stadium"
+     "en": "stadium",
+     "reading": "きょうぎじょう"
     },
     "description": "Kyogijo 競技場, sports surfaces as SVG, drawn to scale: NFL, CFL and IFAF fields, an NHL rink, an NBA court and every MLB and NPB ballpark, with each team and the score on them. Wide or tall, light and dark. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/kyogijo-stadiums/",
@@ -223,7 +239,8 @@ export default [
     "name": "senshu-jerseys",
     "word": {
      "ja": "選手",
-     "en": "athlete"
+     "en": "athlete",
+     "reading": "せんしゅ"
     },
     "description": "Senshu Jerseys 選手 — Sports jerseys and judogi as SVG for JavaScript: jerseys, kits, caps, helmets, banners and judogi, with optional turning. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/senshu-jerseys/",
@@ -235,7 +252,8 @@ export default [
     "name": "dougu-sports",
     "word": {
      "ja": "道具",
-     "en": "gear"
+     "en": "gear",
+     "reading": "どうぐ"
     },
     "description": "Sports emblems as SVG strings: trophies, medals, crests, every ball and piece of gear for 33 sports, with optional 3D turning. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/dougu-sports/",
@@ -247,7 +265,8 @@ export default [
     "name": "meigen-sports",
     "word": {
      "ja": "名言",
-     "en": "famous words"
+     "en": "famous words",
+     "reading": "めいげん"
     },
     "description": "",
     "demo": "https://johnmorrisdotca.github.io/meigen-sports/",
@@ -259,7 +278,8 @@ export default [
     "name": "taisen-brackets",
     "word": {
      "ja": "対戦",
-     "en": "a match"
+     "en": "a match",
+     "reading": "たいせん"
     },
     "description": "Taisen Brackets 対戦 — Knockout brackets as SVG: games, best-of series, two legs, replays, byes and third-place matches drawn as a bracket for the NHL, NBA, MLB, NFL, CFL, MLS and the World Cup. English, French, Japanese, Spanish, German. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/taisen-brackets/",
@@ -276,7 +296,8 @@ export default [
     "name": "itsutsu",
     "word": {
      "ja": "五つ",
-     "en": "five"
+     "en": "five",
+     "reading": "いつつ"
     },
     "description": "",
     "demo": "",
@@ -289,7 +310,8 @@ export default [
     "name": "narabe",
     "word": {
      "ja": "並べ",
-     "en": "line them up"
+     "en": "line them up",
+     "reading": "ならべ"
     },
     "description": "One rules engine for forty-eight abstract board games: gomoku and renju, Connect Four, tic-tac-toe, Reversi, Hex, Go, Halma, Chinese Checkers, checkers and five draughts rule sets. Pure TypeScript, every move a new state, no dependencies.",
     "demo": "https://johnmorrisdotca.github.io/narabe/",
@@ -313,7 +335,8 @@ export default [
     "name": "fuda-cards",
     "word": {
      "ja": "札",
-     "en": "cards"
+     "en": "cards",
+     "reading": "ふだ"
     },
     "description": "",
     "demo": "https://johnmorrisdotca.github.io/fuda-cards/",
@@ -325,7 +348,8 @@ export default [
     "name": "hitotsu",
     "word": {
      "ja": "一つ",
-     "en": "one"
+     "en": "one",
+     "reading": "ひとつ"
     },
     "description": "Hitotsu, a colour-card shedding game for two to eight: the familiar play, the popular house rules as options, a computer player, a table for several devices, and its own deck. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/hitotsu/",
@@ -361,7 +385,8 @@ export default [
     "name": "sugoroku",
     "word": {
      "ja": "双六",
-     "en": "backgammon"
+     "en": "backgammon",
+     "reading": "すごろく"
     },
     "description": "Sugoroku, backgammon and its variants for JavaScript and TypeScript: the rules, the doubling cube, match play, Long Gammon, Nackgammon and more, replayable games as text, a computer player, and an SVG board for any page. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/sugoroku/",
@@ -373,7 +398,8 @@ export default [
     "name": "gunjin",
     "word": {
      "ja": "軍人",
-     "en": "soldier"
+     "en": "soldier",
+     "reading": "ぐんじん"
     },
     "description": "Five hidden-rank strategy board games with immutable TypeScript engines and an English and Japanese pass-the-device player. Zero runtime dependencies.",
     "demo": "https://johnmorrisdotca.github.io/gunjin/",
@@ -385,7 +411,8 @@ export default [
     "name": "tenka",
     "word": {
      "ja": "天下",
-     "en": "the whole realm"
+     "en": "the whole realm",
+     "reading": "てんか"
     },
     "description": "World conquest board game engine for two to six, in the manner of Risk: seeded TypeScript rules on a map of the real world, dice battles, cards, a computer player, saved games, and an SVG map and playable table. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/tenka/",
@@ -409,7 +436,8 @@ export default [
     "name": "kazu",
     "word": {
      "ja": "数",
-     "en": "numbers"
+     "en": "numbers",
+     "reading": "かず"
     },
     "description": "Grid number and logic puzzles for JavaScript and TypeScript: Sudoku and its variants, Futoshiki, Skyscrapers, Kakuro, Slitherlink, Nurikabe and more. Typed engines, checked puzzles, SVG boards and bilingual players. Zero runtime dependencies.",
     "demo": "https://johnmorrisdotca.github.io/kazu/",
@@ -421,7 +449,8 @@ export default [
     "name": "meikyuu",
     "word": {
      "ja": "迷宮",
-     "en": "maze"
+     "en": "maze",
+     "reading": "めいきゅう"
     },
     "description": "Meikyuu 迷宮, mazes for JavaScript and TypeScript: squares, hexagons, triangles, circles and cut-out shapes, even a cube or a globe, made by seven algorithms from a seed and drawn through with a finger or the mouse. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/meikyuu/",
@@ -433,7 +462,8 @@ export default [
     "name": "suido",
     "word": {
      "ja": "水道",
-     "en": "water pipes"
+     "en": "water pipes",
+     "reading": "すいどう"
     },
     "description": "Suido, a pipe puzzle for JavaScript and TypeScript: turn the pieces until the water reaches every drain. 3,520 fixed levels with one answer each, a solver, a seeded generator, and an SVG board played by tap, mouse and keyboard. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/suido/",
@@ -445,7 +475,8 @@ export default [
     "name": "tsunagi",
     "word": {
      "ja": "繋ぎ",
-     "en": "joining"
+     "en": "joining",
+     "reading": "つなぎ"
     },
     "description": "Tsunagi, a line-joining logic puzzle (Flow-style number link) for JavaScript and TypeScript: 2,368 hand-checked levels with one answer each, a solver, a seeded generator, walls, bridges, portals, hexagons and an SVG board. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/tsunagi/",
@@ -457,7 +488,8 @@ export default [
     "name": "tobiishi",
     "word": {
      "ja": "飛び石",
-     "en": "stepping stones"
+     "en": "stepping stones",
+     "reading": "とびいし"
     },
     "description": "Peg solitaire on nine classic, shaped, wide and tall boards. Immutable engine, seeded solvable challenges, configurable materials, SVG drawing and accessible English/Japanese play. Zero runtime dependencies.",
     "demo": "https://johnmorrisdotca.github.io/tobiishi/",
@@ -469,7 +501,8 @@ export default [
     "name": "jirai",
     "word": {
      "ja": "地雷",
-     "en": "land mine"
+     "en": "land mine",
+     "reading": "じらい"
     },
     "description": "Minesweeper on square, orthogonal, hexagonal and wraparound boards: four levels up to extra-hard, seeded games, a safe opening, verified no-guess boards, explained hints and a playable board for any page. Zero runtime dependencies.",
     "demo": "https://johnmorrisdotca.github.io/jirai/",
@@ -493,7 +526,8 @@ export default [
     "name": "houseki",
     "word": {
      "ja": "宝石",
-     "en": "gems"
+     "en": "gems",
+     "reading": "ほうせき"
     },
     "description": "Houseki 宝石: four original gem and stone puzzle games, Falling Triplets, Colour Chains, Stone Collapse and Gem Swap, as immutable seeded engines with 300 graded levels, plus experimental Magnetic Blocks. English and Japanese. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/houseki/",
@@ -522,7 +556,8 @@ export default [
     "name": "kazoku-ui",
     "word": {
      "ja": "家族",
-     "en": "family"
+     "en": "family",
+     "reading": "かぞく"
     },
     "description": "Shared UI for the johnmorrisdotca package family: 3D view controls, picture-tile pickers, theme and language switches, save buttons, address state. No third-party dependencies.",
     "demo": "https://johnmorrisdotca.github.io/kazoku-ui/",
@@ -534,7 +569,8 @@ export default [
     "name": "tane",
     "word": {
      "ja": "種",
-     "en": "seed"
+     "en": "seed",
+     "reading": "たね"
     },
     "description": "Seeded random number generator (PRNG) for JavaScript and TypeScript: one seed, the same numbers in every browser and on every server. Shuffle, pick, sample, weighted choice, daily seeds and saved positions. Zero dependencies.",
     "demo": "https://johnmorrisdotca.github.io/tane/",
@@ -546,7 +582,8 @@ export default [
     "name": "hako-devices",
     "word": {
      "ja": "箱",
-     "en": "box"
+     "en": "box",
+     "reading": "はこ"
     },
     "description": "",
     "demo": "https://johnmorrisdotca.github.io/hako-devices/",

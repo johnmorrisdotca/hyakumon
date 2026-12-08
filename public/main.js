@@ -8,7 +8,7 @@ import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { fillKeptDays } from "./calendar.js";
-import { crestAt, crestPath, MARKS } from "./names.js";
+import { BRAND, BRAND_READING, crestAt, crestPath, MARKS } from "./names.js";
 import { searchPath } from "./search.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
@@ -165,10 +165,10 @@ function nameHtml(work) {
   const n = cat.name(work.id);
   if (work.house) {
     const h = work.house;
-    const note = h.note ? `<span class="sub"><span lang="ja">${esc(h.note.ja)}</span> ${lang() === "ja" ? "" : esc(h.note.en)}</span>` : "";
+    const note = h.note ? `<span class="sub"><span lang="ja">${ruby(h.note.ja, h.note.reading)}</span> ${lang() === "ja" ? "" : esc(h.note.en)}</span>` : "";
     return `<b>${work.code}</b><span class="ja" lang="ja">${ruby(h.ja, h.reading)}</span>${desc(cat.houseDesc(h))}${note}<span class="sub"><span lang="ja">${ruby(n.ja, n.reading)}</span> ${esc(n.desc)}</span>`;
   }
-  return `<b>${work.code}</b><span class="ja" lang="ja">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
+  return `<b>${work.code}</b><span class="ja" lang="ja" style="--name-chars:${[...n.ja].length}">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
 }
 function labelHtml(work) {
   let more = complexityLine(cat, work.id);
@@ -406,7 +406,7 @@ function openGrid() {
   tiles.innerHTML = works
     .map((w, i) => {
       const n = cat.name(w.id);
-      const head = w.house ? `<span class="ja" lang="ja">${ruby(w.house.ja, w.house.reading)}</span><span class="desc">${cat.houseDesc(w.house) ? `${esc(cat.houseDesc(w.house))} · ` : ""}<span lang="ja">${ruby(n.ja, n.reading)}</span></span>` : `<span class="ja" lang="ja">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
+      const head = w.house ? `<span class="ja" lang="ja">${ruby(w.house.ja, w.house.reading)}</span><span class="desc">${cat.houseDesc(w.house) ? `${esc(cat.houseDesc(w.house))} · ` : ""}<span lang="ja">${ruby(n.ja, n.reading)}</span></span>` : `<span class="ja" lang="ja" style="--name-chars:${[...n.ja].length}">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
       return `<button type="button" class="tile${w === from ? " from" : ""}" data-index="${i}" style="--i:${i}"><span class="tile-sheet"><span class="crest"></span></span><span class="tile-name"><b>${w.code}</b>${head}${w === from ? `<em>${t("grid.from")}</em>` : ""}</span></button>`;
     })
     .join("");
@@ -1002,6 +1002,7 @@ $("splash-crest-count").textContent = thousands(cat.count);
 $("splash-gallery-count").textContent = thousands(plan.filter((r) => r.kind === "gallery").length);
 $("splash-wing-count").textContent = thousands(cat.chapters.length);
 document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
+document.querySelector("#splash .p-title [lang=ja]").innerHTML = ruby(BRAND, BRAND_READING);
 $("enter").addEventListener("click", () => goTo("tomoe"));
 
 const showPoster = (id) => poster.open(id, { label: "chrome.toEntrance", onBack: () => goHome() });

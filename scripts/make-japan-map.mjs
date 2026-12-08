@@ -1,5 +1,6 @@
 // Writes concepts/2/data/japan-map.js: Japan's 47 prefectures (chizu) with a pin for each house's seat town (kuni), from data/house-seats.json.
 // Read at build time only; the site imports the written module when a house plaque asks for its map.
+// Historical readings in the seat table use JMdict for provinces and Japanese encyclopedias and public catalogues for domains.
 //   cd scripts && npm install && node make-japan-map.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -35,8 +36,10 @@ const SCALE = 3326.41, TX = -7466.125, TY = 2974.732;
 const project = (lon, lat) => [SCALE * ((lon * Math.PI) / 180) + TX, -SCALE * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) + TY];
 
 const prefectures = {};
-for (const r of map.regions) prefectures[r.code] = { iso: r.iso, ja: r.nameJa, en: r.name, d: squeeze(r.path), bbox: r.bbox };
+for (const r of map.regions) prefectures[r.code] = { iso: r.iso, ja: r.nameJa, en: r.name, reading: r.reading, d: squeeze(r.path), bbox: r.bbox };
 const byIso = Object.fromEntries(map.regions.map((r) => [r.iso, r.code]));
+// The city dataset gives readings for the full spelling. Remove a suffix only when both forms identify it.
+const townSuffixes = { 市: "し", 都: "と" };
 
 const houses = {};
 for (const row of seats) {
@@ -50,7 +53,10 @@ for (const row of seats) {
   const [x, y] = project(city.lon, city.lat);
   const [x0, y0, x1, y1] = prefectures[code].bbox;
   if (x < x0 - 2 || x > x1 + 2 || y < y0 - 2 || y > y1 + 2) throw new Error(`${row.ja}: ${city.name.en} projects outside ${prefectures[code].en}`);
-  houses[row.ja] = { pref: code, town: { ja: city.name.jaShort ?? city.name.ja, en: row.town.replace(/\s+[^\x00-\x7f].*$/, "") }, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, many: row.many, old: row.old };
+  const { ja, jaShort = ja, jaReading } = city.name;
+  const suffix = ja.startsWith(jaShort) ? townSuffixes[ja.slice(jaShort.length)] : undefined;
+  const reading = jaShort === ja ? jaReading : suffix && jaReading?.endsWith(suffix) ? jaReading.slice(0, -suffix.length) : undefined;
+  houses[row.ja] = { pref: code, town: { ja: jaShort, en: row.town.replace(/\s+[^\x00-\x7f].*$/, ""), reading }, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, many: row.many, old: row.old };
 }
 for (const p of Object.values(prefectures)) delete p.bbox;
 
