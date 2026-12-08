@@ -175,7 +175,8 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .label .stat i { font-style: normal; font-size: 17px; font-weight: 800; color: var(--red); letter-spacing: 0; }
 .label .stat em { grid-column: 1 / -1; height: 3px; margin-top: 3px; background: linear-gradient(90deg, #141414 var(--meter), rgb(20 20 20 / 0.14) var(--meter)); }
 .label .counts { font-size: 8.5px; line-height: 1.5; color: rgb(20 20 20 / 0.75); }
-.label .notes { margin-top: 6px; padding: 7px 6px; border: 1px dashed rgb(20 20 20 / 0.35); font-size: 9px; line-height: 1.35; color: rgb(20 20 20 / 0.55); display: grid; }
+.label .notes { margin-top: 6px; padding: 7px 6px; border: 1px solid #141414; font-size: 9px; line-height: 1.35; color: #141414; display: grid; text-align: left; cursor: pointer; }
+.label .notes:hover { background: #141414; color: #fbfaf7; }
 
 /* the tower's stairs, and a more formal hall */
 .door.stairs { background: repeating-linear-gradient(0deg, #cfccc5 0 2px, #f1efea 2px 22px, #dddad3 22px 31px), #e6e3dc; }
@@ -658,6 +659,10 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .p-share svg { width: 16px; height: 16px; margin-right: 8px; }
 .p-tools .p-share span { margin-right: 0; }
 .entry-tools { display: flex; align-items: center; }
+.entry-day { display: block; width: 52px; margin-right: 8px; }
+.entry-day:empty { display: none; }
+.entry-day svg { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .entry-day { width: 34px; margin-right: 2px; } }
 .entry.row { grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto; }
 .f-share { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 52px; width: 40px; height: 40px; display: grid; place-items: center; opacity: 0.3; transition: opacity 0.3s; }
 .f-share svg { width: 16px; height: 16px; }
@@ -723,6 +728,66 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
 
 .finder-plan { color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
+
+/* ---------- small panels over a view: a house's map, a crest name's kanji, the sky behind a crest ---------- */
+#info { border: 1px solid #141414; box-shadow: 10px 10px 0 rgb(20 20 20 / 0.9); max-height: 100dvh; overflow: auto; width: min(880px, 100vw); background: #fbfaf7; color: #141414; }
+.info-head { display: flex; align-items: flex-end; gap: 16px; padding: 18px 22px 10px; margin-bottom: 10px; border-bottom: 3px solid #141414; }
+.info-head h2 { flex: 1; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 28px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.1; }
+.info-head h2 small { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: rgb(20 20 20 / 0.6); }
+.info-close { width: 36px; height: 36px; font-size: 24px; line-height: 1; }
+.info-body { padding: 0 22px 20px; }
+.info dl { margin: 0; display: grid; gap: 8px; }
+.info dt { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); }
+.info dd { margin: 2px 0 0; font-size: 15px; }
+.info dd b { font-weight: 700; }
+.info p { margin: 12px 0 0; font-size: 12.5px; line-height: 1.65; }
+.info .info-credit { font-size: 10.5px; color: rgb(20 20 20 / 0.6); }
+.house-map .info-body { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+.hm-map { width: 100%; max-height: 62dvh; height: auto; display: block; }
+.hm-map path { fill: rgb(20 20 20 / 0.08); stroke: #fbfaf7; stroke-width: 0.6; stroke-linejoin: round; }
+.hm-map path.lit { fill: var(--red); }
+.hm-halo { fill: none; stroke: #141414; stroke-width: 3; }
+.hm-pin { fill: #141414; stroke: #fbfaf7; stroke-width: 3; }
+@media (max-width: 720px) {
+  .info-head { padding: 14px 16px 8px; }
+  .info-body { padding: 0 16px 16px; }
+  .house-map .info-body { grid-template-columns: 1fr; }
+  .hm-map { max-height: 44dvh; }
+}
+.kanji-panel .info-body { display: grid; gap: 14px; }
+.kj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kj-chips button { width: 56px; height: 56px; border: 1px solid #141414; font-size: 30px; font-weight: 700; display: grid; place-items: center; }
+.kj-chips button[aria-pressed="true"] { background: #141414; color: #fbfaf7; }
+.kj-detail { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; min-height: 220px; }
+.kj-draw { display: grid; justify-items: start; gap: 8px; border: 1px solid rgb(20 20 20 / 0.25); padding: 10px; width: 200px; background: #fff; }
+.kj-draw svg { width: 180px; height: 180px; display: block; }
+.kj-again { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 0; border-bottom: 2px solid var(--red); }
+.kj-count { color: rgb(20 20 20 / 0.6); }
+.kj-none { font-size: 12px; margin: 0; }
+.kj-facts dd span { margin-right: 10px; font-size: 17px; }
+@media (max-width: 720px) { .kj-detail { grid-template-columns: 1fr; } .kj-draw { width: 100%; justify-items: center; } .kj-chips button { width: 48px; height: 48px; font-size: 26px; } }
+
+/* ---------- the crest of the day, on the entrance poster ---------- */
+.today { position: absolute; left: 40px; top: 200px; display: flex; align-items: flex-start; gap: 18px; padding: 0; text-align: left; }
+.today-page { width: 156px; min-height: 120px; display: block; }
+.today-page svg { width: 156px; height: auto; display: block; }
+.today-crest { display: grid; gap: 4px; justify-items: start; max-width: 220px; }
+.today-crest .mark { width: 84px; height: 84px; }
+.today-crest b { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); }
+.today-ja { font-family: var(--ui-font-ja); font-size: 20px; font-weight: 700; letter-spacing: 0.05em; line-height: 1.2; }
+.today-desc { font-size: 12px; line-height: 1.4; }
+.today:hover .today-ja { color: var(--red); }
+@media (max-width: 720px) { .today { order: 3; gap: 14px; } .today-page, .today-page svg { width: 124px; } .today-crest .mark { width: 60px; height: 60px; } }
+
+.sky-panel .info-body { display: grid; gap: 14px; }
+.sky-panel .sk-about { margin: 0; font-size: 14px; line-height: 1.7; max-width: 62ch; }
+.sk-figs { display: flex; flex-wrap: wrap; gap: 14px; }
+.sk-figs figure { margin: 0; width: 132px; display: grid; gap: 6px; justify-items: center; }
+.sk-art { width: 132px; height: 132px; display: grid; place-items: center; border: 1px solid rgb(20 20 20 / 0.25); background: #fbfaf7; }
+.sk-art svg { width: 120px; height: 120px; display: block; }
+.sk-figs figcaption { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-align: center; }
+@media (max-width: 720px) { .sk-figs { gap: 10px 8px; } .sk-figs figure { width: calc((100% - 16px) / 3); min-width: 0; grid-template-columns: minmax(0, 1fr); } .sk-art { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 1; padding: 5%; } .sk-art svg { width: 100%; height: 100%; } .sk-figs figcaption { font-size: 11px; } }
+
 .wall-text .packages { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .wall-text .packages li { line-height: 1.6; }
 .wall-text .packages a { margin-left: 10px; font-size: 12.5px; }
