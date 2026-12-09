@@ -9,14 +9,13 @@ const families = [];
 for (const old of previous.families) {
   const current = familyById.get(old.id);
   if (!current) throw new Error(`Existing motif family is missing: ${old.id}`);
-  for (const id of old.crests)
-    if (byId.get(id)?.family !== old.id) throw new Error(`Existing gallery address needs a migration: ${old.id}/${id}`);
-  families.push({ ...current, crests: [...old.crests] });
+  for (const id of old.crests) if (!byId.has(id)) throw new Error(`Existing gallery crest is missing: ${old.id}/${id}`);
+  families.push({ ...current, crests: old.crests.filter((id) => byId.get(id).family === old.id) });
   familyById.delete(old.id);
 }
 for (const family of familyById.values()) families.push({ ...family, crests: [] });
 const galleryById = new Map(families.map((f) => [f.id, f]));
-const seen = new Set(previous.families.flatMap((f) => f.crests));
+const seen = new Set(families.flatMap((f) => f.crests));
 for (const c of manifest.crests) if (!seen.has(c.id)) galleryById.get(c.family).crests.push(c.id);
 const crests = Object.fromEntries(manifest.crests.map((c) => [c.id, [
   c.name.en, c.name.ja, c.name.reading, c.stats.grade, c.no, c.stats.score, c.stats.meter, c.origin,
