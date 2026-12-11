@@ -45,5 +45,5 @@ const groups = GROUPS.map(([id, names]) => ({
 }));
 const missed = repos.filter((r) => !placed.has(r.name)).map((r) => r.name);
 if (missed.length) throw new Error("no group for: " + missed.join(", "));
-writeFileSync(new URL("../works.js", import.meta.url), `// Written by scripts/make-works.mjs. Do not edit by hand.\nexport default ${JSON.stringify(groups, null, 1)};\n`);
+writeFileSync(new URL("../../../src/concepts/2/works.ts", import.meta.url), `// Written by scripts/make-works.mjs. Do not edit by hand.\nimport type { Work } from "./data/schema.js";\nconst works: { id: string; works: Work[] }[] = ${JSON.stringify(groups, null, 1)};\nexport default works;\n`);
 console.log(groups.map((g) => `${g.id}: ${g.works.length}`).join(", "), "| not on npm:", groups.flatMap((g) => g.works).filter((w) => !w.npm).map((w) => w.name).join(", "));

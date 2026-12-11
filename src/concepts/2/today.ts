@@ -7,26 +7,27 @@ import { languageButton, mountLanguage } from "./picker.js";
 
 const DAY = 86400000;
 /** The index of the day's crest among `count`: a step co-prime with the count, so every crest comes round once before any repeats. */
-export const pickFor = (date, count) => {
+export const pickFor = (date: Date, count: number) => {
   const days = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY);
   return (((days * 7919 + 13) % count) + count) % count;
 };
 
 const cat = loadCatalogue();
 const ids = Object.keys(cat.crests).sort((a, b) => cat.no(a) - cat.no(b));
-const page = document.querySelector(".today-page");
-const date = document.querySelector(".today-calendar time");
-const crest = document.querySelector(".today-crest");
-const home = document.getElementById("today-home");
-const directory = document.getElementById("today-directory");
-document.getElementById("today-language").innerHTML = languageButton("tool");
-mountLanguage(document.getElementById("langs"));
+const page = document.querySelector(".today-page")!;
+const date = document.querySelector<HTMLTimeElement>(".today-calendar time")!;
+const crest = document.querySelector<HTMLAnchorElement>(".today-crest")!;
+const home = document.querySelector<HTMLAnchorElement>("#today-home")!;
+const directory = document.querySelector<HTMLAnchorElement>("#today-directory")!;
+document.getElementById("today-language")!.innerHTML = languageButton("tool");
+mountLanguage(document.querySelector<HTMLDialogElement>("#langs")!);
 
-let shown;
+let shown: Date;
 async function render() {
   const now = new Date();
   shown = now;
   const id = ids[pickFor(now, ids.length)];
+  if (!id) return;
   const name = cat.name(id);
   const language = linkLanguage ? `?lang=${lang()}` : "";
   home.href = `/${language}`;
@@ -54,7 +55,7 @@ function again() {
   setTimeout(() => {
     render();
     again();
-  }, next - now + 1000);
+  }, next.getTime() - now.getTime() + 1000);
 }
 again();
 document.addEventListener("visibilitychange", () => !document.hidden && new Date().toDateString() !== shown.toDateString() && render());

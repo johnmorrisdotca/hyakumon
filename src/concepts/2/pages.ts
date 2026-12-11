@@ -5,9 +5,11 @@ import { BOOK } from "./names.js";
 import { lang, t } from "./i18n/index.js";
 import works from "./works.js";
 
-const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+import type { Work } from "./data/schema.js";
+
+const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** A Japanese name, with its romanization after it for a reader of any other language. */
-const named = (ja, roman, reading) => `<span lang="ja">${ruby(ja, reading)}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
+const named = (ja: string, roman: string, reading?: string) => `<span lang="ja">${ruby(ja, reading)}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
 
 const credits = () => `<article class="wall-text">
   <header><b>${t("page.credits")}</b></header>
@@ -53,7 +55,7 @@ const credits = () => `<article class="wall-text">
 </article>`;
 
 let number = 0;
-const exhibit = (w) => {
+const exhibit = (w: Work) => {
   const gloss = w.localized ? t(`works.${w.name}.gloss`) : lang() === "ja" ? "" : w.word?.en;
   return `<li class="exhibit">
   <b>W–${pad(++number, 2)}</b>
@@ -72,18 +74,18 @@ const collection = () => {
 </article>`;
 };
 
-export function mountPages(dialog) {
-  let shown = null;
+export function mountPages(dialog: HTMLDialogElement) {
+  let shown: "works" | "credits" | null = null;
   const build = () => {
     dialog.innerHTML = `<div class="page-sheet"><button type="button" class="page-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button>${shown === "works" ? collection() : credits()}</div>`;
   };
-  dialog.addEventListener("click", (event) => (event.target === dialog || event.target.closest(".page-close")) && dialog.close());
+  dialog.addEventListener("click", (event) => (event.target === dialog || (event.target instanceof Element && event.target.closest(".page-close"))) && dialog.close());
   return {
-    open(name) {
+    open(name: "works" | "credits") {
       shown = name;
       build();
       if (!dialog.open) dialog.showModal();
-      dialog.querySelector(".page-sheet").scrollTop = 0;
+      dialog.querySelector(".page-sheet")!.scrollTop = 0;
     },
   };
 }

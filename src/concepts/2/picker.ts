@@ -10,7 +10,7 @@ const GLOBE = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="1
 /** The inside of a control: a small globe and the current language's short name. */
 export const languageButton = (cls = "") => `<button type="button" class="lang-btn ${cls}" data-lang-button>${GLOBE}<span>${shortName()}</span></button>`;
 
-export function mountLanguage(dialog) {
+export function mountLanguage(dialog: HTMLDialogElement) {
   const build = () => {
     dialog.innerHTML = `<div class="langs">
       <header><h2>${t("lang.title")}</h2><button type="button" class="langs-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
@@ -20,7 +20,7 @@ export function mountLanguage(dialog) {
     </div>`;
   };
   const refresh = () => {
-    for (const node of document.querySelectorAll("[data-lang-button]")) {
+    for (const node of document.querySelectorAll<HTMLButtonElement>("[data-lang-button]")) {
       node.setAttribute("aria-label", t("lang.title"));
       node.title = t("lang.title");
       const label = node.querySelector("span");
@@ -28,15 +28,16 @@ export function mountLanguage(dialog) {
     }
   };
   document.addEventListener("click", (event) => {
-    if (!event.target.closest?.("[data-lang-button]") || dialog.open) return;
+    if (!(event.target instanceof Element) || !event.target.closest("[data-lang-button]") || dialog.open) return;
     import(FLAGS);
     build();
     dialog.showModal();
-    dialog.querySelector("[aria-checked=true]")?.focus();
+    dialog.querySelector<HTMLButtonElement>("[aria-checked=true]")?.focus();
   });
   dialog.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element)) return;
     if (event.target === dialog || event.target.closest(".langs-close")) return dialog.close();
-    const choice = event.target.closest("[data-code]");
+    const choice = event.target.closest<HTMLButtonElement>("[data-code]");
     if (!choice) return;
     dialog.close();
     await setLang(choice.dataset.code, { remember: true });

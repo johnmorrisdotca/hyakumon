@@ -1,4 +1,4 @@
-// Writes concepts/2/data/kanji.js: for each kanji in the crests' names, its strokes, readings and meanings from jisho (KANJIDIC2, EDRDG), with the few
+// Writes src/concepts/2/data/kanji.ts: for each kanji in the crests' names, its strokes, readings and meanings from jisho (KANJIDIC2, EDRDG), with the few
 // meanings that mislead inside a crest's name replaced by scripts/data/kanji-overrides.json. Read at build time only.
 //   cd scripts && npm install && node make-kanji.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -24,10 +24,10 @@ for (const o of overrides) {
   if (!names.some((name) => name.includes(o.k) && o.in.some((w) => name.includes(w)))) throw new Error(`override ${o.k}: no crest name has it in ${o.in.join(" or ")}`);
 }
 const module = { release: KANJI.release, kanji: data, overrides: overrides.map((o) => [o.k, o.in, o.en, o.fr]) };
-mkdirSync(here("../concepts/2/data"), { recursive: true });
+mkdirSync(here("../src/concepts/2/data"), { recursive: true });
 writeFileSync(
-  here("../concepts/2/data/kanji.js"),
+  here("../src/concepts/2/data/kanji.ts"),
   `// Written by scripts/make-kanji.mjs. Do not edit by hand.\n// Kanji data from KANJIDIC2, the property of the Electronic Dictionary Research and Development Group, used under the Group's licence\n// (https://www.edrdg.org/edrdg/licence.html), through @johnmorrisdotca/jisho. This table is derived from it and is under the same licence, CC BY-SA 4.0.\n` +
-    `export default ${JSON.stringify(module)};\n`,
+    `import type { KanjiData } from "./schema.js";\nconst data: KanjiData = ${JSON.stringify(module)};\nexport default data;\n`,
 );
-console.log("kanji.js", Object.keys(data).length, "of", used.size, "kanji;", overrides.length, "overrides");
+console.log("kanji.ts", Object.keys(data).length, "of", used.size, "kanji;", overrides.length, "overrides");

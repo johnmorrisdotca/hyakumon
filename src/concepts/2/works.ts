@@ -1,5 +1,6 @@
 // Written by scripts/make-works.mjs. Do not edit by hand.
-export default [
+import type { Work } from "./data/schema.js";
+const works: { id: string; works: Work[] }[] = [
  {
   "id": "japan",
   "works": [
@@ -626,3 +627,4 @@ export default [
   ]
  }
 ];
+export default works;

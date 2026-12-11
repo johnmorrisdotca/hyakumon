@@ -5,11 +5,14 @@ import { SKY_READINGS } from "./names.js";
 import { openPanel } from "./panel.js";
 import sky from "./data/sky.js";
 
-export async function openSkyPanel(id, { ja, reading }) {
+import type { ReadableName } from "./data/schema.js";
+
+export async function openSkyPanel(id: string, { ja, reading }: ReadableName) {
   const group = sky.crests[id];
   if (!group) return;
   const ids = sky.groups[group];
-  const art = await Promise.all(ids.map((f) => import(`./data/sky/${f}.js`).then((m) => m.default)));
+  if (!ids) return;
+  const art = await Promise.all(ids.map((f) => import(`./data/sky/${f}.js`).then(({ default: drawing }: { default: unknown }) => typeof drawing === "string" ? drawing : "")));
   const figures = ids.map((f, i) => {
     const label = t(`sky.fig.${f}`);
     const [name, kana] = SKY_READINGS[f] ?? [];
