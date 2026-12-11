@@ -3,7 +3,7 @@
 John chose this concept. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
 
 ```sh
-python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
+python3 -m http.server 8478 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8478
 ```
 
 Addresses: `#kiri`, `#kiri/gosan-no-kiri`, `#tower/7`, `#samurai/2`.

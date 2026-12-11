@@ -5,7 +5,7 @@ import { serve } from "../concepts/2/scripts/serve.mjs";
 import { empty } from "../concepts/2/data/book-families.js";
 
 const port = Number(process.argv[2]);
-if (![8939, 8940].includes(port)) throw new Error("Name port 8939 or 8940");
+if (![8489, 8490].includes(port)) throw new Error("Name port 8489 or 8490");
 if (!process.env.BROWSER_MODULE) throw new Error("Set BROWSER_MODULE to the local browser test module");
 if (spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]).status !== 1) throw new Error(`Could not confirm port ${port} is free`);
 const { chromium } = await import(pathToFileURL(process.env.BROWSER_MODULE));

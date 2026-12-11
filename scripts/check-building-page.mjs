@@ -5,7 +5,7 @@ import { serve } from "../concepts/2/scripts/serve.mjs";
 import { empty } from "../concepts/2/data/book-families.js";
 
 const port = Number(process.argv[2]);
-if (![8930, 8931, 8932, 8933, 8934, 8935].includes(port)) throw new Error("Name a port from 8930 to 8935");
+if (![8480, 8481, 8482, 8483, 8484, 8485].includes(port)) throw new Error("Name a port from 8480 to 8485");
 if (!process.env.BROWSER_MODULE) throw new Error("Set BROWSER_MODULE to the local browser test module");
 const listener = spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]);
 if (listener.status !== 1) throw new Error(`Could not confirm port ${port} is free`);
@@ -77,7 +77,7 @@ try {
         .map((element) => element === document.documentElement ? "page" : element.textContent);
     });
     assert.deepEqual(overflowing, [], `${lang} labels fit the phone layout`);
-    if (port === 8930) {
+    if (port === 8480) {
       await phone.screenshot({ path: fileURLToPath(new URL(`../concepts/shots/building-words-${lang}.png`, import.meta.url)), fullPage: true });
     }
   }

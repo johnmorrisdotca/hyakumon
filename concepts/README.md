@@ -13,12 +13,12 @@ Three working prototypes for the gallery site of `@johnmorrisdotca/kamon-crests`
 ## View them
 
 ```sh
-python3 -m http.server 8927 --directory /Users/john/Projects/hyakumon/concepts/1   # http://localhost:8927
-python3 -m http.server 8928 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8928
-python3 -m http.server 8929 --directory /Users/john/Projects/hyakumon/concepts/3   # http://localhost:8929
+python3 -m http.server 8477 --directory /Users/john/Projects/hyakumon/concepts/1   # http://localhost:8477
+python3 -m http.server 8478 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8478
+python3 -m http.server 8479 --directory /Users/john/Projects/hyakumon/concepts/3   # http://localhost:8479
 ```
 
-They need a network connection, because the crests are loaded from the package on jsDelivr. A link can open a family or a crest directly: `http://localhost:8927/#kiri/gosan-no-kiri`.
+They need a network connection, because the crests are loaded from the package on jsDelivr. A link can open a family or a crest directly: `http://localhost:8477/#kiri/gosan-no-kiri`.
 
 ## What all three share
 
