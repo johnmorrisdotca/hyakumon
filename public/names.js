@@ -1,42 +1,43 @@
 // Names and marks that are the same in every language, and the permanent addresses of the crests.
 import catalogue from "./catalogue.js";
-
 const crestByNumber = new Map(Object.entries(catalogue.crests).map(([id, crest]) => [String(crest[4]), id]));
+export const searchPath = (query) => query ? `/search?${new URLSearchParams({ q: query })}` : "/search";
 export const crestPath = (id) => `/mon/${catalogue.crests[id][4]}/${id}`;
 export function crestAt(pathname) {
-  const match = /^\/mon\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);
-  if (!match) return null;
-  const [, first, slug] = match;
-  if (/^[0-9]+$/.test(first)) return crestByNumber.get(String(Number(first))) ?? null;
-  return !slug && Object.hasOwn(catalogue.crests, first) ? first : null;
+    const match = /^\/mon\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);
+    if (!match?.[1])
+        return null;
+    const [, first, slug] = match;
+    if (/^[0-9]+$/.test(first))
+        return crestByNumber.get(String(Number(first))) ?? null;
+    return !slug && Object.hasOwn(catalogue.crests, first) ? first : null;
 }
-
 export const BRAND = "百紋";
 export const BRAND_READING = "ひゃくもん";
 export const MARKS = { tower: "塔", golden: "金", samurai: "侍", about: "館", book: "帳", plaque: "黄金の間" };
 // The National Diet Library gives the title and editor readings in catalogue record 000000435247.
 export const BOOK = {
-  title: "伊呂波分新撰紋帳",
-  titleReading: "いろはわけしんせんもんちょう",
-  romanTitle: "Iroha-wake shinsen monchō",
-  editor: "井上勝五郎",
-  editorReading: "いのうえかつごろう",
-  romanEditor: "Inoue Katsugorō",
-  press: "薫志堂",
-  romanPress: "Kunshidō",
-  callNumber: "特59-56",
+    title: "伊呂波分新撰紋帳",
+    titleReading: "いろはわけしんせんもんちょう",
+    romanTitle: "Iroha-wake shinsen monchō",
+    editor: "井上勝五郎",
+    editorReading: "いのうえかつごろう",
+    romanEditor: "Inoue Katsugorō",
+    press: "薫志堂",
+    romanPress: "Kunshidō",
+    callNumber: "特59-56",
 };
 // These figure names use the corresponding astronomical senses in JMdict.
 export const SKY_READINGS = {
-  sun: ["太陽", "たいよう"],
-  moon: ["月", "つき"],
-  mars: ["火星", "かせい"],
-  mercury: ["水星", "すいせい"],
-  jupiter: ["木星", "もくせい"],
-  venus: ["金星", "きんせい"],
-  saturn: ["土星", "どせい"],
-  "orion-belt": ["三つ星", "みつぼし"],
-  "big-dipper": ["北斗七星", "ほくとしちせい"],
+    sun: ["太陽", "たいよう"],
+    moon: ["月", "つき"],
+    mars: ["火星", "かせい"],
+    mercury: ["水星", "すいせい"],
+    jupiter: ["木星", "もくせい"],
+    venus: ["金星", "きんせい"],
+    saturn: ["土星", "どせい"],
+    "orion-belt": ["三つ星", "みつぼし"],
+    "big-dipper": ["北斗七星", "ほくとしちせい"],
 };
 export const TITLE_BAR = "｜";
 export const ORIGIN = "https://hyakumon.com";

@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import catalogue from "../concepts/2/catalogue.js";
-import { crestAt, crestPath, ORIGIN } from "../concepts/2/names.js";
-import { searchPath } from "../concepts/2/search.js";
+import { crestAt, crestPath, ORIGIN, searchPath } from "../concepts/2/names.js";
 
 const read = (path) => readFileSync(new URL(`../public${path}`, import.meta.url), "utf8");
 const sitemap = read("/sitemap.xml");

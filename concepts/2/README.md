@@ -8,13 +8,15 @@ python3 -m http.server 8478 --directory /Users/john/Projects/hyakumon/concepts/2
 
 Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `npm ci --prefix scripts`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
 
+The gallery source is in `src/concepts/2/`. Run `npm run --prefix scripts build` from the checkout root to emit the modules at their existing URLs in `concepts/2/`, including after regenerating data. The release copies the compiled modules and assembles the static pages in `public/`.
+
 ## The building
 
 [The museum plan](../../docs/building.md) describes the geometry, expansion stages and collection coverage. The directory's sign lists the floor of every gallery. The room controls link to the same room on `/building` and back. The walk follows the doors and corridors in the plan. Floor changes use the lifts, or the Tower stairs between its floors.
 
 ## Works in a sandboxed frame
 
-- Nothing is fetched. The catalogue is a module (`catalogue.js`), not a JSON request.
+- Nothing is fetched. The catalogue is a module (`catalogue.ts`), not a JSON request.
 - No `<img>` has a remote source. Every crest, large or small, is inline SVG from the package's own modules on jsDelivr, imported when it comes into view. A small mark is an empty ring until its module arrives, and stays one if it never does.
 - Full screen, downloads, `localStorage` and the address bar are each tried and may be refused; the page carries on.
 
@@ -37,13 +39,13 @@ A pressed button gives the focus back at once, and any touch gives the frame the
 
 1. **Keyboard through the doors.** As in the table above.
 2. **Looking up is the room's visual index.** Drag the view down, press ↑, or push the wheel away: the camera tilts to the ceiling and the room opens as tiles. Every work is a tile with its number and name, in the room's order, under the room's name; the one you came from is outlined in red and marked. A click on a tile brings you back down, face-on to that work. The small grid button at the right edge does the same. There is no separate ceiling surprise.
-3. **Drawing timing.** The rub-out of the guide lines is not changed from the site: the package is getting an option for it. `GUIDE_FADE_SECONDS = 1.4` is in `core.js`, and is passed to `animatedSvg` in `Player.play` once that option exists. What the site does do: a finished crest fades out over 0.9 s before it is drawn again, instead of vanishing, and a repeating drawing rests 4.2 s between rounds.
+3. **Drawing timing.** The rub-out of the guide lines is not changed from the site: the package is getting an option for it. `GUIDE_FADE_SECONDS = 1.4` is in `core.ts`, and is passed to `animatedSvg` in `Player.play` once that option exists. What the site does do: a finished crest fades out over 0.9 s before it is drawn again, instead of vanishing, and a repeating drawing rests 4.2 s between rounds.
 4. **A click mid-draw finishes the crest.** It never starts it over. Only ↻ (or R) replays. The "start drawing" setting now reads "When I face it" or "When I press ↻".
 5. **The name zooms in; full screen.** Clicking the work's name in the strip steps up face-on. The small corner button at the top right (or F) shows the crest as large as the screen and draws it there. It asks the browser for real full screen and, when that is refused, the page-filling view is already showing.
 6. **Directory rows.** A row is one target: a click, a double click or Enter anywhere on it goes there.
 7. **No broken images.** See "Works in a sandboxed frame".
 8. **Directory as a museum sign.** Two views, with the sign first. The **sign** is the board at a museum entrance: each wing with its big number, its name and its range of gallery numbers, and every gallery as a numbered line; a red dot legend and a black bar mark where you are. Below the seven wings are the Tower, the Hall of Samurai and your crest book. The **list** is the earlier register, one wing at a time, with a crest mark on each row. I kept both because they answer different questions: the sign shows the whole building on one board, the list shows what each family looks like. Search works in either and gives crest rows.
-9. **Likes.** A quiet heart on each work. Your own like is kept in this browser and shown as a filled heart. No number is shown, because there is none. `likes` in `core.js` is the whole hook: `readRoom(ids)` is the one read when a gallery is entered and fills `likes.counts`; `write(id, liked)` is the one write on a click. The heart shows a count as soon as `counts` has one. Nothing polls.
+9. **Likes.** A quiet heart on each work. Your own like is kept in this browser and shown as a filled heart. No number is shown, because there is none. `likes` in `core.ts` is the whole hook: `readRoom(ids)` is the one read when a gallery is entered and fills `likes.counts`; `write(id, liked)` is the one write on a click. The heart shows a count as soon as `counts` has one. Nothing polls.
 10. **Room overview.** Note 2.
 
 ## The crest book 紋帳
@@ -54,7 +56,7 @@ Favourites are a place, separate from likes: a ribbon on each work keeps it in y
 - Keeping a crest shows a short line ("Kept in your crest book") and the "My book" button turns red for a moment, with the new count.
 - It opens from the top bar and from the directory sign.
 - **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is how John wants it arranged; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
-- **Storage:** `localStorage` key `hyakumon.book`, one array, oldest first, of `{ id, at }` (crest id, ISO time). **Sync plugs in at `book` in `core.js`** and nowhere else: after sign-in, merge the server's list by id, and send each `toggle` as one write.
+- **Storage:** `localStorage` key `hyakumon.book`, one array, oldest first, of `{ id, at }` (crest id, ISO time). **Sync plugs in at `book` in `core.ts`** and nowhere else: after sign-in, merge the server's list by id, and send each `toggle` as one write.
 
 ## A crest's own poster
 
@@ -89,7 +91,7 @@ From a work (the camera in the strip) and from a poster. Everything is drawn on 
 
 - **The number.** The entrance poster and every crest's poster set the crest's catalogue number as a large numeral (`№ 087`), with its id and its gallery code small beside it. It is the crest's `no` in the package manifest. It changes with the crest, and riffles with the shuffle. The manifest's numbers run from 1 to 915 with one number unused, so the range in the top rule is worked out from the data and reads `№ 001 — 915`.
 - **Complexity.** One small line under the number: the package's `stats.score` as an integer with thousands separators, the rank among all crests (most complex is 1st; equal scores share a rank), and a thin bar that is the package's own `meter` (0 to 100). No top score is written anywhere; a five-digit score fits. It is also in the poster view and in the crest book's entries. **On a wall label it is quieter:** at rest only the thin meter and a tiny score, under the name; stepping up close to the work, or clicking the label (which brings it to the middle of the screen), opens one line that never wraps (`Complexity 複雑さ 46 · 741 / 914`). In the tower that line is always open. The Hall of Samurai's labels do not carry it, to leave room for the house and its notes.
-- Score, meter and number are in `catalogue.js` (values five to seven of each crest); the rank is worked out in `loadCatalogue`.
+- Score, meter and number are in `catalogue.ts` (values five to seven of each crest); the rank is worked out in `loadCatalogue`.
 
 ## Credits and Other works
 
@@ -97,7 +99,7 @@ Two pages set as museum wall text, opened from the entrance poster's top rule, f
 
 - **Credits クレジット.** Concept and site by John Morris; the package, its licence and its three links; the source book, with the title, editor, publisher, year, NDL permalink, call number and rights line copied from the package's `NOTICE.md`; and a line that the fonts are the device's own.
 - **Other works ほかの作品.** The collection index groups public repositories by subject and counts the entries in the catalogue. Exhibits show their names, descriptions and relevant links.
-  - `scripts/make-works.mjs` writes `works.js` from the repository list and the npm registry search response. The page imports the catalogue as a module.
+  - `scripts/make-works.mjs` writes `works.ts` from the repository list and the npm registry search response. The page imports the catalogue as a module.
   - The release checks the published npm scope and the Demo links. The catalogue marks apps outside npm with `nonNpm`.
   - `itsutsu.com` and `sumilabu.com` are added as live sites. **I could not check that sumilabu.com is public**; its repository is.
   - Seven repositories have no description (fuda-cards, meigen-sports, koyomi-calendars, hoshi-stars, hako-devices, kinshu, itsutsu) and show none. `kinshu` and `sumilabu` are given no Japanese word because I was not sure of one.
@@ -120,7 +122,7 @@ One crest drawing itself, and nothing else on the page. When it is finished it r
 
 ## The moment before a drawing
 
-Every drawing now begins with about 0.7 s of anticipation: one faint ring opens from the centre of the sheet while whatever is on the paper fades. It applies to arriving face-on, ↻, the full-screen and poster views, and the sun after the shuffle lands, because it lives in `Player.play` (`ANTICIPATION` in `core.js`). A click during it starts the drawing at once; it cannot stack, because each `play` ends the one before. Under reduced motion there is no ring and no wait. It uses only transform and opacity.
+Every drawing now begins with about 0.7 s of anticipation: one faint ring opens from the centre of the sheet while whatever is on the paper fades. It applies to arriving face-on, ↻, the full-screen and poster views, and the sun after the shuffle lands, because it lives in `Player.play` (`ANTICIPATION` in `core.ts`). A click during it starts the drawing at once; it cannot stack, because each `play` ends the one before. Under reduced motion there is no ring and no wait. It uses only transform and opacity.
 
 ## The shuffle in the sun
 
@@ -136,7 +138,7 @@ About once a minute, while the entrance is showing, the tab is visible and nobod
 The Golden Corridor's look lives on as a period room inside the museum. After the Hall of Samurai there is one white gallery with a small gold-and-lacquer building standing against its far wall: an eave, a name board, two gold sliding doors between two round windows, a wooden deck. Walk up, and the doors slide apart.
 
 - **Inside:** three gold rooms in the Golden Corridor's manner (gold-leaf walls with black lacquer posts and beams, a coffered ceiling, a board floor), with crests hung as scrolls on green brocade. In the middle of each room's far wall is the **round window, 丸窓, with a crest drawing itself**.
-- **What hangs there:** the 24 motifs with the most versions in the crest books, each in its plain form, the most-drawn first (chrysanthemum, flower lozenge, lozenge, clove, knot-eye, paulownia and so on). The most-drawn of each eight is in the round window. The tower holds the hardest crests and the hall the famous houses; the pavilion holds the classics. The list is worked out in `main.js` from the catalogue, not typed.
+- **What hangs there:** the 24 motifs with the most versions in the crest books, each in its plain form, the most-drawn first (chrysanthemum, flower lozenge, lozenge, clove, knot-eye, paulownia and so on). The most-drawn of each eight is in the round window. The tower holds the hardest crests and the hall the famous houses; the pavilion holds the classics. The list is worked out in `main.ts` from the catalogue, not typed.
 - **Coming out:** the doorway at each end of the three rooms is signed "Way out, to the white gallery", and leads back to the white gallery, facing the pavilion.
 - **Getting there:** the directory sign has it as its own wing (from outside, and each room inside); it is the gallery after the Hall of Samurai, so the doors and the keys reach it; `#pavilion` and `#pavilion/1` are its addresses. It is not linked from the entrance poster.
 - **Ported from concept 1:** the gold-leaf and speck textures, the wall, floor and ceiling, the scroll mounting, the sliding doors and the round window. It is all in this app's `style.css`; concept 1's files are not loaded.
@@ -146,7 +148,7 @@ The Golden Corridor's look lives on as a period room inside the museum. After th
 
 Ten floors of ten works, after the last family gallery. Each floor is harder than the one below.
 
-- **The rule**, in `scripts/make-halls.mjs`: the most complex crest (`stats.score`) of each motif family, the 100 highest of those, lowest on floor 1. The list is written to `halls.js` by the script from the published manifest 0.37.0 and is not typed by hand.
+- **The rule**, in `scripts/make-halls.mjs`: the most complex crest (`stats.score`) of each motif family, the 100 highest of those, lowest on floor 1. The list is written to `halls.ts` by the script from the published manifest 0.37.0 and is not typed by hand.
 - **Look-alikes:** I looked at all 100 together. With one crest per family, no two are near-identical, so **no swaps were made**.
 - **Climbing:** the doorways are stairs. Going through, the view rises (or sinks) as the light closes, and you arrive from below (or above). The floor number is painted large on the floor, and is on the sign over the stairs.
 - **Labels:** floor and number, name, the complexity line (score, rank, meter), and the counts of arcs, circles, lines and compass widths.
@@ -176,16 +178,18 @@ After the tower: seven rooms, a little more formal (a dark rail on the walls, a 
 
 ## Files
 
+The module sources below are in `src/concepts/2/`. The scripts are in `concepts/2/scripts/`.
+
 | File | Holds |
 | --- | --- |
-| `main.js` | The rooms, the camera moves, the keys, the overview, full screen, the book, the entrance |
-| `core.js` | The package, the player, likes, the book's store, the directory, the camera |
-| `poster.js` | The poster view, the photographs and the wallpapers |
-| `halls.js`, `scripts/make-halls.mjs` | The tower's 100 and the houses, and the script that writes them |
-| `pages.js`, `works.js`, `scripts/make-works.mjs` | The credits and Other works pages, the list of works, and the script that writes it |
-| `catalogue.js` | Chapters, families and, for each crest, its names, number, score and meter from the manifest |
-| `i18n/` | `languages.js` (the eight registered languages, two on), `index.js` (`t`, `setLang`, `describe`), one file of phrases per language (`en.js`, `ja.js`), `pseudo.js` (a long-text test language, not released) |
-| `picker.js`, `store.js`, `names.js`, `plan.js` | The language chooser; the one record of a visitor's choices; the names and kanji marks that are the same in every language; how the Samurai houses are split between rooms |
+| `main.ts` | The rooms, the camera moves, the keys, the overview, full screen, the book, the entrance |
+| `core.ts` | The package, the player, likes, the book's store, the directory, the camera |
+| `poster.ts` | The poster view, the photographs and the wallpapers |
+| `halls.ts`, `scripts/make-halls.mjs` | The tower's 100 and the houses, and the script that writes them |
+| `pages.ts`, `works.ts`, `scripts/make-works.mjs` | The credits and Other works pages, the list of works, and the script that writes it |
+| `catalogue.ts` | Chapters, families and, for each crest, its names, number, score and meter from the manifest |
+| `i18n/` | `languages.ts` (the eight registered languages, two on), `index.ts` (`t`, `setLang`, `describe`), one file of phrases per language (`en.ts`, `ja.ts`), `pseudo.ts` (a long-text test language, not released) |
+| `picker.ts`, `store.ts`, `names.ts`, `plan.ts` | The language chooser; the one record of a visitor's choices; the names and kanji marks that are the same in every language; how the Samurai houses are split between rooms |
 | `scripts/check-i18n.mjs` | Fails on a gap in a language or a string left in the code; run by `scripts/release.py` |
 
 ## Not done, or not checked

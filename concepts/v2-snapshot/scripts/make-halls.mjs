@@ -1,4 +1,4 @@
-// Writes halls.js: the Tower of Complexity's 100 crests and the Hall of Samurai's houses.
+// Writes src/concepts/v2-snapshot/halls.ts: the Tower of Complexity's 100 crests and the Hall of Samurai's houses.
 // Both come from the published manifest of @johnmorrisdotca/kamon-crests and are never typed by hand.
 //   node scripts/make-halls.mjs
 import { writeFileSync } from "node:fs";
@@ -34,7 +34,7 @@ for (const c of crests)
     houses.set(h.ja, house);
   }
 
-writeFileSync(new URL("../halls.js", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${VERSION}. Do not edit by hand.\nexport const TOWER = ${JSON.stringify(tower)};\nexport const HOUSES = ${JSON.stringify([...houses.values()])};\nexport const LEFT_OUT = ${JSON.stringify([...leftOut.values()])};\n`);
+writeFileSync(new URL("../../../src/concepts/v2-snapshot/halls.ts", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${VERSION}. Do not edit by hand.\nimport type { House, Name, TowerCrest } from "../2/catalogue-data.js";\nexport const TOWER: TowerCrest[] = ${JSON.stringify(tower)};\nexport const HOUSES: House[] = ${JSON.stringify([...houses.values()])};\nexport const LEFT_OUT: Name[] = ${JSON.stringify([...leftOut.values()])};\n`);
 console.log(`${tower.length} tower crests, scores ${tower[0].score} to ${tower.at(-1).score}`);
 console.log(`${houses.size} houses:`, [...houses.values()].map((h) => `${h.en} ${h.ja} (${h.crests.length})`).join(", "));
 console.log(`left out:`, [...leftOut.values()].map((h) => `${h.en} ${h.ja}`).join(", "));
