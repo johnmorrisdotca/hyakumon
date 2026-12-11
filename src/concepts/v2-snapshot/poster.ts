@@ -2,6 +2,8 @@
 // Images are drawn on a canvas in the browser from the package's own SVG. Nothing is sent anywhere.
 import { CDN, Player, bi, esc, pad } from "./core.js";
 
+import type { Catalogue, Settings } from "./core.js";
+
 const GOTHIC = `"Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Arial, sans-serif`;
 const RED = "#d3281d", BLACK = "#141414", SHEET = "#f1eee7";
 const framed = (() => {
@@ -13,31 +15,35 @@ const framed = (() => {
 })();
 
 /** How a name is set on the poster: one line up to three characters, then two lines, then three; the size follows. */
-export function titleLines(name) {
+export function titleLines(name: string) {
   const chars = [...name];
   const count = chars.length <= 3 ? 1 : chars.length <= 8 ? 2 : 3;
   const per = Math.ceil(chars.length / count);
   return Array.from({ length: count }, (_, i) => chars.slice(i * per, (i + 1) * per).join("")).filter(Boolean);
 }
 
-export function mountPoster(root, dialog, { cat, settings, onWall }) {
-  const facts = (id) => {
-    const family = cat.family[cat.familyOf[id]];
-    return { id, ...cat.name(id), family, chapter: cat.chapter[family.chapter], code: `${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)}` };
+export function mountPoster(root: HTMLElement, dialog: HTMLDialogElement, { cat, settings, onWall }: { cat: Catalogue; settings: Settings; onWall: (id: string) => void }) {
+  const facts = (id: string) => {
+    const family = cat.family[cat.familyOf[id]!]!;
+    return { id, ...cat.name(id), family, chapter: cat.chapter[family.chapter]!, code: `${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)}` };
   };
-  const svgOf = (id) => import(/* @vite-ignore */ `${CDN}crests/${id}.js`).then((module) => module.default);
-  const picture = (svg, color, size) =>
-    new Promise((done, fail) => {
+  type Facts = ReturnType<typeof facts>;
+  const svgOf = (id: string) => import(/* @vite-ignore */ `${CDN}crests/${id}.js`).then(({ default: svg }: { default: unknown }) => {
+    if (typeof svg !== "string") throw new Error("The crest has no drawing");
+    return svg;
+  });
+  const picture = (svg: string, color: string, size: number) =>
+    new Promise<HTMLImageElement>((done, fail) => {
       const image = new Image();
       image.onload = () => done(image);
       image.onerror = () => fail(new Error("the crest could not be drawn"));
       image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/currentColor/g, color).replace("<svg ", `<svg width="${size}" height="${size}" `));
     });
-  const canvasOf = (w, h) => {
+  const canvasOf = (w: number, h: number) => {
     const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
-    return [canvas, canvas.getContext("2d")];
+    return [canvas, canvas.getContext("2d")!] as const;
   };
-  const text = (ctx, string, x, y, font, color = BLACK, spacing = 0, align = "left") => {
+  const text = (ctx: CanvasRenderingContext2D, string: string, x: number, y: number, font: string, color = BLACK, spacing = 0, align: CanvasTextAlign = "left") => {
     ctx.font = font;
     ctx.fillStyle = color;
     ctx.textAlign = align;
@@ -47,12 +53,12 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
 
   // ----- the three files -----
 
-  async function crestPng(f) {
+  async function crestPng(f: Facts) {
     const [canvas, ctx] = canvasOf(2048, 2048);
     ctx.drawImage(await picture(await svgOf(f.id), BLACK, 2048), 0, 0, 2048, 2048);
     return canvas;
   }
-  async function framedPng(f) {
+  async function framedPng(f: Facts) {
     const [canvas, ctx] = canvasOf(2000, 2300);
     const wall = ctx.createLinearGradient(0, 0, 0, 2300);
     wall.addColorStop(0, "#fbfaf8");
@@ -82,7 +88,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
     text(ctx, "hyakumon.com", 1750, 2104, `700 28px ${GOTHIC}`, RED, 5, "right");
     return canvas;
   }
-  async function posterPng(f) {
+  async function posterPng(f: Facts) {
     const W = 2400, H = 1500, [canvas, ctx] = canvasOf(W, H);
     ctx.fillStyle = SHEET;
     ctx.fillRect(0, 0, W, H);
@@ -108,7 +114,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
     text(ctx, f.en.toUpperCase(), 70, 1218, `700 24px ${GOTHIC}`, BLACK, 12);
     ctx.fillStyle = BLACK;
     ctx.fillRect(66, 1290, 900, 5);
-    [[f.code, "NUMBER 番号"], [f.family.ja, `FAMILY ${f.family.en.toUpperCase()}`], [String(f.chapter.no), `WING ${f.chapter.ja}`]].reduce((x, [big, small]) => {
+    ([[f.code, "NUMBER 番号"], [f.family.ja, `FAMILY ${f.family.en.toUpperCase()}`], [String(f.chapter.no), `WING ${f.chapter.ja}`]] as const).reduce((x, [big, small]) => {
       text(ctx, big, x, 1384, `800 70px ${GOTHIC}`, BLACK, -1);
       const w = ctx.measureText(big).width;
       text(ctx, small, x, 1426, `600 18px ${GOTHIC}`, BLACK, 3);
@@ -121,8 +127,8 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
 
   // ----- saving -----
 
-  const say = (html) => (dialog.querySelector(".photo-said").innerHTML = html);
-  function save(blob, name) {
+  const say = (html: string) => (dialog.querySelector(".photo-said")!.innerHTML = html);
+  function save(blob: Blob, name: string) {
     const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
     document.body.append(link);
     link.click();
@@ -133,13 +139,13 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
         (framed ? `<br />` + bi("If nothing was saved, this preview blocks downloads. It works on hyakumon.com.", "保存されないときは、このプレビューでは保存できません。hyakumon.com でお試しください。") : ""),
     );
   }
-  async function take(kind) {
-    const f = facts(dialog.dataset.crest);
+  async function take(kind: string) {
+    const f = facts(dialog.dataset.crest!);
     say(bi("Making the picture…", "画像を作っています…"));
     try {
       if (kind === "svg") return save(new Blob([await svgOf(f.id)], { type: "image/svg+xml" }), `${f.id}.svg`);
       const canvas = await (kind === "crest" ? crestPng(f) : dialog.dataset.mode === "poster" ? posterPng(f) : framedPng(f));
-      const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
       if (!blob) throw new Error("no image");
       save(blob, kind === "crest" ? `${f.id}.png` : `${f.id}-${dialog.dataset.mode === "poster" ? "poster" : "framed"}.png`);
     } catch {
@@ -148,7 +154,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
   }
   // ----- wallpapers: drawn on this device, at the size asked for, one at a time -----
 
-  const SIZES = [
+  const SIZES: [string, string, string, () => [number, number]][] = [
     ["screen", "Fit this screen", "この画面に合わせる", () => [Math.round(screen.width * devicePixelRatio), Math.round(screen.height * devicePixelRatio)]],
     ["iphone", "iPhone 1290 × 2796", "", () => [1290, 2796]],
     ["iphone-small", "iPhone 1179 × 2556", "", () => [1179, 2556]],
@@ -158,10 +164,10 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
     ["4k", "4K 3840 × 2160", "", () => [3840, 2160]],
     ["5k", "5K 5120 × 2880", "", () => [5120, 2880]],
   ];
-  const STYLES = [["poster", "Poster", "ポスター"], ["paper", "Crest on paper", "紙に紋"], ["dark", "Dark", "黒地"]];
+  const STYLES = [["poster", "Poster", "ポスター"], ["paper", "Crest on paper", "紙に紋"], ["dark", "Dark", "黒地"]] as const;
 
   /** One wallpaper, at any size. On a phone the crest sits below the clock and above the home bar; on a desktop, clear of the menu bar and the Dock. */
-  async function wallpaper(ctx, w, h, style, f) {
+  async function wallpaper(ctx: CanvasRenderingContext2D, w: number, h: number, style: string, f: Facts) {
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--ink").trim() || BLACK, paper = css.getPropertyValue("--paper").trim() || "#fbfaf7";
     const tall = h > w, u = Math.min(w, h);
@@ -200,33 +206,33 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
     text(ctx, "hyakumon.com", cx, cy + size / 2 + u * 0.115, `600 ${u * 0.014}px ${GOTHIC}`, dark ? "rgba(243,239,230,.4)" : RED, u * 0.004, "center");
   }
   const chosen = () => {
-    const [key, , , size] = SIZES.find((s) => s[0] === dialog.querySelector(".wp-size").value);
-    return { key, size: size(), style: dialog.querySelector(".wp-styles [aria-pressed=true]").dataset.style };
+    const [key, , , size] = SIZES.find((s) => s[0] === dialog.querySelector<HTMLSelectElement>(".wp-size")!.value)!;
+    return { key, size: size(), style: dialog.querySelector<HTMLButtonElement>(".wp-styles [aria-pressed=true]")!.dataset.style! };
   };
   async function preview() {
     const { size: [w, h], style } = chosen();
     const k = Math.min(300 / w, 230 / h) * 2;
-    const canvas = dialog.querySelector(".wp-preview");
+    const canvas = dialog.querySelector<HTMLCanvasElement>(".wp-preview")!;
     canvas.width = Math.round(w * k);
     canvas.height = Math.round(h * k);
     canvas.style.width = canvas.width / 2 + "px";
     canvas.style.height = canvas.height / 2 + "px";
-    dialog.querySelector(".wp-dims").textContent = `${w} × ${h}`;
+    dialog.querySelector(".wp-dims")!.textContent = `${w} × ${h}`;
     try {
-      await wallpaper(canvas.getContext("2d"), canvas.width, canvas.height, style, facts(dialog.dataset.crest));
+      await wallpaper(canvas.getContext("2d")!, canvas.width, canvas.height, style, facts(dialog.dataset.crest!));
     } catch {
       /* the preview is only a preview */
     }
   }
   async function saveWallpaper() {
-    const f = facts(dialog.dataset.crest);
+    const f = facts(dialog.dataset.crest!);
     const { key, size: [w, h], style } = chosen();
     say(bi("Preparing your wallpaper…", "壁紙を用意しています…"));
     await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30)));
     const [canvas, ctx] = canvasOf(w, h);
     try {
       await wallpaper(ctx, w, h, style, f);
-      const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
       if (!blob) throw new Error("no image");
       save(blob, `${f.id}-${key}.png`);
     } catch {
@@ -237,19 +243,20 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
   }
 
   dialog.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
     if (event.target === dialog || event.target.closest(".photo-close")) return dialog.close();
-    const choice = event.target.closest("[data-kind]");
-    if (choice) return take(choice.dataset.kind);
-    const style = event.target.closest("[data-style]");
+    const choice = event.target.closest<HTMLButtonElement>("[data-kind]");
+    if (choice?.dataset.kind) return take(choice.dataset.kind);
+    const style = event.target.closest<HTMLButtonElement>("[data-style]");
     if (style) {
       for (const b of dialog.querySelectorAll("[data-style]")) b.setAttribute("aria-pressed", String(b === style));
       return preview();
     }
     if (event.target.closest(".wp-save")) saveWallpaper();
   });
-  dialog.addEventListener("change", (event) => event.target.matches(".wp-size") && preview());
+  dialog.addEventListener("change", (event) => event.target instanceof HTMLSelectElement && event.target.matches(".wp-size") && preview());
   /** `mode` is "work" (the crest as it hangs, framed) or "poster". */
-  function photo(id, mode) {
+  function photo(id: string, mode: "poster" | "work") {
     const f = facts(id);
     dialog.dataset.crest = id;
     dialog.dataset.mode = mode;
@@ -276,8 +283,8 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
 
   // ----- the poster view -----
 
-  let player = null, back = null, current = null;
-  function open(id, { label, onBack }) {
+  let player: Player | null = null, back: (() => void) | undefined, current: string | null = null;
+  function open(id: string, { label, onBack }: { label: string; onBack?: () => void }) {
     const f = facts(id);
     current = id;
     back = onBack;
@@ -302,7 +309,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
       </div>
     </div>`;
     root.hidden = false;
-    player = new Player(root.querySelector(".crest"), id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) }, (caption) => {
+    player = new Player(root.querySelector<HTMLDivElement>(".crest")!, id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) }, (caption) => {
       const note = root.querySelector(".p-note");
       if (note && caption) note.innerHTML = `<span>${esc(caption.en)}</span><span lang="ja">${esc(caption.ja)}</span>`;
     });
@@ -317,10 +324,11 @@ export function mountPoster(root, dialog, { cat, settings, onWall }) {
     return true;
   }
   root.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || !current) return;
+    const id = current;
     if (event.target.closest(".p-back")) close();
     else if (event.target.closest(".p-photo")) photo(current, "poster");
     else if (event.target.closest(".p-wall")) {
-      const id = current;
       close(false);
       onWall(id);
     }
