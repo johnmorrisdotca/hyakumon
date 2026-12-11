@@ -1,6 +1,7 @@
 // Names and marks that are the same in every language, and the permanent addresses of the crests.
 import catalogue from "./catalogue.js";
 const crestByNumber = new Map(Object.entries(catalogue.crests).map(([id, crest]) => [String(crest[4]), id]));
+export const searchPath = (query) => query ? `/search?${new URLSearchParams({ q: query })}` : "/search";
 export const crestPath = (id) => `/mon/${catalogue.crests[id][4]}/${id}`;
 export function crestAt(pathname) {
     const match = /^\/mon\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);

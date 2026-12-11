@@ -2,6 +2,7 @@
 import catalogue from "./catalogue.js";
 
 const crestByNumber = new Map(Object.entries(catalogue.crests).map(([id, crest]) => [String(crest[4]), id]));
+export const searchPath = (query: string | null | undefined) => query ? `/search?${new URLSearchParams({ q: query })}` : "/search";
 export const crestPath = (id: string) => `/mon/${catalogue.crests[id]![4]}/${id}`;
 export function crestAt(pathname: string) {
   const match = /^\/mon\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);

@@ -16,7 +16,8 @@
       "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@0.37.0/dist/*": ["./scripts/node_modules/kamon-crests-legacy/dist/*"],
       "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/*": ["./scripts/node_modules/@johnmorrisdotca/kazoku-ui/dist/*"],
       "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/*": ["./scripts/node_modules/@johnmorrisdotca/jisho/dist/*"],
-      "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/koyomi-calendars@0.4.1/dist/*": ["./scripts/node_modules/@johnmorrisdotca/koyomi-calendars/dist/*"]
+      "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/koyomi-calendars@0.4.1/dist/*": ["./scripts/node_modules/@johnmorrisdotca/koyomi-calendars/dist/*"],
+      "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/nanori@0.2.0/dist/*": ["./scripts/node_modules/@johnmorrisdotca/nanori/dist/*"]
     }
   },
   "include": ["src/**/*.ts"],

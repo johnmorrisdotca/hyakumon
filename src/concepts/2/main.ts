@@ -8,8 +8,7 @@ import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
 import { fillKeptDays } from "./calendar.js";
-import { BRAND, BRAND_READING, crestAt, crestPath, MARKS } from "./names.js";
-import { searchPath } from "./search.js";
+import { BRAND, BRAND_READING, crestAt, crestPath, MARKS, searchPath } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
 
