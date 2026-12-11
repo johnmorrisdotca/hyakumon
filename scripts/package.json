@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Packages used by the site build scripts.",
   "scripts": {
-    "build": "tsc --project ../tsconfig.json",
-    "typecheck": "tsc --project ../tsconfig.json --noEmit"
+    "build": "tsc --project ../tsconfig.json && tsc --project ../tsconfig.data.json",
+    "typecheck": "tsc --project ../tsconfig.json --noEmit && tsc --project ../tsconfig.data.json --noEmit"
   },
   "devDependencies": {
     "@johnmorrisdotca/chizu": "2.1.3",

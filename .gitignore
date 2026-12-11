@@ -4,3 +4,5 @@ node_modules/
 public/mon/
 public/og/
 concepts/**/*.js
+/scripts/make-kanji.mjs
+/scripts/make-sky.mjs
