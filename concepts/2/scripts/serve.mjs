@@ -38,7 +38,7 @@ export function serve(dir, port) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.argv[2]);
-  if (!port) throw new Error("name the port: node serve.mjs 8930");
+  if (!port) throw new Error("name the port: node serve.mjs 8480");
   const dir = path.resolve(process.argv[3] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../public"));
   await serve(dir, port);
   console.log(`http://localhost:${port}  (${dir})`);

@@ -2,7 +2,7 @@
 // Each is the site's own poster, in its clean "card" layout (/?card=<id>), photographed in a headless browser and shrunk to a palette PNG.
 //   node concepts/2/scripts/make-og-images.mjs [--force] [--only id,id] [--jobs 4]
 // A picture that already exists is skipped unless --force is given. Run scripts/release.py first so public/ is current.
-// The browser comes from PLAYWRIGHT (the path of @playwright/test's index.mjs); the server takes the first free port from 8930 to 8949.
+// The browser comes from PLAYWRIGHT (the path of @playwright/test's index.mjs); the server takes the first free port from 8480 to 8499.
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,9 +28,9 @@ const todo = wanted.filter((id) => force || !existsSync(path.join(outDir, `${id}
 console.log(`${ids.length} crests, ${todo.length} pictures to make${todo.length ? "" : " (all there; --force makes them again)"}`);
 if (!todo.length) process.exit(0);
 
-let server = null, port = 8930;
-for (; port <= 8949 && !server; port++) server = await serve(publicDir, port).catch(() => null);
-if (!server) throw new Error("no free port from 8930 to 8949");
+let server = null, port = 8480;
+for (; port <= 8499 && !server; port++) server = await serve(publicDir, port).catch(() => null);
+if (!server) throw new Error("no free port from 8480 to 8499");
 port--;
 const browser = await chromium.launch();
 const failed = [];

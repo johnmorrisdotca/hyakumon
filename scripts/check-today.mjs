@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "../concepts/2/scripts/serve.mjs";
 
 const port = Number(process.argv[2]);
-if (![8941, 8942].includes(port)) throw new Error("Name port 8941 or 8942");
+if (![8491, 8492].includes(port)) throw new Error("Name port 8491 or 8492");
 if (!process.env.BROWSER_MODULE) throw new Error("Set BROWSER_MODULE to the local browser test module");
 if (spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]).status !== 1) throw new Error(`Could not confirm port ${port} is free`);
 const { chromium } = await import(pathToFileURL(process.env.BROWSER_MODULE));
