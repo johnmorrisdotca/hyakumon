@@ -3,57 +3,63 @@
 import { esc, ruby } from "./core.js";
 import { lang, t } from "./i18n/index.js";
 import { openPanel } from "./panel.js";
-
 const STROKES = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/strokes.js";
 const HAN = /\p{Script=Han}/u;
-
 export async function openKanjiPanel({ ja: name, reading }) {
-  const chars = [...new Set([...name].filter((c) => HAN.test(c)))];
-  if (!chars.length) return;
-  const { default: data } = await import("./data/kanji.js");
-  let strokes = null, table = null;
-  const loading = import(/* @vite-ignore */ STROKES).then(async (module) => {
-    strokes = module;
-    table = await module.loadStrokes(chars.join(""));
-  }).catch(() => null);
-
-  const meaningsOf = (k) => {
-    const note = data.overrides.find(([kanji, words]) => kanji === k && words.some((w) => name.includes(w)));
-    const code = lang() === "fr" ? 1 : lang() === "en" ? 0 : -1;
-    if (code < 0) return { list: [], here: false };
-    if (note) return { list: note[2 + code], here: true };
-    return { list: data.kanji[k]?.[3 + code] ?? [], here: false };
-  };
-  const row = (key, value) => (value ? `<div><dt>${t(key)}</dt><dd>${value}</dd></div>` : "");
-  const detail = (k) => {
-    const d = data.kanji[k];
-    const { list, here } = meaningsOf(k);
-    const facts = d
-      ? `<dl>${row("kanji.on", d[1].map((r) => `<span lang="ja">${esc(r)}</span>`).join(" "))}${row("kanji.kun", d[2].map((r) => `<span lang="ja">${esc(r)}</span>`).join(" "))}${row(here ? "kanji.inName" : "kanji.meaning", list.map(esc).join("; "))}</dl><p class="kj-count">${t("kanji.strokes", { n: d[0] })}</p>`
-      : `<p>${t("kanji.noData")}</p>`;
-    return `<div class="kj-draw"></div><div class="kj-facts">${facts}</div>`;
-  };
-
-  const dialog = openPanel("kanji-panel", `<h2><span lang="ja">${ruby(name, reading)}</span><small>${t("kanji.title")}</small></h2>`,
-    `<div class="kj-chips" role="group" aria-label="${esc(t("kanji.pick"))}">${chars.map((k, i) => `<button type="button" lang="ja" data-k="${k}" aria-pressed="${i === 0}">${esc(k)}</button>`).join("")}</div><div class="kj-detail"></div><p class="info-credit">${t("kanji.credit")}</p>`);
-  const box = dialog.querySelector(".kj-detail");
-  let chosen = chars[0];
-  async function draw() {
-    const holder = box.querySelector(".kj-draw");
-    await loading;
-    if (!holder.isConnected) return;
-    const paths = strokes && table ? strokes.strokesOf(table, chosen) : [];
-    holder.innerHTML = paths.length
-      ? `${strokes.strokeOrderSvg(paths, { size: 180, numbers: true, strokeMs: 450, color: "#141414", label: t("kanji.strokeLabel", { kanji: chosen }) })}<button type="button" class="kj-again">${t("kanji.replay")}</button>`
-      : `<p class="kj-none">${t("kanji.noStrokes")}</p>`;
-  }
-  const show = (k) => {
-    chosen = k;
-    for (const b of dialog.querySelectorAll(".kj-chips button")) b.setAttribute("aria-pressed", String(b.dataset.k === k));
-    box.innerHTML = detail(k);
-    draw();
-  };
-  dialog.querySelector(".kj-chips").addEventListener("click", (event) => event.target.closest("[data-k]") && show(event.target.closest("[data-k]").dataset.k));
-  box.addEventListener("click", (event) => event.target.closest(".kj-again") && draw());
-  show(chosen);
+    const chars = [...new Set([...name].filter((c) => HAN.test(c)))];
+    const first = chars[0];
+    if (!first)
+        return;
+    const { default: data } = await import("./data/kanji.js");
+    let strokes = null;
+    let table = null;
+    const loading = import(/* @vite-ignore */ STROKES).then(async (module) => {
+        strokes = module;
+        table = await module.loadStrokes(chars.join(""));
+    }).catch(() => null);
+    const meaningsOf = (k) => {
+        const note = data.overrides.find(([kanji, words]) => kanji === k && words.some((w) => name.includes(w)));
+        const code = lang();
+        if (code !== "fr" && code !== "en")
+            return { list: [], here: false };
+        if (note)
+            return { list: note[code === "fr" ? 3 : 2], here: true };
+        return { list: data.kanji[k]?.[code === "fr" ? 4 : 3] ?? [], here: false };
+    };
+    const row = (key, value) => (value ? `<div><dt>${t(key)}</dt><dd>${value}</dd></div>` : "");
+    const detail = (k) => {
+        const d = data.kanji[k];
+        const { list, here } = meaningsOf(k);
+        const facts = d
+            ? `<dl>${row("kanji.on", d[1].map((r) => `<span lang="ja">${esc(r)}</span>`).join(" "))}${row("kanji.kun", d[2].map((r) => `<span lang="ja">${esc(r)}</span>`).join(" "))}${row(here ? "kanji.inName" : "kanji.meaning", list.map(esc).join("; "))}</dl><p class="kj-count">${t("kanji.strokes", { n: d[0] })}</p>`
+            : `<p>${t("kanji.noData")}</p>`;
+        return `<div class="kj-draw"></div><div class="kj-facts">${facts}</div>`;
+    };
+    const dialog = openPanel("kanji-panel", `<h2><span lang="ja">${ruby(name, reading)}</span><small>${t("kanji.title")}</small></h2>`, `<div class="kj-chips" role="group" aria-label="${esc(t("kanji.pick"))}">${chars.map((k, i) => `<button type="button" lang="ja" data-k="${k}" aria-pressed="${i === 0}">${esc(k)}</button>`).join("")}</div><div class="kj-detail"></div><p class="info-credit">${t("kanji.credit")}</p>`);
+    const box = dialog.querySelector(".kj-detail");
+    let chosen = first;
+    async function draw() {
+        const holder = box.querySelector(".kj-draw");
+        await loading;
+        if (!holder?.isConnected)
+            return;
+        const paths = strokes && table ? strokes.strokesOf(table, chosen) : [];
+        holder.innerHTML = strokes && paths.length
+            ? `${strokes.strokeOrderSvg(paths, { size: 180, numbers: true, strokeMs: 450, color: "#141414", label: t("kanji.strokeLabel", { kanji: chosen }) })}<button type="button" class="kj-again">${t("kanji.replay")}</button>`
+            : `<p class="kj-none">${t("kanji.noStrokes")}</p>`;
+    }
+    const show = (k) => {
+        chosen = k;
+        for (const b of dialog.querySelectorAll(".kj-chips button"))
+            b.setAttribute("aria-pressed", String(b.dataset.k === k));
+        box.innerHTML = detail(k);
+        draw();
+    };
+    dialog.querySelector(".kj-chips").addEventListener("click", (event) => {
+        const key = event.target instanceof Element ? event.target.closest("[data-k]")?.dataset.k : undefined;
+        if (key)
+            show(key);
+    });
+    box.addEventListener("click", (event) => event.target instanceof Element && event.target.closest(".kj-again") && draw());
+    show(chosen);
 }

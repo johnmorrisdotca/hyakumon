@@ -4,11 +4,9 @@ import { esc, pad, ruby } from "./core.js";
 import { BOOK } from "./names.js";
 import { lang, t } from "./i18n/index.js";
 import works from "./works.js";
-
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** A Japanese name, with its romanization after it for a reader of any other language. */
 const named = (ja, roman, reading) => `<span lang="ja">${ruby(ja, reading)}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
-
 const credits = () => `<article class="wall-text">
   <header><b>${t("page.credits")}</b></header>
   <section>
@@ -51,11 +49,10 @@ const credits = () => `<article class="wall-text">
     <p>${t("credits.typeText")}</p>
   </section>
 </article>`;
-
 let number = 0;
 const exhibit = (w) => {
-  const gloss = w.localized ? t(`works.${w.name}.gloss`) : lang() === "ja" ? "" : w.word?.en;
-  return `<li class="exhibit">
+    const gloss = w.localized ? t(`works.${w.name}.gloss`) : lang() === "ja" ? "" : w.word?.en;
+    return `<li class="exhibit">
   <b>W–${pad(++number, 2)}</b>
   <h4>${esc(w.title ?? w.name)}</h4>
   ${w.word ? `<p class="word"><span lang="ja">${ruby(w.word.ja, w.word.reading)}</span>${gloss ? `<span>${esc(gloss)}</span>` : ""}</p>` : ""}
@@ -64,26 +61,26 @@ const exhibit = (w) => {
 </li>`;
 };
 const collection = () => {
-  number = 0;
-  const total = works.reduce((sum, g) => sum + g.works.length, 0);
-  return `<article class="wall-text collection">
+    number = 0;
+    const total = works.reduce((sum, g) => sum + g.works.length, 0);
+    return `<article class="wall-text collection">
   <header><b>${t("page.works")}</b><small>${t("works.count", { n: total })}</small></header>
   ${works.map((g, i) => `<section><h3><i>${i + 1}</i><span class="nm">${esc(t(`works.group.${g.id}`))}</span><small>${g.works.length}</small></h3><ul>${g.works.map(exhibit).join("")}</ul></section>`).join("")}
 </article>`;
 };
-
 export function mountPages(dialog) {
-  let shown = null;
-  const build = () => {
-    dialog.innerHTML = `<div class="page-sheet"><button type="button" class="page-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button>${shown === "works" ? collection() : credits()}</div>`;
-  };
-  dialog.addEventListener("click", (event) => (event.target === dialog || event.target.closest(".page-close")) && dialog.close());
-  return {
-    open(name) {
-      shown = name;
-      build();
-      if (!dialog.open) dialog.showModal();
-      dialog.querySelector(".page-sheet").scrollTop = 0;
-    },
-  };
+    let shown = null;
+    const build = () => {
+        dialog.innerHTML = `<div class="page-sheet"><button type="button" class="page-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button>${shown === "works" ? collection() : credits()}</div>`;
+    };
+    dialog.addEventListener("click", (event) => (event.target === dialog || (event.target instanceof Element && event.target.closest(".page-close"))) && dialog.close());
+    return {
+        open(name) {
+            shown = name;
+            build();
+            if (!dialog.open)
+                dialog.showModal();
+            dialog.querySelector(".page-sheet").scrollTop = 0;
+        },
+    };
 }
