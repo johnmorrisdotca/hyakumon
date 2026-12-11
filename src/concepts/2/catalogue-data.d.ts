@@ -31,3 +31,19 @@ export interface CatalogueData {
   families: Family[];
   crests: Record<string, CrestEntry>;
 }
+
+export interface House extends Name {
+  reading: string;
+  crests: string[];
+  note?: Name & { reading: string };
+}
+
+export interface TowerCrest {
+  id: string;
+  score: number;
+  meter: number;
+  arcs: number;
+  circles: number;
+  lines: number;
+  widths: number;
+}

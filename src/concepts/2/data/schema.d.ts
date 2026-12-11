@@ -37,3 +37,11 @@ export interface Work {
   github: string;
   nonNpm?: boolean;
 }
+
+export interface BookFamily {
+  family: string;
+  frame: number;
+  page: "L" | "R";
+  row: number;
+  col: number;
+}

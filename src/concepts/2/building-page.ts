@@ -7,25 +7,33 @@ import { museumPlan } from "./plan.js";
 import { describe, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
 import { languageButton, mountLanguage } from "./picker.js";
 
+import type { Box, Floor, Point, Room } from "./building-data.js";
+import type { FloorTarget } from "./building-draw.js";
+import type { LabelItem, ModelAnchor, mountModel } from "./building-model.js";
+import type { ViewChangeDetail, ViewControlsElement } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/view-controls/element.js";
+import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/view-controls/index.js";
+
 const params = new URLSearchParams(location.search);
 const exhibits = museumPlan(catalogue, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
 const byId = new Map(exhibits.map((room) => [room.key, room]));
 const families = new Map(catalogue.families.map((family) => [family.id, family]));
 const hung = new Set(exhibits.flatMap((room) => room.crests));
 const owned = Object.keys(catalogue.crests);
-const variants = owned.filter((id) => catalogue.crests[id][7] === "variant").length;
+const variants = owned.filter((id) => catalogue.crests[id]![7] === "variant").length;
 const here = building.floors.flatMap((floor) => floor.rooms).find((room) => room.id === params.get("room"));
-const hereFloor = building.floors.find((floor) => floor.rooms.includes(here));
+const hereFloor = here && building.floors.find((floor) => floor.rooms.includes(here));
 const crest = params.get("crest");
 const modelView = params.get("view") === "3d";
 let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? (modelView ? 0 : 1);
-let selected = hereFloor?.level === level ? here.id : null;
-let model, modelAvailable, bar, lastView;
+let selected = here && hereFloor?.level === level ? here.id : null;
+let model: ReturnType<typeof mountModel>, modelAvailable: boolean | undefined;
+let lastView: Partial<ViewState> | undefined;
 const canvas = modelView ? document.createElement("canvas") : null;
 const labelLayer = modelView ? document.createElement("div") : null;
 const layers = { glass: params.get("glass") !== "0", roof: params.get("roof") !== "0", above: params.get("above") === "1" };
-let spin = ["left", "right"].includes(params.get("spin")) ? params.get("spin") : "";
-if (canvas) {
+const spinParam = params.get("spin");
+let spin = spinParam === "left" || spinParam === "right" ? spinParam : "";
+if (canvas && labelLayer) {
   canvas.id = "building-canvas";
   labelLayer.className = "model-labels";
   labelLayer.setAttribute("aria-hidden", "true");
@@ -34,7 +42,7 @@ const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/di
 
 const root = document.createElement("main");
 root.className = "building-page";
-const languageDialog = document.getElementById("langs");
+const languageDialog = document.querySelector<HTMLDialogElement>("#langs")!;
 document.body.replaceChildren(root, languageDialog);
 document.documentElement.classList.add("has-building");
 const sheet = document.createElement("link");
@@ -43,18 +51,18 @@ sheet.href = "/building.css";
 sheet.addEventListener("load", () => document.documentElement.classList.remove("pending"), { once: true });
 document.head.append(sheet);
 
-const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const poly = (ring) => ring.map((p) => p.join(",")).join(" ");
-const wide = (floor) => {
+const esc = (text: unknown) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+const poly = (ring: Point[]) => ring.map((p) => p.join(",")).join(" ");
+const wide = (floor: Floor): Box => {
   const all = floor.outline.flat();
   const x = all.map((p) => p[0]), y = all.map((p) => p[1]);
   return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
 };
-const translatedPath = (path) => path + (linkLanguage ? `?lang=${lang()}` : "");
-function buildingAddress(view) {
+const translatedPath = (path: string) => path + (linkLanguage ? `?lang=${lang()}` : "");
+function buildingAddress(view: boolean) {
   const query = new URLSearchParams();
   if (view) query.set("view", "3d");
-  if (level && (modelView || selected || new URLSearchParams(location.search).has("floor"))) query.set("floor", level);
+  if (level && (modelView || selected || new URLSearchParams(location.search).has("floor"))) query.set("floor", String(level));
   if (selected) query.set("room", selected);
   if (selected && selected === here?.id && crest) query.set("crest", crest);
   if (view) {
@@ -66,51 +74,51 @@ function buildingAddress(view) {
   if (linkLanguage) query.set("lang", lang());
   return `/building${query.size ? `?${query}` : ""}`;
 }
-const roomCode = (r) => {
-  if (r.kind === "gallery") return `${String(r.number).padStart(3, "0")}${r.part > 1 ? `·${r.part}` : ""}`;
+const roomCode = (r: Room) => {
+  if (r.kind === "gallery") return `${String(r.number).padStart(3, "0")}${(r.part ?? 0) > 1 ? `·${r.part}` : ""}`;
   if (r.kind === "tower") return `${r.number}F`;
-  if (r.kind === "samurai" || r.kind === "pavilion") return r.number;
+  if (r.kind === "samurai" || r.kind === "pavilion") return r.number ?? "";
   return "";
 };
 
-function roomLabel(r) {
-  if (r.kind === "gallery") return describe("families", r.family, families.get(r.family));
-  if (r.kind === "tower") return t("room.tower", { floor: r.number });
-  if (r.kind === "samurai") return t("room.samurai", { n: r.number, total: BAY_HOUSES.length });
+function roomLabel(r: Room) {
+  if (r.kind === "gallery") return describe("families", r.family!, families.get(r.family!)!);
+  if (r.kind === "tower") return t("room.tower", { floor: r.number! });
+  if (r.kind === "samurai") return t("room.samurai", { n: r.number!, total: BAY_HOUSES.length });
   if (r.kind === "hall") return t("room.golden");
-  if (r.kind === "pavilion") return t("room.goldenInside", { n: numeral(r.number) });
+  if (r.kind === "pavilion") return t("room.goldenInside", { n: numeral(r.number!) });
   if (r.kind === "book") return t("finder.book");
   return t(`building.${r.kind}`);
 }
 
-function roomAddress(r) {
+function roomAddress(r: Room) {
   const exhibit = byId.get(r.id);
-  if (r === here && exhibit?.crests.includes(crest)) return r.kind === "gallery" ? `/gallery/${r.family}/${crest}` : `${r.path}/${crest}`;
-  return r.path;
+  if (r === here && crest && exhibit?.crests.includes(crest)) return r.kind === "gallery" ? `/gallery/${r.family}/${crest}` : `${r.path}/${crest}`;
+  return r.path ?? "";
 }
 
-const hitTarget = (r) => {
+const hitTarget = (r: FloorTarget) => {
   const tag = r.href ? "a" : "g";
   const attrs = r.href ? ` href="${esc(r.href)}"` : "";
   return `<${tag}${attrs} class="map-hit map-hit-${r.kind}${r.selected ? " selected" : ""}" data-map-room="${r.id}" tabindex="0" aria-label="${esc(placeName(r.room))}"><polygon points="${poly(r.polygon)}"/></${tag}>`;
 };
 
-function floorDrawing(floor) {
+function floorDrawing(floor: Floor) {
   return floorSvg(floor, {
     name: roomLabel, code: roomCode, here: hereFloor === floor ? here : null, selected, hit: hitTarget,
     href: (r) => translatedPath(roomAddress(r)),
-    ariaLabel: t("building.plan", { floor: floor.level }), entryName: t("building.vestibule"),
+    ariaLabel: t("building.plan", { floor: floor.level }),
     north: t("building.north"), scale: t("building.metres", { n: number(building.grid * 5) }),
   });
 }
 
-const placeName = (r) => [roomCode(r), roomLabel(r)].filter(Boolean).join(" · ");
-const roomsOf = (floor) => [...floor.rooms, ...floor.grounds];
+const placeName = (r: Room) => [roomCode(r), roomLabel(r)].filter(Boolean).join(" · ");
+const roomsOf = (floor: Floor) => [...floor.rooms, ...floor.grounds];
 
 function sectionDrawing() {
   const [left, , right] = wide(building.floors[0]);
   const scale = 1.6;
-  const upper = building.floors.at(-1);
+  const upper = building.floors.at(-1)!;
   const height = (upper.z + upper.height) * scale;
   return `<svg viewBox="${left - 5} ${-height - 6} ${right - left + 24} ${height + 13}" class="building-section" role="img" aria-label="${esc(t("building.section"))}">
     <path d="M${left - 5} 0H${right + 4}"/>
@@ -124,15 +132,15 @@ function sectionDrawing() {
 }
 
 const MARKS = 6;
-const isFacility = (r) => !r.path;
-const marksOf = (r, limit) => {
+const layerNames = ["glass", "roof", "above"] as const;
+const marksOf = (r: Room, limit: number) => {
   const ids = byId.get(r.id)?.crests ?? [];
   if (ids.length <= limit + 2) limit = ids.length;
   return `<span class="map-marks">${ids.slice(0, limit).map((id) => `<span class="mark" data-crest="${esc(id)}" aria-hidden="true"></span>`).join("")}${ids.length > limit ? `<span class="map-more">${t("building.more", { n: number(ids.length - limit) })}</span>` : ""}</span>`;
 };
-const noteOf = (r) => (["cafe", "shop", "info", "cloak"].includes(r.kind) ? t(`building.hours.${r.kind}`) : "");
+const noteOf = (r: Room) => (["cafe", "shop", "info", "cloak"].includes(r.kind) ? t(`building.hours.${r.kind}`) : "");
 
-function popup(r, floor) {
+function popup(r: Room, floor: Floor) {
   const name = roomLabel(r), code = roomCode(r);
   const works = r.works === undefined ? null : r.works;
   const meta = works === null ? t(`building.about.${r.kind}`) : `${t("finder.floor", { floor: floor.level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`;
@@ -145,8 +153,9 @@ function popup(r, floor) {
 
 function detail() {
   const floor = building.floors[level - 1];
+  if (!floor) return "";
   const choice = roomsOf(floor).find((room) => room.id === selected);
-  const options = (items) => items.map((room) => `<option value="${room.id}"${room === choice ? " selected" : ""}>${esc(placeName(room))}</option>`).join("");
+  const options = (items: Room[]) => items.map((room) => `<option value="${room.id}"${room === choice ? " selected" : ""}>${esc(placeName(room))}</option>`).join("");
   const galleries = floor.rooms.filter((room) => room.path);
   const others = floor.rooms.filter((room) => !room.path && !["corridor", "concourse", "reserve"].includes(room.kind)).concat(floor.grounds.filter((g) => g.kind !== "plaza"));
   const works = choice?.works;
@@ -167,7 +176,7 @@ function modelDrawing() {
     <div class="building-model-tools" hidden>
       <div class="building-layers" role="group" aria-label="${esc(t("building.layers"))}">
         <span>${t("building.layers")}</span>
-        ${["glass", "roof", "above"].map((name) => `<button type="button" data-layer="${name}" aria-pressed="${layers[name]}"${name === "above" && !level ? " disabled" : ""}>${t(`building.layer.${name}`)}</button>`).join("")}
+        ${layerNames.map((name) => `<button type="button" data-layer="${name}" aria-pressed="${layers[name]}"${name === "above" && !level ? " disabled" : ""}>${t(`building.layer.${name}`)}</button>`).join("")}
       </div>
       <kazoku-view-controls layout="compact" controls="basic" immersive free-pan zoom-min="0.35" zoom-max="12" tilt-max="60" lang="${lang() === "ja" ? "ja" : "en"}" aria-describedby="building-model-help"></kazoku-view-controls>
       <span id="building-model-help">${t("building.modelHelp")}</span>
@@ -175,9 +184,10 @@ function modelDrawing() {
 }
 
 function updateModelAvailability() {
+  if (!canvas) return;
   canvas.hidden = modelAvailable !== true;
-  root.querySelector(".building-model-tools").hidden = modelAvailable !== true;
-  root.querySelector(".building-no-model").hidden = modelAvailable !== false;
+  root.querySelector<HTMLElement>(".building-model-tools")!.hidden = modelAvailable !== true;
+  root.querySelector<HTMLElement>(".building-no-model")!.hidden = modelAvailable !== false;
 }
 
 function render() {
@@ -200,7 +210,7 @@ function render() {
     <div class="building-grid">
       <section class="building-drawing" aria-labelledby="building-drawing-title">
         <div class="building-drawing-head"><h2 id="building-drawing-title">${drawingTitle}</h2>${floor ? `<span>${t("building.elevation", { z: number(floor.z) })}</span>` : ""}</div>
-        ${modelView ? modelDrawing() : `<div class="building-plan-scroll">${floorDrawing(floor)}</div><div class="map-pop" hidden></div>
+        ${modelView ? modelDrawing() : `<div class="building-plan-scroll">${floorDrawing(floor ?? building.floors[0])}</div><div class="map-pop" hidden></div>
         <div class="building-legend"><span><i class="legend-gallery"></i>${t("chrome.gallery")}</span><span><i class="legend-reserve"></i>${t("building.reserve")}</span><span><i class="legend-facility"></i>${t("building.facilities")}</span><span><i class="legend-core"></i>${t("building.cores")}</span><span><i class="legend-garden"></i>${t("building.garden")}</span><span><i class="legend-exit"></i>${t("building.exit")}</span><span><i class="legend-main"></i>${t("building.vestibule")}</span><span><i class="building-dot"></i>${t("finder.here")}</span></div>`}
       </section>
       <aside class="building-side${modelView ? " building-model-side" : ""}">
@@ -220,17 +230,19 @@ function render() {
         </ul>` : ""}
       </aside>
     </div>`;
-  if (modelView) {
+  if (canvas && labelLayer) {
     canvas.tabIndex = 0;
     canvas.setAttribute("aria-label", t("building.modelView"));
     canvas.setAttribute("aria-describedby", "building-model-help");
-    const stage = root.querySelector(".building-stage");
+    const stage = root.querySelector(".building-stage")!;
     stage.append(canvas, labelLayer);
     updateModelAvailability();
-    bar = root.querySelector("kazoku-view-controls");
+    const bar = root.querySelector<ViewControlsElement>("kazoku-view-controls")!;
     bar.view = canvas;
     bar.words = Object.fromEntries(VIEW_WORDS.map((key) => [key, t(`view.${key}`)]));
-    bar.addEventListener("kazoku-viewchange", viewChanged);
+    bar.addEventListener("kazoku-viewchange", (event) => {
+      if (event instanceof CustomEvent) viewChanged(event, bar);
+    });
     if (spin) {
       bar.setAttribute("direction", spin);
       bar.setAttribute("autoplay", "");
@@ -244,7 +256,7 @@ function render() {
 
 const VIEW_WORDS = ["group", "angle", "tilt", "roll", "tumble", "axis", "autoTurn", "front", "zoom", "zoomOut", "zoomIn", "fit", "centre", "pan", "panLeft", "panRight", "panUp", "panDown", "zoomLevel", "zoomReset", "more", "speed", "seconds", "minutes", "turnEvery", "secondsLong", "minutesLong", "secondLong", "minuteLong", "direction", "turnLeft", "turnRight", "slow", "medium", "fast", "gestures"];
 
-function viewChanged(event) {
+function viewChanged(event: CustomEvent<ViewChangeDetail>, bar: ViewControlsElement) {
   const detail = event.detail;
   lastView = { yaw: detail.yaw, tilt: detail.tilt, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
   model?.view(detail);
@@ -261,13 +273,13 @@ function showRoom() {
   model?.show(level, building.floors[level - 1]?.rooms.find((room) => room.id === selected));
 }
 
-function labeller(item) {
-  const name = (kind) => t(`building.${kind}`);
-  if (item.kind === "wing") return { text: item.wing === "tower" ? t("finder.tower") : describe("chapters", item.wing, catalogue.chapters.find((chapter) => chapter.id === item.wing)), tier: 0 };
+function labeller(item: LabelItem) {
+  const name = (kind: string) => t(`building.${kind}`);
+  if (item.kind === "wing") return { text: item.wing === "tower" ? t("finder.tower") : describe("chapters", item.wing, catalogue.chapters.find((chapter) => chapter.id === item.wing)!), tier: 0 };
   const code = roomCode(item);
   switch (item.kind) {
     case "gallery": return { text: `${code} ${roomLabel(item)}`, tier: 2 };
-    case "tower": return { text: code, tier: 1 };
+    case "tower": return { text: String(code), tier: 1 };
     case "samurai": case "pavilion": return { text: roomLabel(item), tier: 2 };
     case "hall": return { text: roomLabel(item), tier: 1 };
     case "reserve": return { text: name("reserve"), tier: 3 };
@@ -278,80 +290,85 @@ function labeller(item) {
   }
 }
 
-function selectRoom(id) {
+function selectRoom(id: string | null) {
   selected = id;
   if (modelView) {
     history.replaceState(null, "", buildingAddress(true));
     showRoom();
   }
-  root.querySelector('[data-view="plan"]').href = buildingAddress(false);
-  root.querySelector('[data-view="model"]').href = buildingAddress(true);
-  root.querySelectorAll("[data-map-room]").forEach((anchor) => anchor.classList.toggle("selected", anchor.dataset.mapRoom === id));
-  root.querySelector(".building-detail").innerHTML = detail();
-  loadMarks(root.querySelector(".building-detail"));
+  root.querySelector<HTMLAnchorElement>('[data-view="plan"]')!.href = buildingAddress(false);
+  root.querySelector<HTMLAnchorElement>('[data-view="model"]')!.href = buildingAddress(true);
+  root.querySelectorAll<SVGElement>("[data-map-room]").forEach((anchor) => anchor.classList.toggle("selected", anchor.dataset.mapRoom === id));
+  root.querySelector(".building-detail")!.innerHTML = detail();
+  loadMarks(root.querySelector(".building-detail")!);
 }
 
 root.addEventListener("click", (event) => {
-  const tab = event.target.closest("[data-floor]");
+  if (!(event.target instanceof Element)) return;
+  const pointerType = event instanceof PointerEvent ? event.pointerType : "";
+  const tab = event.target.closest<HTMLButtonElement>("[data-floor]");
   if (tab) {
     level = Number(tab.dataset.floor);
-    selected = hereFloor?.level === level ? here.id : null;
+    selected = here && hereFloor?.level === level ? here.id : null;
     if (modelView) {
       history.replaceState(null, "", buildingAddress(true));
       showRoom();
     } else {
       const url = new URL(location.href);
-      url.searchParams.set("floor", level);
+      url.searchParams.set("floor", String(level));
       history.replaceState(null, "", url);
     }
     render();
-    root.querySelector(`[data-floor="${level}"]`).focus();
+    root.querySelector<HTMLButtonElement>(`[data-floor="${level}"]`)?.focus();
     return;
   }
-  const toggle = event.target.closest("[data-layer]");
+  const toggle = event.target.closest<HTMLButtonElement>("[data-layer]");
   if (toggle) {
-    const name = toggle.dataset.layer;
+    const name = layerNames.find((name) => name === toggle.dataset.layer);
+    if (!name) return;
     layers[name] = !layers[name];
-    toggle.setAttribute("aria-pressed", layers[name]);
+    toggle.setAttribute("aria-pressed", String(layers[name]));
     model?.layers(layers);
     history.replaceState(null, "", buildingAddress(true));
     return;
   }
-  const tag = event.target.closest('.model-label[data-room]:not([data-room=""])');
+  const tag = event.target.closest<HTMLElement>('.model-label[data-room]:not([data-room=""])');
   if (tag) {
-    if (level && tag.dataset.room !== selected) selectRoom(tag.dataset.room);
-    if (event.pointerType === "touch" || event.pointerType === "pen") showPop(tag);
+    if (level && tag.dataset.room !== selected) selectRoom(tag.dataset.room ?? null);
+    if (pointerType === "touch" || pointerType === "pen") showPop(tag);
     return;
   }
-  const pin = event.target.closest("[data-map-room]");
+  const pin = event.target.closest<SVGElement>("[data-map-room]");
   if (!pin) return;
-  const touch = event.pointerType === "touch" || event.pointerType === "pen";
+  const touch = pointerType === "touch" || pointerType === "pen";
   if (touch) event.preventDefault();
   else if (pin.dataset.mapRoom === selected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   else event.preventDefault();
-  if (pin.dataset.mapRoom !== selected) selectRoom(pin.dataset.mapRoom);
+  if (pin.dataset.mapRoom !== selected) selectRoom(pin.dataset.mapRoom ?? null);
   if (touch) showPop(pin);
 });
 
-let pop, popFor, hideTimer, core;
-function loadMarks(scope) {
+let pop: HTMLElement | null, popFor: string | null, hideTimer: number | undefined;
+let core: Promise<typeof import("./core.js")> | undefined;
+function loadMarks(scope: ParentNode) {
   if (!scope.querySelector(".mark")) return;
   (core ??= import("./core.js")).then(({ fillMarks }) => fillMarks(scope)).catch(() => {});
 }
-function showPop(target) {
+function showPop(target: HTMLElement | SVGElement) {
   openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level);
 }
-function openPop(id, box, floorLevel) {
+function openPop(id: string | undefined, box: ModelAnchor, floorLevel: number) {
   clearTimeout(hideTimer);
-  pop = root.querySelector(".map-pop");
+  pop = root.querySelector<HTMLElement>(".map-pop");
   if (!pop || (popFor === id && !pop.hidden)) return;
   const floor = building.floors[floorLevel - 1];
+  if (!floor || !id) return;
   const room = roomsOf(floor).find((item) => item.id === id);
   if (!room) return;
   pop.innerHTML = popup(room, floor);
   pop.hidden = false;
   popFor = id;
-  const host = pop.parentElement.getBoundingClientRect();
+  const host = pop.parentElement!.getBoundingClientRect();
   const left = Math.max(8, Math.min(host.width - pop.offsetWidth - 8, box.left + box.width / 2 - host.left - pop.offsetWidth / 2));
   const above = box.top - host.top - pop.offsetHeight - 8;
   const top = above > 56 ? above : Math.min(box.bottom - host.top + 8, host.height - pop.offsetHeight - 8);
@@ -359,10 +376,10 @@ function openPop(id, box, floorLevel) {
   pop.style.top = `${top}px`;
   loadMarks(pop);
 }
-function pickFromModel(id, floorLevel, box) {
+function pickFromModel(id: string, floorLevel: number, box: ModelAnchor) {
   openPop(id, box, floorLevel);
 }
-function leaveModel(now) {
+function leaveModel(now?: boolean) {
   clearTimeout(hideTimer);
   hideTimer = setTimeout(hidePop, now ? 0 : 220);
 }
@@ -371,10 +388,10 @@ function hidePop() {
   if (pop) pop.hidden = true;
   popFor = null;
 }
-const near = (node) => node?.closest?.(".map-hit, .map-pop, .model-label[data-room]:not([data-room=\"\"])");
+const near = (node: EventTarget | null) => node instanceof Element && node.closest(".map-hit, .map-pop, .model-label[data-room]:not([data-room=\"\"])");
 root.addEventListener("pointerover", (event) => {
-  if (event.pointerType !== "mouse") return;
-  const hit = event.target.closest(".map-hit, .model-label[data-room]:not([data-room=\"\"])");
+  if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+  const hit = event.target.closest<SVGElement | HTMLElement>(".map-hit, .model-label[data-room]:not([data-room=\"\"])");
   if (hit) showPop(hit);
   else if (event.target.closest(".map-pop")) clearTimeout(hideTimer);
 });
@@ -383,7 +400,7 @@ root.addEventListener("pointerout", (event) => {
   hideTimer = setTimeout(hidePop, 220);
 });
 root.addEventListener("focusin", (event) => {
-  const hit = event.target.closest(".map-hit");
+  const hit = event.target instanceof Element ? event.target.closest<SVGElement>(".map-hit") : null;
   if (hit) showPop(hit);
 });
 root.addEventListener("focusout", (event) => {
@@ -396,19 +413,20 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") hidePop();
 });
 root.addEventListener("change", (event) => {
-  if (event.target.id !== "map-room") return;
+  if (!(event.target instanceof HTMLSelectElement) || event.target.id !== "map-room") return;
   selectRoom(event.target.value);
-  document.getElementById("map-room").focus();
+  document.getElementById("map-room")?.focus();
 });
 if (modelView) await import(KAZOKU).catch(() => {});
 render();
-if (modelView) {
-  const availability = (available) => {
+if (canvas) {
+  const availability = (available: boolean) => {
     modelAvailable = available;
     updateModelAvailability();
   };
   import("./building-model.js").then(({ mountModel }) => {
     model = mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
+    if (!model) return;
     model.layers(layers);
     model.labels(labeller);
     showRoom();

@@ -36,7 +36,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (!Array.isArray(cells) || !cells.length) throw new Error("The book index has no cells");
   const empty = emptyBookFamilies(cells, catalogue);
-  writeFileSync(new URL("../concepts/2/data/book-families.js", import.meta.url),
-    `// Written by scripts/make-book-families.mjs from docs/coverage/book-1892.json.\nexport const version = ${JSON.stringify(catalogue.version)};\nexport const empty = [\n${empty.map((record) => `  ${JSON.stringify(record)},`).join("\n")}\n];\n`);
+  writeFileSync(new URL("../src/concepts/2/data/book-families.ts", import.meta.url),
+    `// Written by scripts/make-book-families.mjs from docs/coverage/book-1892.json.\nexport const version = ${JSON.stringify(catalogue.version)};\nimport type { BookFamily } from "./schema.js";\nexport const empty: BookFamily[] = [\n${empty.map((record) => `  ${JSON.stringify(record)},`).join("\n")}\n];\n`);
   console.log(`${catalogue.version}: ${empty.length} book families awaiting their first crest`);
 }

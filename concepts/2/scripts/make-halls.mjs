@@ -77,6 +77,8 @@ for (const [address, id] of Object.entries(oldRooms)) {
 }
 
 const exports = { TOWER: tower, HOUSES: [...houses.values()], LEFT_OUT: [...leftOut.values()], GOLDEN: golden, BAY_HOUSES: bays, HALL_ALIASES: aliases };
-writeFileSync(new URL("../halls.js", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${version}. Do not edit by hand.\n` +
-  Object.entries(exports).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`).join(""));
+const types = { TOWER: "TowerCrest[]", HOUSES: "House[]", LEFT_OUT: "Name[]", GOLDEN: "string[]", BAY_HOUSES: "string[][]", HALL_ALIASES: "Record<string, string>" };
+writeFileSync(new URL("../../../src/concepts/2/halls.ts", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${version}. Do not edit by hand.\n` +
+  'import type { House, Name, TowerCrest } from "./catalogue-data.js";\n' +
+  Object.entries(exports).map(([name, value]) => `export const ${name}: ${types[name]} = ${JSON.stringify(value)};\n`).join(""));
 console.log(`${tower.length} tower crests, ${houses.size} houses across ${bays.length} bays, ${golden.length} Golden Room crests`);
