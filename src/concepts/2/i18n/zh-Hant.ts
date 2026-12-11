@@ -382,4 +382,4 @@ export default {
   "view.medium": "中",
   "view.fast": "快",
   "view.gestures": "旋轉：拖曳。傾斜：上下拖曳。移動：按住滑鼠中鍵或右鍵拖曳，按住 Ctrl 或 Command 拖曳，按住空白鍵拖曳，或用兩根手指。縮放：滾輪、雙指捏合，或按住 Ctrl 或 Command 再用滾輪。按鍵：方向鍵旋轉，加號和減號縮放，Home 鍵回到符合視窗。",
-};
+} satisfies typeof import("./en.js").default;

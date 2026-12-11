@@ -5,7 +5,10 @@ import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } f
 import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.17.0/dist/load.js";
 import catalogue from "./catalogue.js";
 import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
-import { prefs } from "./store.js";
+import { isRecord, prefs, readStored } from "./store.js";
+import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.17.0/dist/animate.js";
+import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
+import type { NameKind } from "./i18n/index.js";
 import { matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/ruby/index.js";
@@ -14,68 +17,83 @@ export { ruby };
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.17.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-export const el = (html) => {
+export const el = (html: string): HTMLElement => {
   const t = document.createElement("template");
   t.innerHTML = html.trim();
-  return t.content.firstElementChild;
+  const node = t.content.firstElementChild;
+  if (!(node instanceof HTMLElement)) throw new TypeError("Expected an HTML element");
+  return node;
 };
-export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-export const pad = (n, width = 3) => String(n).padStart(width, "0");
+export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+export const pad = (n: number | string, width = 3) => String(n).padStart(width, "0");
 export const thousands = number;
 /** A crest's complexity as one quiet line: the score, its rank among all the crests when asked for, and a thin meter. */
-export const complexity = (cat, id, { rank = true, bar = true } = {}) =>
+export const complexity = (cat: Catalogue, id: string, { rank = true, bar = true } = {}) =>
   `<span class="cx"><span>${t("cx.name")}</span> <b>${thousands(cat.score(id))}</b>` +
   (rank ? `<span class="cx-rank">${t("cx.rank", { ordinal: ordinal(cat.rank(id)), total: cat.count })}</span>` : "") +
   (bar ? `<em style="--meter:${cat.meter(id)}%"></em>` : "") +
   `</span>`;
 /** The same for a wall label: at rest only the thin meter and a tiny score; opened, one line that never wraps. */
-export const complexityLine = (cat, id) =>
+export const complexityLine = (cat: Catalogue, id: string) =>
   `<span class="cx-line" title="${t("cx.name")}"><em style="--meter:${cat.meter(id)}%"></em><i>${thousands(cat.score(id))}</i>` +
   `<span class="cx-full"><span>${t("cx.name")}</span> <b>${thousands(cat.score(id))}</b> · ${cat.rank(id)} / ${cat.count}</span></span>`;
 
 // ---------- catalogue ----------
 
+export type NumberedFamily = Family & { no: number };
+export type NumberedChapter = Chapter & { no: number; families: NumberedFamily[] };
+export type CrestName = Name & { reading: string; desc: string };
+
 export function loadCatalogue() {
   const cat = catalogue;
-  cat.family = Object.fromEntries(cat.families.map((f, i) => [f.id, Object.assign(f, { no: i + 1 })]));
-  cat.chapter = Object.fromEntries(cat.chapters.map((c, i) => [c.id, Object.assign(c, { no: i + 1, families: cat.families.filter((f) => f.chapter === c.id) })]));
-  cat.familyOf = {};
-  for (const f of cat.families) for (const id of f.crests) cat.familyOf[id] = f.id;
-  // a crest's catalogue number is its `no` in the package manifest, kept as the fifth value of its entry
-  cat.no = (id) => cat.crests[id]?.[4] ?? 0;
-  // complexity: the package's score (an integer with no fixed top) and its meter (0 to 100); the rank is worked out here,
-  // among all the crests, the most complex first
-  cat.score = (id) => cat.crests[id]?.[5] ?? 0;
-  cat.meter = (id) => cat.crests[id]?.[6] ?? 0;
-  const ranked = Object.keys(cat.crests).sort((a, b) => cat.score(b) - cat.score(a));
-  const ranks = {};
-  ranked.forEach((id, i) => (ranks[id] = i > 0 && cat.score(ranked[i - 1]) === cat.score(id) ? ranks[ranked[i - 1]] : i + 1));
-  cat.rank = (id) => ranks[id] ?? 0;
-  cat.count = ranked.length;
-  // The Japanese name and its reading are a work's title in every language. `desc` is what the visitor's language calls it: nothing in Japanese, where the title says it.
-  const said = (kind, id, base) => (lang() === "ja" ? "" : describe(kind, id, base));
-  cat.name = (id) => {
+  const families = cat.families.map((f, i) => Object.assign(f, { no: i + 1 }));
+  const chapters = cat.chapters.map((c, i) => Object.assign(c, { no: i + 1, families: families.filter((f) => f.chapter === c.id) }));
+  const family = Object.fromEntries(families.map((f) => [f.id, f]));
+  const chapter = Object.fromEntries(chapters.map((c) => [c.id, c]));
+  const familyOf: Record<string, string> = {};
+  for (const f of families) for (const id of f.crests) familyOf[id] = f.id;
+  // A crest's number, score and meter come from the package. Its rank is worked out among all crests, the most complex first.
+  const no = (id: string) => cat.crests[id]?.[4] ?? 0;
+  const score = (id: string) => cat.crests[id]?.[5] ?? 0;
+  const meter = (id: string) => cat.crests[id]?.[6] ?? 0;
+  const ranked = Object.keys(cat.crests).sort((a, b) => score(b) - score(a));
+  const ranks: Record<string, number> = {};
+  ranked.forEach((id, i) => {
+    const previous = ranked[i - 1];
+    ranks[id] = previous && score(previous) === score(id) ? ranks[previous]! : i + 1;
+  });
+  const rank = (id: string) => ranks[id] ?? 0;
+  // The Japanese name and its reading are a work's title in every language. The title already says the description in Japanese.
+  const said = (kind: NameKind, id: string, base: Name) => (lang() === "ja" ? "" : describe(kind, id, base));
+  const name = (id: string): CrestName => {
     const [en, ja, reading] = cat.crests[id] ?? [id, id, ""];
     return { en, ja, reading, desc: said("crests", id, { en, ja }) };
   };
-  cat.familyDesc = (family) => said("families", family.id, family);
-  cat.chapterName = (chapter) => describe("chapters", chapter.id, chapter);
-  cat.houseDesc = (house) => said("houses", house.ja, house);
-  return cat;
+  const data: Omit<CatalogueData, "families" | "chapters"> = cat;
+  return Object.assign(data, {
+    family, chapter, familyOf, no, score, meter, rank, name, count: ranked.length,
+    families, chapters,
+    familyDesc: (value: Family) => said("families", value.id, value),
+    chapterName: (value: Chapter) => describe("chapters", value.id, value),
+    houseDesc: (value: Name) => said("houses", value.ja, value),
+  });
 }
+export type Catalogue = ReturnType<typeof loadCatalogue>;
 
 // ---------- the address bar ----------
 // The page keeps one address of its own (a room, a work in it, a view such as /book, or / for the entrance). A view that shows one
 // crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
 // A link that carried ?lang= keeps it in the address, so what is shared carries the language too.
 
-export const crestUrl = (id) => `${ORIGIN}${crestPath(id)}${lang() === "en" ? "" : `?lang=${lang()}`}`;
+export const crestUrl = (id: string) => `${ORIGIN}${crestPath(id)}${lang() === "en" ? "" : `?lang=${lang()}`}`;
 let page = location.pathname;
 let linked = linkLanguage;
-const covers = [];
-const addressOf = (path) => path + (linked ? `${path.includes("?") ? "&" : "?"}lang=${lang()}` : "");
+type AddressCover = { id: string };
+const covers: AddressCover[] = [];
+const addressOf = (path: string) => path + (linked ? `${path.includes("?") ? "&" : "?"}lang=${lang()}` : "");
 const apply = (push = false) => {
-  const path = covers.length ? crestPath(covers.at(-1).id) : page;
+  const held = covers.at(-1);
+  const path = held ? crestPath(held.id) : page;
   if (path == null || addressOf(path) === location.pathname + location.search) return;
   try {
     history[push ? "pushState" : "replaceState"](null, "", addressOf(path));
@@ -84,7 +102,7 @@ const apply = (push = false) => {
   }
 };
 /** The page's own address. A new room or view is pushed, so Back returns to the one before; moving between works in a room replaces. */
-export const setPage = (path, push = false) => {
+export const setPage = (path: string, push = false) => {
   page = path;
   apply(push);
 };
@@ -93,24 +111,24 @@ export const syncPage = () => (page = location.pathname);
 export const dropLink = () => (linked = false);
 onLang(() => linked && apply());
 /** A view that shows one crest takes the address. Give the result back to `uncover` when the view closes, and to `recover` when it shows another crest. */
-export const cover = (id) => {
+export const cover = (id: string) => {
   const held = { id };
   covers.push(held);
   apply();
   return held;
 };
-export const recover = (held, id) => {
+export const recover = (held: AddressCover, id: string) => {
   held.id = id;
   apply();
 };
-export const uncover = (held) => {
-  const at = covers.indexOf(held);
+export const uncover = (held: AddressCover | null) => {
+  const at = held ? covers.indexOf(held) : -1;
   if (at >= 0) covers.splice(at, 1);
   apply();
 };
 
 /** Shares a crest's link: the share sheet where the device has one, otherwise the link goes on the clipboard. Resolves to "copied" when that happened, and never throws. */
-export async function shareCrest(cat, id) {
+export async function shareCrest(cat: Catalogue, id: string) {
   const n = cat.name(id), url = crestUrl(id);
   try {
     if (navigator.share) {
@@ -118,7 +136,7 @@ export async function shareCrest(cat, id) {
       return "shared";
     }
   } catch (error) {
-    if (error?.name === "AbortError") return "shared";
+    if (error instanceof Error && error.name === "AbortError") return "shared";
   }
   try {
     await navigator.clipboard.writeText(url);
@@ -141,14 +159,7 @@ export const SHARE_ICON = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="
 
 // ---------- small stores (this browser only, until there is an account) ----------
 
-const store = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const save = (key, value) => {
+const save = (key: string, value: unknown) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -158,81 +169,95 @@ const save = (key, value) => {
 
 const DEFAULTS = { speed: 1, guides: true, fill: true, captions: "auto", trigger: "faced", loop: false, pen: false, finish: "clean", ink: 0, paper: 0 };
 /** Step notes ("auto" until the visitor chooses) are written in the visitor's language where the package has it: English or Japanese. */
-const captionMode = (chosen) => (chosen === "auto" ? (lang() === "ja" ? "ja" : "en") : chosen);
+const captionMode = (chosen: string) => (chosen === "auto" ? (lang() === "ja" ? "ja" : "en") : chosen);
 
 /** The visitor's settings. Only what they changed is saved (in the one preferences record), so a default applies only where nothing was chosen. */
+type SettingsValues = typeof DEFAULTS;
+type Setting = keyof SettingsValues;
+const isSetting = (name: string | undefined): name is Setting => name !== undefined && Object.hasOwn(DEFAULTS, name);
+const isSettingValue = <K extends Setting>(name: K, value: unknown): value is SettingsValues[K] => typeof value === typeof DEFAULTS[name];
+type SettingListener = (name: Setting, value: SettingsValues[Setting]) => void;
+
 export function createSettings() {
-  const chosen = { ...prefs.get("settings", {}) };
-  const listeners = new Set();
+  const stored = prefs.get("settings");
+  const chosen = isRecord(stored) ? { ...stored } : {};
+  const listeners = new Set<SettingListener>();
   return {
     get: () => {
-      const values = { ...DEFAULTS, ...chosen };
+      const values = { ...DEFAULTS };
+      const restore = <K extends Setting>(name: K) => {
+        const value = chosen[name];
+        if (isSettingValue(name, value)) values[name] = value;
+      };
+      for (const name of Object.keys(chosen)) if (isSetting(name)) restore(name);
       values.captions = captionMode(values.captions);
       return values;
     },
-    set(name, value) {
+    set<K extends Setting>(name: K, value: unknown) {
+      if (!isSettingValue(name, value)) return;
       chosen[name] = value;
       prefs.set("settings", { ...chosen });
       for (const fn of listeners) fn(name, value);
     },
-    on: (fn) => listeners.add(fn),
+    on: (fn: SettingListener) => listeners.add(fn),
   };
 }
+
+export type Settings = ReturnType<typeof createSettings>;
 
 // ---------- likes ----------
 // A like is a public bump, for later. A visitor's own likes are kept in this browser. There is no count yet, and none is invented.
 // WHEN THERE IS A BACKEND, these two functions are the only places that change:
-//   readRoom(ids): ONE request for a gallery's crests when it is entered, filling `counts` (id -> number);
+//   readRoom(ids: string[]): ONE request for a gallery's crests when it is entered, filling `counts` (id -> number);
 //   write(id, liked): ONE request when a heart is clicked. Nothing polls, and nothing else asks the server.
 
-const liked = new Set(store("hyakumon.likes", []));
-const likeListeners = new Set();
+const savedLikes = readStored("hyakumon.likes");
+const liked = new Set(Array.isArray(savedLikes) ? savedLikes.filter((id: unknown): id is string => typeof id === "string") : []);
+const likeListeners = new Set<(id: string | null) => void>();
 export const likes = {
-  counts: new Map(),
-  has: (id) => liked.has(id),
+  counts: new Map<string, number>(),
+  has: (id: string) => liked.has(id),
   list: () => [...liked],
-  on: (fn) => likeListeners.add(fn),
-  async readRoom(ids) {
+  on: (fn: (id: string | null) => void) => likeListeners.add(fn),
+  async readRoom(ids: string[]) {
     // later: const rows = await (await fetch(`/api/likes?ids=${ids.join(",")}`)).json(); for (const [id, n] of rows) this.counts.set(id, n);
     void ids;
     for (const fn of likeListeners) fn(null);
   },
-  async write(id, on) {
+  async write(id: string, on: boolean) {
     // later: await fetch(`/api/likes/${id}`, { method: on ? "PUT" : "DELETE" });
     void id, on;
   },
-  toggle(id) {
+  toggle(id: string) {
     const on = !liked.has(id);
     on ? liked.add(id) : liked.delete(id);
     save("hyakumon.likes", [...liked]);
-    if (this.counts.has(id)) this.counts.set(id, Math.max(0, this.counts.get(id) + (on ? 1 : -1)));
+    const count = this.counts.get(id);
+    if (count !== undefined) this.counts.set(id, Math.max(0, count + (on ? 1 : -1)));
     this.write(id, on);
     for (const fn of likeListeners) fn(id);
   },
 };
 
-const relabelers = new Set();
+const relabelers = new Map<() => void, HTMLElement>();
 onLang(() => {
-  for (const fn of relabelers) fn.owner.isConnected ? fn() : relabelers.delete(fn);
+  for (const [fn, owner] of relabelers) owner.isConnected ? fn() : relabelers.delete(fn);
 });
-const watchLabel = (button, sync) => {
-  sync.owner = button;
-  relabelers.add(sync);
-};
+const watchLabel = (button: HTMLElement, sync: () => void) => relabelers.set(sync, button);
 
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.6 3 12.4 3 8.9 3 6.3 5 4.5 7.3 4.5c1.9 0 3.6 1.1 4.7 3 1.1-1.9 2.8-3 4.7-3C19 4.5 21 6.3 21 8.9c0 3.5-2.5 6.7-9 11.6z"/></svg>`;
 
 /** A quiet heart. Beside it, the count, only when a real one is known. */
-export function likeButton(id) {
+export function likeButton(id: string) {
   const button = el(`<button class="like" type="button">${HEART}<span class="like-n" hidden></span></button>`);
   const sync = () => {
     const on = likes.has(id);
     button.setAttribute("aria-pressed", String(on));
     button.setAttribute("aria-label", t(on ? "strip.liked" : "strip.like"));
-    button.title = button.getAttribute("aria-label");
-    const n = button.querySelector(".like-n");
+    button.title = button.getAttribute("aria-label") ?? "";
+    const n = button.querySelector<HTMLSpanElement>(".like-n")!;
     n.hidden = !likes.counts.has(id);
-    n.textContent = likes.counts.get(id) ?? "";
+    n.textContent = String(likes.counts.get(id) ?? "");
   };
   button.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -250,13 +275,22 @@ export function likeButton(id) {
 // `entries` by id (keep the earlier `at`), and send each later `toggle` as one write.
 
 const BOOK_KEY = "hyakumon.book";
-let entries = store(BOOK_KEY, []).filter((e) => e && typeof e.id === "string");
-const bookListeners = new Set();
+interface BookEntry {
+  id: string;
+  at?: string;
+}
+const savedBook = readStored(BOOK_KEY);
+let entries: BookEntry[] = Array.isArray(savedBook)
+  ? savedBook.flatMap((entry: unknown) => isRecord(entry) && typeof entry.id === "string"
+      ? [{ ...entry, id: entry.id, at: typeof entry.at === "string" ? entry.at : undefined }]
+      : [])
+  : [];
+const bookListeners = new Set<(id: string, kept: boolean) => void>();
 export const book = {
-  has: (id) => entries.some((e) => e.id === id),
+  has: (id: string) => entries.some((e) => e.id === id),
   list: () => entries.slice(),
-  on: (fn) => bookListeners.add(fn),
-  toggle(id) {
+  on: (fn: (id: string, kept: boolean) => void) => bookListeners.add(fn),
+  toggle(id: string) {
     const kept = !this.has(id);
     entries = kept ? [...entries, { id, at: new Date().toISOString() }] : entries.filter((e) => e.id !== id);
     save(BOOK_KEY, entries);
@@ -267,13 +301,13 @@ export const book = {
 const RIBBON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17l-5-4.2-5 4.2z"/></svg>`;
 
 /** A ribbon bookmark: keep this crest in your book. */
-export function keepButton(id) {
+export function keepButton(id: string) {
   const button = el(`<button class="keep" type="button">${RIBBON}</button>`);
   const sync = () => {
     const on = book.has(id);
     button.setAttribute("aria-pressed", String(on));
     button.setAttribute("aria-label", t(on ? "strip.kept" : "strip.keep"));
-    button.title = button.getAttribute("aria-label");
+    button.title = button.getAttribute("aria-label") ?? "";
   };
   button.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -287,10 +321,13 @@ export function keepButton(id) {
 
 // ---------- one crest, still or drawing itself ----------
 
-const constructions = new Map();
-export const construction = (id) => {
-  if (!constructions.has(id)) constructions.set(id, crestSteps(id).catch(() => null));
-  return constructions.get(id);
+const constructions = new Map<string, ReturnType<typeof crestSteps>>();
+export const construction = (id: string) => {
+  const cached = constructions.get(id);
+  if (cached) return cached;
+  const pending = crestSteps(id).catch(() => null);
+  constructions.set(id, pending);
+  return pending;
 };
 
 /** How long the last step, the rubbing out of the guide lines, should take. The package plays it in about 0.7 s today and
@@ -298,25 +335,49 @@ export const construction = (id) => {
 export const GUIDE_FADE_SECONDS = 1.4;
 
 /** The index of the last step before the rub-out: the finished crest with every guide still on the paper. */
-const lastBeforeRubOut = (c) => {
+const lastBeforeRubOut = (c: Construction) => {
   let last = c.steps.length - 1;
-  while (last >= 0 && c.steps[last].op === "fade") last--;
+  while (last >= 0 && c.steps[last]?.op === "fade") last--;
   return last;
 };
 // with `fill` off ("Outline only" in the settings) every shape is drawn as its outline
-const constructionSvg = (c, s) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false, fill: s.fill });
-const finishedSvg = (c, s) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
+const constructionSvg = (c: Construction, s: PlayerSettings) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false, fill: s.fill });
+const finishedSvg = (c: Construction, s: PlayerSettings) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
 
 /** How long the construction lines take to fade in or out when they are shown or hidden, in milliseconds (the same in core.css). */
 const GUIDE_TOGGLE_MS = 900;
 /** How long the wait before a drawing begins is, in milliseconds. */
 const ANTICIPATION = 700;
 let drawings = 0;
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+export interface Caption {
+  i: number;
+  n: number;
+  own: string;
+  ja: string;
+}
+
+interface PlayerSettings extends SettingsValues {
+  options?: AnimateOptions;
+  still?: Parameters<typeof staticSvg>[1];
+}
 
 export class Player {
+  declare host: HTMLElement;
+  declare id: string;
+  declare settings: { get: () => PlayerSettings };
+  declare onCaption?: (caption: Caption | null) => void;
+  declare onEnd?: () => void;
+  declare token: number;
+  declare state: "empty" | "still" | "construction" | "playing" | "waiting";
+  declare clock?: number;
+  declare again?: number;
+  declare turn?: number;
+  declare skip?: (() => void) | null;
+
   /** `settings.get()` may carry `options` (more options for the animation) and `still` (options for the finished drawing). */
-  constructor(host, id, settings, onCaption) {
+  constructor(host: HTMLElement, id: string, settings: Player["settings"], onCaption?: Player["onCaption"]) {
     Object.assign(this, { host, id, settings, onCaption, token: 0, state: "empty" });
   }
   halt() {
@@ -339,7 +400,7 @@ export class Player {
     this.state = "still";
   }
   /** The finished crest with its whole construction still on the paper: every guide, as it stands just before the rub-out. */
-  async showConstruction(on) {
+  async showConstruction(on: boolean) {
     if (this.state !== "still" && this.state !== "construction") return false;
     const c = await construction(this.id);
     if (!c || (this.state !== "still" && this.state !== "construction")) return false;
@@ -396,11 +457,12 @@ export class Player {
     // is on the paper fades away. A click cuts it short (`hurry`); under reduced motion it is never reached.
     this.state = "waiting";
     this.host.classList.add("anticipate");
-    if (this.host.firstChild) {
-      this.host.firstChild.style.transition = `opacity ${ANTICIPATION}ms ease`;
-      this.host.firstChild.style.opacity = "0";
+    const drawing = this.host.firstElementChild;
+    if (drawing instanceof SVGElement || drawing instanceof HTMLElement) {
+      drawing.style.transition = `opacity ${ANTICIPATION}ms ease`;
+      drawing.style.opacity = "0";
     }
-    await new Promise((done) => {
+    await new Promise<void>((done) => {
       this.skip = done;
       setTimeout(done, ANTICIPATION);
     });
@@ -411,7 +473,7 @@ export class Player {
     const times = stepTimes(source);
     // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
     const keep = s.finish === "construction" && lastBeforeRubOut(source) < source.steps.length - 1;
-    const total = keep ? times[lastBeforeRubOut(source) + 1] : durationOf(source);
+    const total = (keep ? times[lastBeforeRubOut(source) + 1] : undefined) ?? durationOf(source);
     this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
     this.state = "playing";
     const began = performance.now();
@@ -419,10 +481,12 @@ export class Player {
     this.clock = setInterval(() => {
       const t = ((performance.now() - began) / 1000) * s.speed;
       let i = -1;
-      while (i + 1 < times.length && times[i + 1] <= t && !(keep && i + 1 > lastBeforeRubOut(source))) i++;
-      if (i !== last && i >= 0) {
+      while (i + 1 < times.length && times[i + 1]! <= t && !(keep && i + 1 > lastBeforeRubOut(source))) i++;
+      const step = source.steps[i];
+      if (i !== last && step) {
         last = i;
-        this.onCaption?.({ i: i + 1, n: times.length, own: stepCaption(source.steps[i], source, lang() === "ja" ? "en" : lang()), ja: stepCaption(source.steps[i], source, "ja") });
+        const language = lang();
+        this.onCaption?.({ i: i + 1, n: times.length, own: stepCaption(step, source, language === "ja" || language === "pseudo" ? "en" : language), ja: stepCaption(step, source, "ja") });
       }
       if (keep && t >= total) {
         clearInterval(this.clock);
@@ -443,10 +507,10 @@ export class Player {
 }
 
 /** A step's caption in the visitor's language. `own` is that language's line, or the English one for a Japanese visitor, who has `ja`. */
-export const captionText = (caption) => (lang() === "ja" ? caption.ja : caption.own);
+export const captionText = (caption: Caption) => (lang() === "ja" ? caption.ja : caption.own);
 
 /** Writes a step's caption into an element, in the languages the settings ask for. */
-export function showCaption(target, caption, settings) {
+export function showCaption(target: HTMLElement, caption: Caption | null, settings: Settings) {
   const mode = settings.get().captions;
   if (!caption || mode === "off") {
     target.hidden = true;
@@ -463,23 +527,29 @@ export function showCaption(target, caption, settings) {
 // Each is the package's own crest module (its default export is the SVG string), imported when the mark comes
 // into view. Until then, and if the import fails, the mark is a plain empty ring: there is no image to break.
 
-const marks = new Map();
+const marks = new Map<string, Promise<string | null>>();
 const watcher =
   "IntersectionObserver" in globalThis
     ? new IntersectionObserver((entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          watcher.unobserve(entry.target);
+          watcher?.unobserve(entry.target);
           fill(entry.target);
         }
       })
     : null;
 /** A crest's finished SVG, as the string its package module exports. Resolves to null if it cannot be had. */
-export function crestSvg(id) {
-  if (!marks.has(id)) marks.set(id, import(/* @vite-ignore */ `${CDN}crests/${id}.js`).then((module) => module.default).catch(() => null));
-  return marks.get(id);
+export function crestSvg(id: string) {
+  const cached = marks.get(id);
+  if (cached) return cached;
+  const pending = import(/* @vite-ignore */ `${CDN}crests/${id}.js`)
+    .then(({ default: svg }: { default: unknown }) => typeof svg === "string" ? svg : null)
+    .catch(() => null);
+  marks.set(id, pending);
+  return pending;
 }
-function fill(node) {
+function fill(node: Element) {
+  if (!(node instanceof HTMLElement) || !node.dataset.crest) return;
   const id = node.dataset.crest;
   crestSvg(id).then((svg) => {
     if (!svg || !node.isConnected) return;
@@ -487,15 +557,16 @@ function fill(node) {
     node.classList.add("ready");
   });
 }
-export const mark = (id) => `<span class="mark" data-crest="${id}" aria-hidden="true"></span>`;
-export const fillMarks = (root) => {
+export const mark = (id: string) => `<span class="mark" data-crest="${id}" aria-hidden="true"></span>`;
+export const fillMarks = (root: ParentNode) => {
   for (const node of root.querySelectorAll(".mark:not(.ready)")) watcher ? watcher.observe(node) : fill(node);
 };
 
 // ---------- the settings popover ----------
 
-export function mountSettings(button, panel, settings, { inks, papers }) {
-  const rows = [
+interface Swatch { key: string; color: string }
+export function mountSettings(button: HTMLElement, panel: HTMLElement, settings: Settings, { inks, papers }: { inks: Swatch[]; papers: Swatch[] }) {
+  const rows: [Setting, [string | number | boolean, string][]][] = [
     ["speed", [[0.5, "slow"], [1, "normal"], [2, "fast"]]],
     ["guides", [[true, "show"], [false, "hide"]]],
     ["fill", [[true, "filled"], [false, "outline"]]],
@@ -505,10 +576,10 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
     ["loop", [[false, "off"], [true, "on"]]],
     ["finish", [["clean", "clean"], ["construction", "construction"]]],
   ];
-  const swatch = (area, key) => (area === "ink" ? t(`ink.${key}`) : t(`paper.${key}`));
-  const optionKey = (name, option) => (option === "on" || option === "off") && name !== "captions" ? `settings.${option}` : `settings.${name}.${option}`;
+  const swatch = (area: string, key: string) => (area === "ink" ? t(`ink.${key}`) : t(`paper.${key}`));
+  const optionKey = (name: string, option: string) => (option === "on" || option === "off") && name !== "captions" ? `settings.${option}` : `settings.${name}.${option}`;
   // The step notes' first line is in the visitor's own language, so outside English and Japanese that button carries the language's name.
-  const label = (name, option) => (name === "captions" && option === "en" && !["en", "ja"].includes(lang()) && languages().find((l) => l.code === lang())?.name) || t(optionKey(name, option));
+  const label = (name: string, option: string) => (name === "captions" && option === "en" && !["en", "ja"].includes(lang()) && languages().find((l) => l.code === lang())?.name) || t(optionKey(name, option));
   const build = () => {
     panel.innerHTML =
       `<h2>${t("settings.title")}</h2>` +
@@ -520,7 +591,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
             `</div></div>`,
         )
         .join("") +
-      [["ink", inks, "ink"], ["paper", papers, "paper"]]
+      ([["ink", inks, "ink"], ["paper", papers, "paper"]] as const)
         .map(
           ([name, list, area]) =>
             `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg swatches" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
@@ -531,16 +602,23 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
     sync();
   };
   const sync = () => {
-    for (const group of panel.querySelectorAll(".seg"))
-      for (const b of group.children) b.setAttribute("aria-checked", String(JSON.parse(b.dataset.value) === settings.get()[group.dataset.name]));
+    for (const group of panel.querySelectorAll<HTMLElement>(".seg")) {
+      const name = group.dataset.name;
+      if (!isSetting(name)) continue;
+      for (const b of group.querySelectorAll("button")) {
+        const value: unknown = JSON.parse(b.dataset.value ?? "null");
+        b.setAttribute("aria-checked", String(value === settings.get()[name]));
+      }
+    }
   };
   panel.addEventListener("click", (event) => {
-    const b = event.target.closest("[role=radio]");
-    if (!b) return;
-    settings.set(b.parentElement.dataset.name, JSON.parse(b.dataset.value));
+    const b = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[role=radio]") : null;
+    const name = b?.parentElement?.dataset.name;
+    if (!isSetting(name) || b?.dataset.value === undefined) return;
+    settings.set(name, JSON.parse(b.dataset.value));
     sync();
   });
-  const toggle = (open) => {
+  const toggle = (open: boolean) => {
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
   };
@@ -548,7 +626,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
     event.stopPropagation();
     toggle(panel.hidden);
   });
-  document.addEventListener("pointerdown", (event) => !panel.hidden && !panel.contains(event.target) && !button.contains(event.target) && toggle(false));
+  document.addEventListener("pointerdown", (event) => !panel.hidden && event.target instanceof Node && !panel.contains(event.target) && !button.contains(event.target) && toggle(false));
   document.addEventListener("keydown", (event) => event.key === "Escape" && toggle(false));
   onLang(build);
   toggle(false);
@@ -557,7 +635,7 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
 
 // ---------- the sign-in placeholder ----------
 
-export function mountSignIn(button, dialog) {
+export function mountSignIn(button: HTMLElement, dialog: HTMLDialogElement) {
   const build = () =>
     (dialog.innerHTML = `<form method="dialog" class="signin">
     <h2>${t("chrome.signIn")}</h2>
@@ -573,8 +651,19 @@ export function mountSignIn(button, dialog) {
 // ---------- the directory: a museum sign board, a list, and a search ----------
 
 /** `halls()` gives the wings that are not chapters: { id, mark, name, note, tags: [{ go, html }] }. A row's `data-go` is where it leads. */
-export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTags, onSearch, onGo }) {
-  let view = prefs.get("finder", "sign") === "list" ? "list" : "sign", chapter = cat.chapters[0].id, query = "", here = null;
+interface FinderTag { go: string; html: string; key?: string }
+interface FinderHall { id: string; mark: string; name: string; note: string; tags: FinderTag[] }
+interface FinderOptions {
+  halls?: () => FinderHall[];
+  planLink?: () => string;
+  galleryTags: (chapter: NumberedChapter) => FinderTag[];
+  onSearch: (query: string | null, submit: boolean) => void;
+  onGo: (destination: string) => void;
+}
+
+export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls = () => [], planLink, galleryTags, onSearch, onGo }: FinderOptions) {
+  let view = prefs.get("finder") === "list" ? "list" : "sign";
+  let chapter = cat.chapters[0]!.id, query = "", here: string | null = null;
   dialog.innerHTML = `<div class="finder">
     <header class="finder-head">
       <h2><b></b></h2>
@@ -595,31 +684,31 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     <p class="finder-lead"></p>
     <div class="register"></div>
   </div>`;
-  const chips = dialog.querySelector(".chips");
-  const lead = dialog.querySelector(".finder-lead");
-  const register = dialog.querySelector(".register");
-  const search = dialog.querySelector(".finder-search");
-  const form = search.form;
+  const chips = dialog.querySelector<HTMLElement>(".chips")!;
+  const lead = dialog.querySelector<HTMLParagraphElement>(".finder-lead")!;
+  const register = dialog.querySelector<HTMLDivElement>(".register")!;
+  const search = dialog.querySelector<HTMLInputElement>(".finder-search")!;
+  const form = search.form!;
   const words = () => {
-    dialog.querySelector("h2 b").textContent = t("chrome.directory");
+    dialog.querySelector<HTMLElement>("h2 b")!.textContent = t("chrome.directory");
     search.placeholder = t("finder.search");
     search.setAttribute("aria-label", t("finder.searchLabel"));
-    form.querySelector("button").textContent = t("finder.searchLabel");
-    const views = dialog.querySelector(".views");
+    form.querySelector("button")!.textContent = t("finder.searchLabel");
+    const views = dialog.querySelector<HTMLDivElement>(".views")!;
     views.setAttribute("aria-label", t("finder.view"));
-    views.querySelector("[data-view=sign]").textContent = t("finder.sign");
-    views.querySelector("[data-view=list]").textContent = t("finder.list");
-    dialog.querySelector(".finder-plan").textContent = t("building.title");
-    const today = dialog.querySelector(".finder-today");
+    views.querySelector("[data-view=sign]")!.textContent = t("finder.sign");
+    views.querySelector("[data-view=list]")!.textContent = t("finder.list");
+    dialog.querySelector<HTMLAnchorElement>(".finder-plan")!.textContent = t("building.title");
+    const today = dialog.querySelector<HTMLAnchorElement>(".finder-today")!;
     today.textContent = t("today.page");
     today.href = addressOf("/today");
-    const close = dialog.querySelector(".finder-close");
+    const close = dialog.querySelector<HTMLButtonElement>(".finder-close")!;
     close.setAttribute("aria-label", t("chrome.close"));
     close.title = t("chrome.close");
     chips.setAttribute("aria-label", t("finder.wings"));
   };
-  const range = (c) => {
-    const groups = [];
+  const range = (c: NumberedChapter) => {
+    const groups: [number, number][] = [];
     for (const no of c.families.map((f) => f.no).sort((a, b) => a - b)) {
       const last = groups.at(-1);
       if (last && no === last[1] + 1) last[1] = no;
@@ -627,24 +716,24 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     }
     return groups.map(([first, last]) => first === last ? pad(first) : `${pad(first)}–${pad(last)}`).join(", ");
   };
-  const row = (go, inner, cls = "") => `<div class="row${cls}" role="button" tabindex="0" data-go="${go}">${inner}</div>`;
-  const desc = (text) => (text ? `<span class="desc">${esc(text)}</span>` : "");
-  const crestRow = (id) => {
+  const row = (go: string, inner: string, cls = "") => `<div class="row${cls}" role="button" tabindex="0" data-go="${go}">${inner}</div>`;
+  const desc = (text: string) => (text ? `<span class="desc">${esc(text)}</span>` : "");
+  const crestRow = (id: string) => {
     const n = cat.name(id);
-    const f = cat.family[cat.familyOf[id]];
+    const f = cat.family[cat.familyOf[id]!]!;
     return row(`${f.id}/${id}`, `${mark(id)}<span class="row-ja" lang="ja">${ruby(n.ja, n.reading)}</span><span class="row-en">${esc(n.desc)}</span><span class="row-n"><i>${pad(f.no)}</i> <span lang="ja">${ruby(f.ja, f.reading)}</span></span>`);
   };
-  const crestList = (ids) => {
+  const crestList = (ids: string[]) => {
     register.className = "register crests";
     register.innerHTML = ids.map(crestRow).join("");
   };
-  const hall = (h) =>
+  const hall = (h: FinderHall) =>
     `<section class="wing wing-hall"><header><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span><small>${h.note}</small></header><div class="wing-rooms">` +
     h.tags.map((tag) => row(tag.go, tag.html, (tag.key ?? tag.go) === here ? " tag here" : " tag")).join("") +
     `</div></section>`;
   const render = () => {
-    for (const b of dialog.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view && !query));
-    dialog.querySelector(".finder-plan").href = planLink?.() ?? "/building";
+    for (const b of dialog.querySelectorAll<HTMLButtonElement>("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view && !query));
+    dialog.querySelector<HTMLAnchorElement>(".finder-plan")!.href = planLink?.() ?? "/building";
     const listing = view === "list" && !query;
     const wings = halls();
     chips.hidden = !listing;
@@ -656,8 +745,8 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     if (query) {
       const found = matcher(query);
       const hits = Object.keys(cat.crests).filter((id) => {
-        const [en, ja, reading] = cat.crests[id];
-        return found([id, en, ja, reading, cat.family[cat.familyOf[id]].en, cat.name(id).desc], [ja, reading]);
+        const [en, ja, reading] = cat.crests[id]!;
+        return found([id, en, ja, reading, cat.family[cat.familyOf[id]!]!.en, cat.name(id).desc], [ja, reading]);
       });
       lead.textContent = t("finder.found", { n: hits.length });
       crestList(hits.slice(0, 90));
@@ -680,7 +769,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
       register.className = "register board";
       register.innerHTML = hall(aHall);
     } else {
-      const c = cat.chapter[chapter];
+      const c = cat.chapter[chapter]!;
       const total = c.families.reduce((sum, f) => sum + f.crests.length, 0);
       lead.textContent = t("finder.wing", { no: c.no, name: cat.chapterName(c), range: range(c), total });
       register.className = "register";
@@ -691,14 +780,14 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     register.querySelector(".here")?.scrollIntoView({ block: "center" });
   };
   chips.addEventListener("click", (event) => {
-    const chip = event.target.closest(".chip");
-    if (!chip) return;
+    const chip = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".chip") : null;
+    if (!chip?.dataset.chapter) return;
     chapter = chip.dataset.chapter;
     render();
   });
-  dialog.querySelector(".views").addEventListener("click", (event) => {
-    const b = event.target.closest("[data-view]");
-    if (!b) return;
+  dialog.querySelector<HTMLDivElement>(".views")!.addEventListener("click", (event) => {
+    const b = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-view]") : null;
+    if (b?.dataset.view !== "sign" && b?.dataset.view !== "list") return;
     view = b.dataset.view;
     prefs.set("finder", view);
     query = search.value = "";
@@ -716,16 +805,16 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
   });
   search.addEventListener("focus", () => prepareSearch(() => query && render()), { once: true });
   // a click, a double click or Enter anywhere on a row goes there
-  const choose = (event) => {
-    const target = event.target.closest?.(".row");
-    if (!target || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+  const choose = (event: Event) => {
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>(".row") : null;
+    if (!target?.dataset.go || (event instanceof KeyboardEvent && event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     if (!dialog.open) return;
     dialog.close();
     onGo(target.dataset.go);
   };
   for (const type of ["click", "dblclick", "keydown"]) register.addEventListener(type, choose);
-  dialog.querySelector(".finder-close").addEventListener("click", () => dialog.close());
+  dialog.querySelector<HTMLButtonElement>(".finder-close")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
   words();
   onLang(() => {
@@ -734,7 +823,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
   });
   return {
     /** `at` is the `go` of the room the visitor stands in; `chapterId` the wing to show in the list. */
-    open(at, chapterId, text = "") {
+    open(at?: string | null, chapterId?: string | null, text = "") {
       here = at ?? null;
       if (chapterId) chapter = chapterId;
       search.value = text;
@@ -749,7 +838,17 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
 // ---------- a camera for a world built from CSS 3D transforms ----------
 
 /** Sizes and places a flat piece of the world: its centre at x, y, z, turned by ry then rx (degrees). */
-export function place(node, { x = 0, y = 0, z = 0, ry = 0, rx = 0, w, h }) {
+export interface Placement {
+  x?: number;
+  y?: number;
+  z?: number;
+  ry?: number;
+  rx?: number;
+  w?: number;
+  h?: number;
+}
+
+export function place<T extends HTMLElement>(node: T, { x = 0, y = 0, z = 0, ry = 0, rx = 0, w, h }: Placement) {
   const s = node.style;
   if (w != null) {
     s.width = w + "px";
@@ -763,9 +862,34 @@ export function place(node, { x = 0, y = 0, z = 0, ry = 0, rx = 0, w, h }) {
   return node;
 }
 
+export interface CameraPosition {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+}
+interface CameraOptions {
+  rate?: number;
+  onFrame?: (position: CameraPosition) => void;
+  onSettle?: (position: CameraPosition) => void;
+}
+
 export class Camera {
+  declare view: HTMLElement;
+  declare rig: HTMLElement;
+  declare rate: number;
+  declare onFrame?: CameraOptions["onFrame"];
+  declare onSettle?: CameraOptions["onSettle"];
+  declare now: CameraPosition;
+  declare to: CameraPosition;
+  declare settled: boolean;
+  declare w: number;
+  declare h: number;
+  declare p: number;
+
   /** `view` has the perspective; `rig` holds the world. The camera looks down -z at yaw 0; a positive yaw turns right, a positive pitch looks up. */
-  constructor(view, rig, { rate = 4.5, onFrame, onSettle } = {}) {
+  constructor(view: HTMLElement, rig: HTMLElement, { rate = 4.5, onFrame, onSettle }: CameraOptions = {}) {
     Object.assign(this, { view, rig, rate, onFrame, onSettle });
     this.now = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
     this.to = { ...this.now };
@@ -785,7 +909,7 @@ export class Camera {
     this.rig.style.transform = `translateZ(${this.p}px) rotateX(${n.pitch}deg) rotateY(${n.yaw}deg) translate3d(${-n.x}px,${-n.y}px,${-n.z}px)`;
     this.onFrame?.(n);
   }
-  go(target, instant = false) {
+  go(target: Partial<CameraPosition>, instant = false) {
     Object.assign(this.to, target);
     if (instant || reduced.matches) {
       Object.assign(this.now, this.to);
@@ -797,11 +921,11 @@ export class Camera {
     if (!this.settled) return;
     this.settled = false;
     let last = performance.now();
-    const frame = (time) => {
+    const frame = (time: number) => {
       const k = 1 - Math.exp((-Math.min(time - last, 60) / 1000) * this.rate);
       last = time;
       let far = 0;
-      for (const key in this.now) {
+      for (const key of ["x", "y", "z", "yaw", "pitch"] as const) {
         const d = this.to[key] - this.now[key];
         this.now[key] += d * k;
         far = Math.max(far, Math.abs(d) * (key === "yaw" || key === "pitch" ? 8 : 1));

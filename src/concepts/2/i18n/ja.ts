@@ -382,4 +382,4 @@ export default {
   "view.medium": "ふつう",
   "view.fast": "速い",
   "view.gestures": "回転：ドラッグ。傾き：上下にドラッグ。移動：マウスの中ボタンか右ボタンを押しながらドラッグ、CtrlかCommandを押しながらドラッグ、Spaceを押しながらドラッグ、または2本指。ズーム：ホイール、ピンチ、またはCtrlかCommandを押しながらホイール。キー：矢印で回転、プラスとマイナスでズーム、Homeで全体表示に戻ります。",
-};
+} satisfies typeof import("./en.js").default;

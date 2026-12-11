@@ -382,4 +382,4 @@ export default {
   "view.medium": "보통",
   "view.fast": "빠르게",
   "view.gestures": "회전: 드래그. 기울기: 위아래로 드래그. 이동: 마우스 가운데 버튼이나 오른쪽 버튼을 누른 채 드래그, Ctrl이나 Command를 누른 채 드래그, Space를 누른 채 드래그, 또는 두 손가락. 확대·축소: 휠, 핀치, 또는 Ctrl이나 Command와 휠. 키: 방향 키로 회전, +와 -로 확대·축소, Home으로 전체 보기로 돌아가요.",
-};
+} satisfies typeof import("./en.js").default;

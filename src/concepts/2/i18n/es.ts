@@ -382,4 +382,4 @@ export default {
   "view.medium": "Medio",
   "view.fast": "Rápido",
   "view.gestures": "Girar: arrastrar. Inclinar: arrastrar hacia arriba o abajo. Mover: botón central o derecho y arrastrar, Ctrl o Comando y arrastrar, Espacio y arrastrar, o dos dedos. Zoom: rueda, pellizco, o Ctrl o Comando con la rueda. Teclas: las flechas giran, más y menos hacen zoom, Inicio vuelve a Ajustar.",
-};
+} satisfies typeof import("./en.js").default;

@@ -11,4 +11,6 @@ export const LANGUAGES = [
   { code: "fr", flag: "FR", name: "Français", english: "French", short: "FR", dir: "ltr", enabled: true, crests: true },
   { code: "es", flag: "ES", name: "Español", english: "Spanish", short: "ES", dir: "ltr", enabled: true, crests: true },
   { code: "ko", flag: "KR", name: "한국어", english: "Korean", short: "한국어", dir: "ltr", enabled: true, crests: true },
-];
+] as const;
+
+export type LanguageCode = typeof LANGUAGES[number]["code"] | "pseudo";

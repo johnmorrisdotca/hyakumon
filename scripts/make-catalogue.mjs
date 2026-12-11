@@ -21,5 +21,5 @@ const crests = Object.fromEntries(manifest.crests.map((c) => [c.id, [
   c.name.en, c.name.ja, c.name.reading, c.stats.grade, c.no, c.stats.score, c.stats.meter, c.origin,
 ]]));
 const output = { version: manifest.version, chapters: manifest.chapters, families, crests };
-writeFileSync(new URL("../concepts/2/catalogue.js", import.meta.url), `// Written by scripts/make-catalogue.mjs from the package manifest.\nexport default ${JSON.stringify(output)};\n`);
+writeFileSync(new URL("../src/concepts/2/catalogue.ts", import.meta.url), `// Written by scripts/make-catalogue.mjs from the package manifest.\nimport type { CatalogueData } from "./catalogue-data.js";\nconst catalogue: CatalogueData = ${JSON.stringify(output)};\nexport default catalogue;\n`);
 console.log(`${manifest.version}: ${manifest.crests.length} crests in ${families.length} families`);

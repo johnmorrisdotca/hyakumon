@@ -382,4 +382,4 @@ export default {
   "view.medium": "Mittel",
   "view.fast": "Schnell",
   "view.gestures": "Drehen: ziehen. Neigen: nach oben oder unten ziehen. Verschieben: mittlere oder rechte Maustaste und ziehen, Strg bzw. Befehlstaste und ziehen, Leertaste und ziehen oder zwei Finger. Zoomen: Mausrad, Pinch-Geste oder Strg bzw. Befehlstaste mit dem Mausrad. Tasten: Pfeile drehen, Plus und Minus zoomen, Pos1 geht zurück zu Einpassen.",
-};
+} satisfies typeof import("./en.js").default;

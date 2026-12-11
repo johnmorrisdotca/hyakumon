@@ -382,4 +382,4 @@ export default {
   "view.medium": "Moyen",
   "view.fast": "Rapide",
   "view.gestures": "Tourner : faire glisser. Incliner : faire glisser vers le haut ou le bas. Déplacer : faire glisser avec le bouton central ou le bouton droit, avec la touche Ctrl ou Commande, avec la touche Espace, ou avec deux doigts. Zoom : molette, pincement, ou Ctrl ou Commande avec la molette. Touches : les flèches font tourner, plus et moins règlent le zoom, Début revient à Ajuster.",
-};
+} satisfies typeof import("./en.js").default;

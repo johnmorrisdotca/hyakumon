@@ -2,10 +2,10 @@
 import catalogue from "./catalogue.js";
 
 const crestByNumber = new Map(Object.entries(catalogue.crests).map(([id, crest]) => [String(crest[4]), id]));
-export const crestPath = (id) => `/mon/${catalogue.crests[id][4]}/${id}`;
-export function crestAt(pathname) {
+export const crestPath = (id: string) => `/mon/${catalogue.crests[id]![4]}/${id}`;
+export function crestAt(pathname: string) {
   const match = /^\/mon\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);
-  if (!match) return null;
+  if (!match?.[1]) return null;
   const [, first, slug] = match;
   if (/^[0-9]+$/.test(first)) return crestByNumber.get(String(Number(first))) ?? null;
   return !slug && Object.hasOwn(catalogue.crests, first) ? first : null;
@@ -27,7 +27,7 @@ export const BOOK = {
   callNumber: "特59-56",
 };
 // These figure names use the corresponding astronomical senses in JMdict.
-export const SKY_READINGS = {
+export const SKY_READINGS: Record<string, [string, string]> = {
   sun: ["太陽", "たいよう"],
   moon: ["月", "つき"],
   mars: ["火星", "かせい"],
