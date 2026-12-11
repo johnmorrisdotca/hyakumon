@@ -1,16 +1,16 @@
 // Everything drawn for the Lantern Road is made here, as SVG paths: cedars, ridges, the gate, the lantern's wooden frame.
 // Nothing is traced or copied from a print; each shape is a few curves, and the cedars and ridges come from a seeded number.
 
-const rng = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const rng = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
 /** A cedar's outline in a 300 by 800 box: drooping boughs, tier under tier, each a little different, on a thin trunk. */
-export function cedarPath(seed, w = 300, h = 800) {
+export function cedarPath(seed: number, w = 300, h = 800) {
   const r = rng(seed * 7919 + 13);
   const cx = w / 2;
   const tiers = 11 + Math.floor(r() * 4);
   const crown = h * 0.84;
-  const side = (sign) => {
-    const points = [];
+  const side = (sign: number) => {
+    const points: { c: [number, number]; p: [number, number] }[] = [];
     for (let t = 0; t < tiers; t++) {
       const y = 4 + Math.pow(t / tiers, 1.1) * crown;
       const half = (9 + ((t + 1) / tiers) * w * 0.4) * (0.72 + r() * 0.46);
@@ -21,37 +21,37 @@ export function cedarPath(seed, w = 300, h = 800) {
     return points;
   };
   const left = side(-1), right = side(1);
-  const f = (n) => n.toFixed(1);
+  const f = (n: number) => n.toFixed(1);
   let d = `M${cx} 0`;
   for (const s of left) d += `Q${f(s.c[0])} ${f(s.c[1])} ${f(s.p[0])} ${f(s.p[1])}`;
-  d += `L${cx - 5} ${f(crown + 20)}L${cx - 8} ${h}L${cx + 8} ${h}L${cx + 5} ${f(crown + 20)}L${f(right.at(-1).p[0])} ${f(right.at(-1).p[1])}`;
+  d += `L${cx - 5} ${f(crown + 20)}L${cx - 8} ${h}L${cx + 8} ${h}L${cx + 5} ${f(crown + 20)}L${f(right.at(-1)!.p[0])} ${f(right.at(-1)!.p[1])}`;
   for (let i = right.length - 1; i >= 0; i--) {
-    const to = i > 0 ? right[i - 1].p : [cx, 0];
-    d += `Q${f(right[i].c[0])} ${f(right[i].c[1])} ${f(to[0])} ${f(to[1])}`;
+    const to: [number, number] = i > 0 ? right[i - 1]!.p : [cx, 0];
+    d += `Q${f(right[i]!.c[0])} ${f(right[i]!.c[1])} ${f(to[0])} ${f(to[1])}`;
   }
   return d + "Z";
 }
 
-const cedars = new Map();
+const cedars = new Map<number, string>();
 /** A cedar as a background image, dark at the top and a little paler toward the ground, where the haze lies. */
-export function cedarImage(variant) {
+export function cedarImage(variant: number) {
   if (!cedars.has(variant)) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 800" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060e1a"/><stop offset=".7" stop-color="#0b1a2e"/><stop offset="1" stop-color="#1a3049"/></linearGradient></defs><path fill="url(#g)" d="${cedarPath(variant)}"/></svg>`;
     cedars.set(variant, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
   }
-  return cedars.get(variant);
+  return cedars.get(variant)!;
 }
 
 /** A line of hills from left to right, as a closed path down to the bottom of its box. */
-export function ridgePath(seed, width, bottom, base, rise, steps) {
+export function ridgePath(seed: number, width: number, bottom: number, base: number, rise: number, steps: number) {
   const r = rng(seed);
-  const pts = Array.from({ length: steps + 1 }, (_, i) => [(i / steps) * width, base - rise * (0.25 + 0.75 * r()) * (0.6 + 0.4 * Math.sin(i * 1.7 + seed))]);
-  let d = `M0 ${bottom}L0 ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < pts.length - 1; i++) d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1)} ${((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1)}`;
-  return d + `L${width} ${pts.at(-1)[1].toFixed(1)}L${width} ${bottom}Z`;
+  const pts = Array.from({ length: steps + 1 }, (_, i): [number, number] => [(i / steps) * width, base - rise * (0.25 + 0.75 * r()) * (0.6 + 0.4 * Math.sin(i * 1.7 + seed))]);
+  let d = `M0 ${bottom}L0 ${pts[0]![1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) d += `Q${pts[i]![0].toFixed(1)} ${pts[i]![1].toFixed(1)} ${((pts[i]![0] + pts[i + 1]![0]) / 2).toFixed(1)} ${((pts[i]![1] + pts[i + 1]![1]) / 2).toFixed(1)}`;
+  return d + `L${width} ${pts.at(-1)![1].toFixed(1)}L${width} ${bottom}Z`;
 }
 
-const grad = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+const grad = (id: string, stops: [number, string, number?][]) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
 
 /** The far hills behind the road: a pale peak and three ridges, each graded paler toward its foot. */
 export const rangeSvg = () =>
@@ -94,7 +94,7 @@ export const lanternHtml = () => `<div class="paper"><div class="crest"></div><i
 /** The entrance picture, in a 1600 by 900 box with the horizon at 560: hills, cedars, the road, its lanterns and a far gate. */
 export function sceneSvg() {
   const r = rng(77);
-  const tree = (x, base, height, fill, seed) => {
+  const tree = (x: number, base: number, height: number, fill: string, seed: number) => {
     const s = height / 800;
     return `<path fill="${fill}" transform="translate(${(x - 150 * s).toFixed(1)} ${(base - height).toFixed(1)}) scale(${s.toFixed(3)})" d="${cedarPath(seed)}"/>`;
   };
@@ -104,7 +104,7 @@ export function sceneSvg() {
     if (Math.abs(x - 800) > 70) far += tree(x, 574 + r() * 8, 70 + r() * 70, "#3f5f7e", i + 3);
   }
   for (const x of [380, 470, 560, 640, 690, 915, 965, 1040, 1130, 1250]) mid += tree(x, 618 + r() * 30, 230 + r() * 150, "#16304d", Math.round(x));
-  for (const [x, h] of [[70, 860], [230, 640], [1420, 700], [1560, 900]]) near += tree(x, 905, h, "url(#sn)", Math.round(x + h));
+  for (const [x, h] of [[70, 860], [230, 640], [1420, 700], [1560, 900]] as const) near += tree(x, 905, h, "url(#sn)", Math.round(x + h));
   for (let k = 7; k >= 1; k--) {
     const t = 1 / (k * 0.6 + 0.75);
     for (const sign of [-1, 1]) {

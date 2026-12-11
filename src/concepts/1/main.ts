@@ -17,17 +17,27 @@ const PAPERS = [
 const DEPTH = 460, WIDTH = 820, TOP = -310, FLOOR = 210, HEIGHT = FLOOR - TOP, MID = (TOP + FLOOR) / 2;
 const WORK_W = 230, WORK_H = 404, WORK_Y = -8;
 
-const $ = (id) => document.getElementById(id);
+function $(id: string): HTMLElement;
+function $<K extends keyof HTMLElementTagNameMap>(id: string, tag: K): HTMLElementTagNameMap[K];
+function $(id: string, tag?: keyof HTMLElementTagNameMap) {
+  const node = document.getElementById(id);
+  if (!node || (tag && node.localName !== tag)) throw new Error(`Missing page element: ${id}`);
+  return node;
+}
 const world = $("world");
 const settings = createSettings("hyakumon.corridor.settings");
 const cat = await loadCatalogue();
+type Family = typeof cat.families[number];
 
-let family, works = [], bays = [], doors = {}, bay = 0, quarter = 0, faced = null, busy = false;
+interface Work { id: string; index: number; node: HTMLElement; bay: number; side: number; player: Player }
+type Direction = "prev" | "next";
+let family: Family | undefined, works: Work[] = [], bays: HTMLElement[] = [];
+let doors: Partial<Record<Direction, HTMLElement>> = {}, bay = 0, quarter = 0, faced: Work | null = null, busy = false;
 
 const applyLook = () => {
   const s = settings.get();
-  document.documentElement.style.setProperty("--ink", INKS[s.ink]?.color ?? INKS[0].color);
-  document.documentElement.style.setProperty("--paper", PAPERS[s.paper]?.color ?? PAPERS[0].color);
+  document.documentElement.style.setProperty("--ink", INKS[s.ink]?.color ?? INKS[0]!.color);
+  document.documentElement.style.setProperty("--paper", PAPERS[s.paper]?.color ?? PAPERS[0]!.color);
 };
 
 const camera = new Camera($("view"), $("rig"), {
@@ -44,25 +54,25 @@ const camera = new Camera($("view"), $("rig"), {
 
 // ---------- building a room ----------
 
-const piece = (cls) => el(`<div class="piece ${cls}"></div>`);
+const piece = (cls: string) => el(`<div class="piece ${cls}"></div>`);
 
-function makeWork(id, index) {
+function makeWork(id: string, index: number): Work {
   const n = cat.name(id);
   const node = el(`<div class="piece work" data-index="${index}"><div class="rod"></div><div class="scroll"><div class="sheet"><div class="crest"></div><div class="name" lang="ja">${n.ja}<small lang="en">${n.en}</small></div><span class="stamp" lang="ja">好</span></div></div><div class="rod low"></div></div>`);
   node.classList.toggle("is-fav", favourites.has(id));
-  const work = { id, index, node, bay: index >> 1, side: index % 2 ? 1 : -1 };
-  work.player = new Player(node.querySelector(".crest"), id, settings, (caption) => faced === work && showCaption($("caption"), caption, settings));
+  const player = new Player(node.querySelector<HTMLDivElement>(".crest")!, id, settings, (caption) => faced === work && showCaption($("caption"), caption, settings));
+  const work = { id, index, node, bay: index >> 1, side: index % 2 ? 1 : -1, player };
   return work;
 }
 
-function makeDoor(target, label, z) {
+function makeDoor(target: Family, label: { en: string; ja: string }, z: number) {
   const node = place(piece("door"), { y: MID, z, w: WIDTH, h: HEIGHT });
   node.innerHTML = `<div class="door-name" lang="ja">${target.ja}の間<small lang="en">${label.en} · ${target.en} · <span lang="ja">${label.ja}</span></small></div><div class="leafs"><div class="leaf-door"><div class="crest"></div></div><div class="leaf-door"><div class="crest"></div></div></div>`;
-  for (const host of node.querySelectorAll(".crest")) new Player(host, target.base, settings).still();
+  for (const host of node.querySelectorAll<HTMLDivElement>(".crest")) new Player(host, target.base, settings).still();
   return node;
 }
 
-function buildRoom(next, crestId) {
+function buildRoom(next: Family, crestId: string | null) {
   for (const w of works) w.player.halt();
   family = next;
   world.innerHTML = "";
@@ -83,9 +93,9 @@ function buildRoom(next, crestId) {
     world.append(node);
   }
   doors = { next: makeDoor(cat.next(family.id, 1), { en: "Next room", ja: "次の間" }, -count * DEPTH), prev: makeDoor(cat.next(family.id, -1), { en: "Previous room", ja: "前の間" }, 0) };
-  bays[count - 1].append(doors.next);
-  bays[0].append(doors.prev);
-  const chapter = cat.chapter[family.chapter];
+  bays[count - 1]!.append(doors.next!);
+  bays[0]!.append(doors.prev!);
+  const chapter = cat.chapter[family.chapter]!;
   $("room").innerHTML = `<span class="room-ja" lang="ja">${family.ja}の間</span><span class="room-en">${family.en} room · ${chapter.en} <span lang="ja">${chapter.ja}</span> · ${works.length}</span>`;
   const start = works.find((w) => w.id === crestId);
   if (start) faceWork(start, true);
@@ -98,7 +108,7 @@ function buildRoom(next, crestId) {
 
 // ---------- standing, turning, walking ----------
 
-const side = () => ({ 1: 1, 3: -1 })[((quarter % 4) + 4) % 4] ?? 0;
+const side = () => [0, 1, 0, -1][((quarter % 4) + 4) % 4] ?? 0;
 const facing = () => works.find((w) => w.bay === bay && w.side === side()) ?? null;
 
 function pose(instant = false) {
@@ -135,9 +145,9 @@ function arrive() {
   work.node.classList.add("is-faced");
   const n = cat.name(work.id);
   const card = $("placard");
-  card.querySelector(".pl-ja").textContent = n.ja;
-  card.querySelector(".pl-kana").textContent = n.reading;
-  card.querySelector(".pl-en").textContent = n.en;
+  card.querySelector(".pl-ja")!.textContent = n.ja;
+  card.querySelector(".pl-kana")!.textContent = n.reading;
+  card.querySelector(".pl-en")!.textContent = n.en;
   $("fav-slot").replaceChildren(favButton(work.id));
   $("caption").hidden = true;
   card.hidden = false;
@@ -145,19 +155,19 @@ function arrive() {
   else work.player.still();
 }
 
-const turnTo = (want) => {
+const turnTo = (want: number) => {
   const delta = (((want - quarter) % 4) + 4) % 4;
   quarter += delta === 3 ? -1 : delta;
 };
 
-function faceWork(work, instant = false) {
+function faceWork(work: Work, instant = false) {
   bay = work.bay;
   turnTo(work.side === 1 ? 1 : 3);
   pose(instant);
 }
 
-async function through(which) {
-  if (busy) return;
+async function through(which: Direction) {
+  if (busy || !family || !doors[which]) return;
   busy = true;
   const target = cat.next(family.id, which === "next" ? 1 : -1);
   leave();
@@ -176,9 +186,9 @@ async function through(which) {
   $("veil").classList.remove("on");
   busy = false;
 }
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-function act(name) {
+function act(name: string | undefined) {
   if (busy || !family) return;
   const q = ((quarter % 4) + 4) % 4;
   if (name === "left") quarter--;
@@ -194,7 +204,7 @@ function act(name) {
     const index = current ? current.index + step : step > 0 ? works.findIndex((w) => w.bay >= bay) : (works.findLast((w) => w.bay < bay)?.index ?? -1);
     if (index >= works.length || (index < 0 && step > 0)) return through("next");
     if (index < 0) return through("prev");
-    return faceWork(works[index]);
+    return faceWork(works[index]!);
   } else if (name === "again") return faced?.player.play();
   pose();
 }
@@ -202,18 +212,19 @@ function act(name) {
 // ---------- hands: keys, buttons, taps, swipes, the wheel ----------
 
 $("pad").addEventListener("click", (event) => {
-  const b = event.target.closest("[data-act]");
+  const b = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-act]") : null;
   if (b) act(b.dataset.act);
 });
 $("again").addEventListener("click", () => act("again"));
 addEventListener("keydown", (event) => {
-  if (event.target.matches("input") || document.querySelector("dialog[open]") || !family) return;
-  const name = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "forward", w: "forward", ArrowDown: "back", s: "back", n: "next", p: "previous", " ": "again", Enter: "again" }[event.key];
+  if ((event.target instanceof Element && event.target.matches("input")) || document.querySelector("dialog[open]") || !family) return;
+  const keys: Record<string, string> = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "forward", w: "forward", ArrowDown: "back", s: "back", n: "next", p: "previous", " ": "again", Enter: "again" };
+  const name = keys[event.key];
   if (!name) return;
   event.preventDefault();
   act(name);
 });
-let down = null;
+let down: { x: number; y: number; target: EventTarget | null } | null = null;
 $("view").addEventListener("pointerdown", (event) => (down = { x: event.clientX, y: event.clientY, target: event.target }));
 $("view").addEventListener("pointerup", (event) => {
   if (!down) return;
@@ -221,9 +232,10 @@ $("view").addEventListener("pointerup", (event) => {
   const target = down.target;
   down = null;
   if (Math.hypot(dx, dy) < 12) {
-    const node = target.closest(".work");
+    if (!(target instanceof Element)) return;
+    const node = target.closest<HTMLElement>(".work");
     if (node) {
-      const work = works[+node.dataset.index];
+      const work = works[Number(node.dataset.index)]!;
       return work === faced ? work.player.play() : faceWork(work);
     }
     if (target.closest(".door")) return through(target.closest(".door") === doors.next ? "next" : "prev");
@@ -249,13 +261,13 @@ settings.on((name) => {
 });
 
 mountSettings($("open-settings"), $("settings"), settings, { inks: INKS, papers: PAPERS });
-mountSignIn($("open-signin"), $("signin"));
-const finder = mountFinder($("finder"), cat, { title: bi("Floor plan", "間取り"), roomWord: { en: "rooms", ja: "の間" }, onGo: (familyId, crestId) => enter(familyId, crestId) });
+mountSignIn($("open-signin"), $("signin", "dialog"));
+const finder = mountFinder($("finder", "dialog"), cat, { title: bi("Floor plan", "間取り"), roomWord: { en: "rooms", ja: "の間" }, onGo: (familyId, crestId) => enter(familyId, crestId) });
 $("open-finder").addEventListener("click", () => finder.open(family?.chapter));
 
 // ---------- the entrance ----------
 
-function enter(familyId, crestId) {
+function enter(familyId: string, crestId: string | null) {
   const splash = $("splash");
   if (!splash.hidden) {
     splashPlayer.halt();
@@ -263,13 +275,13 @@ function enter(familyId, crestId) {
     setTimeout(() => (splash.hidden = true), reduced.matches ? 0 : 1700);
     for (const id of ["bar", "pad"]) $(id).hidden = false;
   }
-  buildRoom(cat.family[familyId], crestId);
+  buildRoom(cat.family[familyId]!, crestId);
 }
 
 const SPLASH = ["gosan-no-kiri", "kikyo", "hidari-mitsu-tomoe", "maru-ni-tachibana", "mitsuba-aoi"].filter((id) => cat.crests[id]);
 let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.6, loop: false, guides: true, pen: false, captions: "both", widths: false }) };
-const splashPlayer = new Player($("splash-crest"), SPLASH[0], splashSettings, (caption) => {
+const splashPlayer = new Player($("splash-crest"), SPLASH[0]!, splashSettings, (caption) => {
   if (caption) $("splash-note").innerHTML = `<span>${caption.en}</span><span lang="ja">${caption.ja}</span>`;
 });
 splashPlayer.onEnd = () => {
@@ -277,7 +289,7 @@ splashPlayer.onEnd = () => {
   $("splash-note").innerHTML = `<span>${n.en}</span><span lang="ja">${n.ja}</span>`;
   if (reduced.matches) return;
   splashPlayer.again = setTimeout(() => {
-    splashPlayer.id = SPLASH[++turn % SPLASH.length];
+    splashPlayer.id = SPLASH[++turn % SPLASH.length]!;
     splashPlayer.play();
   }, 2600);
 };
@@ -288,5 +300,5 @@ const linked = readHash(cat);
 if (linked) {
   $("splash").hidden = true;
   for (const id of ["bar", "pad"]) $(id).hidden = false;
-  buildRoom(cat.family[linked.family], linked.crest);
+  buildRoom(cat.family[linked.family]!, linked.crest);
 } else splashPlayer.play();
