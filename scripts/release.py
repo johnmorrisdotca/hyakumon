@@ -4,6 +4,8 @@ The preview pictures (public/og/) are made apart, by concepts/2/scripts/make-og-
 import re, shutil, subprocess, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 src, out = root / "concepts" / "2", root / "public"
+subprocess.run(["npm", "run", "--prefix", str(root / "scripts"), "typecheck"], check=True)
+subprocess.run(["npm", "run", "--prefix", str(root / "scripts"), "build"], check=True)
 # a language with a gap in its words, or a string left in the code, stops the release here
 subprocess.run(["node", str(src / "scripts" / "check-i18n.mjs")], check=True)
 for check in ("check-works.mjs", "check-coverage.mjs", "check-museum.mjs", "check-building.mjs", "growth.mjs", "check-walk.mjs", "check-house-seats.mjs"):
