@@ -289,9 +289,10 @@ export function makeBuilding(plan = exhibitPlan, previous) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const out = new URL("../concepts/2/building.js", import.meta.url);
-  const previous = existsSync(out) ? (await import(out)).default : undefined;
+  const current = new URL("../concepts/2/building.js", import.meta.url);
+  const out = new URL("../src/concepts/2/building.ts", import.meta.url);
+  const previous = existsSync(current) ? (await import(current)).default : undefined;
   const building = makeBuilding(exhibitPlan, previous);
-  writeFileSync(out, `// Written by scripts/make-building.mjs. Do not edit by hand.\nexport default ${JSON.stringify(building)};\n`);
+  writeFileSync(out, `// Written by scripts/make-building.mjs. Do not edit by hand.\nimport type { Building } from "./building-data.js";\nconst building: Building = ${JSON.stringify(building)};\nexport default building;\n`);
   console.log(`${building.floors.length} storeys, ${building.area} m², ${exhibitPlan.length} exhibit rooms`);
 }

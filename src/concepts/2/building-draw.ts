@@ -1,10 +1,11 @@
 // The floor plan drawing: walls with door gaps and swings, plan symbols, labels, exit signs and the marker, in metres on one frame for every floor.
 import building from "./building.js";
+import type { Box, Door, Floor, Point, Rectangle, Room, RoomKind } from "./building-data.js";
 
-const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const num = (n) => Math.round(n * 100) / 100;
-const poly = (ring) => ring.map((p) => p.join(",")).join(" ");
-const box = (r) => { const [[a, b], , [c, d]] = r.polygon; return [a, b, c, d]; };
+const esc = (text: unknown) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+const num = (n: number) => Math.round(n * 100) / 100;
+const poly = (ring: Point[]) => ring.map((p) => p.join(",")).join(" ");
+const box = (r: Room): Box => { const [[a, b], , [c, d]] = r.polygon; return [a, b, c, d]; };
 
 export const FACILITIES = ["entrance", "vestibule", "info", "cloak", "shop", "cafe", "book", "toilets", "accessible"];
 export const OPEN_GROUND = ["garden", "court", "plaza"];
@@ -12,7 +13,7 @@ export const OPEN_GROUND = ["garden", "court", "plaza"];
 const all = building.floors[0];
 const points = [...all.outline.flat(), ...all.grounds.flatMap((g) => g.polygon)];
 const PAD = 9;
-export const FRAME = [
+export const FRAME: Box = [
   Math.min(...points.map((p) => p[0])) - PAD, Math.min(...points.map((p) => p[1])) - PAD,
   Math.max(...points.map((p) => p[0])) + PAD, Math.max(...points.map((p) => p[1])) + PAD + 7,
 ];
@@ -29,30 +30,30 @@ const GLYPHS = {
   vestibule: '<path d="M12 3v14M6 11l6 6 6-6M4 21h16"/>',
   exit: '<circle cx="9" cy="4.8" r="1.8" class="solid"/><path d="M8 8l-3 4.5M8 8l3.5 2 3-2.5M10.5 10.5L8 16l-3 2M10.5 10.5l3 3.5v5M17 4h4v16h-4"/>',
 };
-const glyph = (name, x, y, size) =>
+const glyph = (name: keyof typeof GLYPHS, x: number, y: number, size: number) =>
   `<svg class="map-glyph glyph-${name}" x="${num(x - size / 2)}" y="${num(y - size / 2)}" width="${size}" height="${size}" viewBox="0 0 24 24">${GLYPHS[name]}</svg>`;
 
-function unit(door) { return door.along === "x" ? [1, 0] : [0, 1]; }
-function toward(door, room) {
+function unit(door: Door): Point { return door.along === "x" ? [1, 0] : [0, 1]; }
+function toward(door: Door, room: Room): Point {
   const [a, b, c, d] = box(room);
   const u = unit(door);
-  const n = [u[1], u[0]];
+  const n: Point = [u[1], u[0]];
   const side = n[0] ? (door.at[0] < (a + c) / 2 ? 1 : -1) : (door.at[1] < (b + d) / 2 ? 1 : -1);
   return [n[0] * side, n[1] * side];
 }
 
-function wallPaths(floor) {
+function wallPaths(floor: Floor) {
   const doors = new Map(floor.doors.map((d) => [d.id, d]));
-  const inner = [], outer = [];
+  const inner: string[] = [], outer: string[] = [];
   for (const wall of floor.walls) {
     const axis = wall.from[0] === wall.to[0] ? 1 : 0;
     const lo = Math.min(wall.from[axis], wall.to[axis]), hi = Math.max(wall.from[axis], wall.to[axis]);
-    const across = wall.from[1 - axis];
-    const gaps = wall.openings.map((id) => doors.get(id)).map((d) => [Math.max(lo, d.at[axis] - d.width / 2), Math.min(hi, d.at[axis] + d.width / 2)])
+    const across = wall.from[axis === 0 ? 1 : 0];
+    const gaps = wall.openings.map((id) => doors.get(id)!).map((d): Point => [Math.max(lo, d.at[axis] - d.width / 2), Math.min(hi, d.at[axis] + d.width / 2)])
       .sort((p, q) => p[0] - q[0]);
     let at = lo;
     const path = wall.rooms.length === 1 ? outer : inner;
-    const line = (s, e) => path.push(axis ? `M${num(across)},${num(s)}V${num(e)}` : `M${num(s)},${num(across)}H${num(e)}`);
+    const line = (s: number, e: number) => path.push(axis ? `M${num(across)},${num(s)}V${num(e)}` : `M${num(s)},${num(across)}H${num(e)}`);
     for (const [s, e] of gaps) {
       if (s > at) line(at, s);
       at = Math.max(at, e);
@@ -62,26 +63,28 @@ function wallPaths(floor) {
   return [inner.join(""), outer.join("")];
 }
 
-function swing(door, rooms) {
+function swing(door: Door, rooms: Map<string, Room>) {
   if (door.kind === "passage") return "";
   const r = door.width / 2;
   const [x, y] = door.at;
   const u = unit(door);
   const [first, second] = door.rooms.map((id) => rooms.get(id));
-  let n = second ? toward(door, second) : toward(door, first).map((v) => -v);
-  if (door.kind === "entry" || door.kind === "exit" || door.kind === "garden") n = toward(door, first).map((v) => -v);
+  const inward = toward(door, first!);
+  const outward: Point = [-inward[0], -inward[1]];
+  let n = second ? toward(door, second) : outward;
+  if (door.kind === "entry" || door.kind === "exit" || door.kind === "garden") n = outward;
   const cross = n[0] * u[1] - n[1] * u[0];
   const leaves = [-1, 1].map((side) => {
     const hx = x + u[0] * r * side, hy = y + u[1] * r * side;
-    const tip = [hx + n[0] * r, hy + n[1] * r];
+    const tip: Point = [hx + n[0] * r, hy + n[1] * r];
     const sweep = (side < 0 ? cross > 0 : cross < 0) ? 1 : 0;
     return `<path class="door-leaf" d="M${num(hx)},${num(hy)}L${num(tip[0])},${num(tip[1])}"/><path class="door-arc" d="M${num(tip[0])},${num(tip[1])}A${num(r)},${num(r)} 0 0 ${sweep} ${num(x)},${num(y)}"/>`;
   });
   return leaves.join("");
 }
 
-const textWidth = (text) => [...text].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.58), 0);
-function label(text, x, y, size, width, cls = "map-label", turn = false) {
+const textWidth = (text: string) => [...text].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.58), 0);
+function label(text: string, x: number, y: number, size: number, width: number, cls = "map-label", turn = false) {
   let lines = [text];
   if (textWidth(text) * size > width && text.includes(" ")) {
     const words = text.split(" ");
@@ -91,32 +94,32 @@ function label(text, x, y, size, width, cls = "map-label", turn = false) {
       const wide = Math.max(...pair.map(textWidth));
       if (!best || wide < best.wide) best = { pair, wide };
     }
-    lines = best.pair;
+    if (best) lines = best.pair;
   }
   const fitted = Math.min(size, width / Math.max(1, ...lines.map(textWidth)));
   const spots = lines.map((line, i) => y + (i - (lines.length - 1) / 2) * fitted * 1.15);
-  const body = lines.map((line, i) => `<tspan x="${num(x)}" y="${num(spots[i])}">${esc(line)}</tspan>`).join("");
+  const body = lines.map((line, i) => `<tspan x="${num(x)}" y="${num(spots[i]!)}">${esc(line)}</tspan>`).join("");
   return `<text class="${cls}" font-size="${num(fitted)}"${turn ? ` transform="rotate(-90 ${num(x)} ${num(y)})"` : ""}>${body}</text>`;
 }
 
-function stairSymbol(r) {
+function stairSymbol(r: Room) {
   const [a, b, c, d] = box(r);
   const x = a + 1.4, w = c - a - 2.8, y = b + 1.0;
   const treads = Array.from({ length: 9 }, (_, i) => `M${num(x)},${num(y + 0.45 * i)}h${num(w)}`).join("");
   return `<path class="map-stair-treads" d="M${num(x)},${num(y)}h${num(w)}v${num(4.4)}h${num(-w)}z${treads}"/>
     <path class="map-stair-arrow" d="M${num((a + c) / 2)},${num(y + 4.2)}V${num(y + 0.5)}M${num((a + c) / 2 - 0.6)},${num(y + 1.3)}l0.6,-0.8l0.6,0.8"/>`;
 }
-function liftSymbol(r) {
+function liftSymbol(r: Room) {
   const [a, b, c] = box(r);
   const s = 2.3, y = b + 0.9;
   return [a + 1.1, c - 1.1 - s].map((x) => `<path class="map-lift-car" d="M${num(x)},${num(y)}h${s}v${s}h${-s}zM${num(x)},${num(y)}l${s},${s}M${num(x + s)},${num(y)}l${-s},${s}"/>`).join("");
 }
 
-function trees(ground) {
+function trees(ground: Room) {
   const [[a, b], , [c, d]] = ground.polygon;
   if (ground.kind === "plaza") return "";
   const cols = Math.max(1, Math.round((c - a) / 7.2)), rows = Math.max(1, Math.round((d - b) / 7.2));
-  const list = [];
+  const list: Point[] = [];
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
     if (ground.kind === "garden" && i === 1 && j === 2) continue;
     list.push([a + (i + (j % 2 ? 0.62 : 0.38)) * 7.2, b + (j + 0.5) * 7.2]);
@@ -124,17 +127,18 @@ function trees(ground) {
   return list.map(([x, y]) => `<circle class="map-tree" cx="${num(x)}" cy="${num(y)}" r="2.1"/><circle class="map-tree-top" cx="${num(x - 0.4)}" cy="${num(y - 0.4)}" r="1.1"/>`).join("");
 }
 
-function exitSign(door, rooms, kind) {
-  const inside = rooms.get(door.rooms[0]);
+function exitSign(door: Door, rooms: Map<string, Room>, kind: "stair" | "exit") {
+  const inside = rooms.get(door.rooms[0])!;
   const n = toward(door, inside);
   const stairSide = kind === "stair";
-  const at = stairSide ? toward(door, rooms.get(door.rooms[1])).map((v) => -v) : n;
+  const intoOtherRoom = stairSide ? toward(door, rooms.get(door.rooms[1])!) : null;
+  const at: Point = intoOtherRoom ? [-intoOtherRoom[0], -intoOtherRoom[1]] : n;
   const x = door.at[0] + at[0] * 1.5, y = door.at[1] + at[1] * 1.5;
   return `<g class="map-exit"><rect x="${num(x - 1.2)}" y="${num(y - 1.2)}" width="2.4" height="2.4" rx="0.25"/>${glyph("exit", x, y, 2.1)}</g>`;
 }
 
-function exitArrow(door, rooms) {
-  const room = rooms.get(door.rooms[0]);
+function exitArrow(door: Door, rooms: Map<string, Room>) {
+  const room = rooms.get(door.rooms[0])!;
   if (!["corridor", "concourse"].includes(room.kind)) return "";
   const [a, b, c, d] = box(room);
   const vertical = d - b > c - a;
@@ -150,8 +154,27 @@ function exitArrow(door, rooms) {
   return `<path class="map-exit-arrow" d="${d1}"/>`;
 }
 
-export function floorSvg(floor, options) {
-  const { name, code, text, here, ariaLabel, hit } = options;
+export interface FloorTarget {
+  id: string;
+  polygon: Rectangle;
+  kind: RoomKind;
+  href: string;
+  selected: boolean;
+  room: Room;
+}
+interface FloorOptions {
+  name: (room: Room) => string;
+  code: (room: Room) => string | number | undefined;
+  here?: Room | null;
+  ariaLabel: string;
+  hit: (target: FloorTarget) => string;
+  href: (room: Room) => string;
+  selected: string | null;
+  north: string;
+  scale: string;
+}
+export function floorSvg(floor: Floor, options: FloorOptions) {
+  const { name, code, here, ariaLabel, hit } = options;
   const rooms = new Map(floor.rooms.map((r) => [r.id, r]));
   const [x, y, u, v] = FRAME;
   const [innerWalls, outerWalls] = wallPaths(floor);
@@ -174,8 +197,8 @@ export function floorSvg(floor, options) {
     const short = String(code(r) ?? "");
     if (r.kind === "stair") symbols.push(stairSymbol(r), label(title, cx, d - 1.15, 1.55, w - 1));
     else if (r.kind === "lift") symbols.push(liftSymbol(r), label(title, cx, d - 1.15, 1.55, w - 1));
-    else if (FACILITIES.includes(r.kind) && !["entrance", "vestibule"].includes(r.kind)) {
-      symbols.push(glyph(r.kind, cx, cy - 1.1, r.polygon[2][0] - r.polygon[0][0] > 10 ? 3.4 : 3), label(title, cx, cy + 2.15, 1.6, (c - a) - 0.8));
+    else if (Object.hasOwn(GLYPHS, r.kind) && FACILITIES.includes(r.kind)) {
+      symbols.push(glyph(r.kind as keyof typeof GLYPHS, cx, cy - 1.1, r.polygon[2][0] - r.polygon[0][0] > 10 ? 3.4 : 3), label(title, cx, cy + 2.15, 1.6, (c - a) - 0.8));
     } else if (r.kind === "entrance" || r.kind === "vestibule") {
       symbols.push(label(title, cx, cy, 2.1, c - a - 3, "map-label map-label-big"));
     } else if (r.kind === "concourse") {
@@ -194,12 +217,12 @@ export function floorSvg(floor, options) {
   for (const door of floor.doors) {
     const stairDoor = door.rooms.some((id) => rooms.get(id)?.kind === "stair");
     if (door.kind === "exit" && door.rooms.includes("outside")) {
-      const inside = rooms.get(door.rooms[0]);
+      const inside = rooms.get(door.rooms[0])!;
       signs.push(exitSign(door, rooms, "exit"));
       if (inside.kind !== "stair") arrows.push(exitArrow(door, rooms));
     } else if (stairDoor && floor.level > 1) {
-      const room = rooms.get(door.rooms.find((id) => rooms.get(id)?.kind === "stair"));
-      signs.push(exitSign({ ...door, rooms: [room.id, door.rooms.find((id) => id !== room.id)] }, rooms, "stair"));
+      const room = rooms.get(door.rooms.find((id) => rooms.get(id)?.kind === "stair")!)!;
+      signs.push(exitSign({ ...door, rooms: [room.id, door.rooms.find((id) => id !== room.id)!] }, rooms, "stair"));
     }
   }
   const entry = floor.doors.filter((door) => door.kind === "entry");
