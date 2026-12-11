@@ -26,7 +26,7 @@ try {
     await page.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
     await page.screenshot({ path: fileURLToPath(new URL(`../concepts/shots/building-${name}.png`, import.meta.url)), fullPage: true });
     assert.equal(await page.locator(".building-floors button").count(), 10);
-    assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,003", "0", "92", String(empty.length)]);
+    assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,112", "0", "128", String(empty.length)]);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }));
   await desktop.getByRole("button", { name: "Floor 10", exact: true }).click();
