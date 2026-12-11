@@ -13,6 +13,11 @@ import { searchPath } from "./search.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
 
+import type { House, TowerCrest } from "./catalogue-data.js";
+import type { NumberedFamily, Placement } from "./core.js";
+import type { ExhibitKind } from "./building-data.js";
+import type { DoorEdge } from "./walk.js";
+
 const INKS = [
   { key: "black", color: "#141414" },
   { key: "red", color: "#d3281d" },
@@ -34,9 +39,16 @@ const WALLS = {
   s: { nx: 0, nz: -1, tx: -1, tz: 0, ry: 180, yaw: 180 },
   w: { nx: 1, nz: 0, tx: 0, tz: -1, ry: 90, yaw: 270 },
 };
-const at = (wall, t, inset, y) => ({ x: -wall.nx * HALF + wall.tx * t + wall.nx * inset, z: -wall.nz * HALF + wall.tz * t + wall.nz * inset, y, ry: wall.ry });
+type Wall = typeof WALLS[keyof typeof WALLS];
+const at = (wall: Wall, t: number, inset: number, y: number) => ({ x: -wall.nx * HALF + wall.tx * t + wall.nx * inset, z: -wall.nz * HALF + wall.tz * t + wall.nz * inset, y, ry: wall.ry });
 
-const $ = (id) => document.getElementById(id);
+function $(id: string): HTMLElement;
+function $<K extends keyof HTMLElementTagNameMap>(id: string, tag: K): HTMLElementTagNameMap[K];
+function $(id: string, tag?: keyof HTMLElementTagNameMap) {
+  const node = document.getElementById(id);
+  if (!node || (tag && node.localName !== tag)) throw new Error(`Missing page element: ${id}`);
+  return node;
+}
 const world = $("world");
 const settings = createSettings();
 const cat = loadCatalogue();
@@ -46,52 +58,81 @@ const cat = loadCatalogue();
 const plan = museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
 const samuraiCount = plan.filter((r) => r.kind === "samurai").length;
 let samuraiNumber = 0;
-const rooms = plan.map((r) => {
+interface WorkData {
+  id: string;
+  code: string;
+  round?: boolean;
+  house?: House;
+  stats?: TowerCrest;
+}
+
+interface RoomView {
+  kind: ExhibitKind;
+  go: string;
+  key: string;
+  path: string;
+  index: number;
+  no: string;
+  floorMark: string;
+  floor?: number;
+  family?: NumberedFamily;
+  part?: number;
+  crests: string[];
+  inside?: boolean;
+  title: () => string;
+  titleHtml?: string;
+  titleLang?: string;
+  desc: () => string;
+  sub: () => string;
+  works: WorkData[];
+}
+interface RoomLink { room: RoomView; id: string | null }
+const rooms = plan.map((r): RoomView => {
   if (r.kind === "gallery") {
     const { family, part, crests } = r;
     const parts = Math.ceil(family.crests.length / GALLERY_CAPACITY);
     const suffix = parts > 1 ? ` ${part + 1}/${parts}` : "";
-    const chapter = cat.chapter[family.chapter];
+    const chapter = cat.chapter[family.chapter]!;
     return {
-      ...r, go: family.id, no: pad(r.number), floorMark: family.ja,
+      ...r, index: -1, go: family.id, no: pad(r.number), floorMark: family.ja,
       title: () => family.ja + suffix, titleHtml: ruby(family.ja, family.reading) + suffix, titleLang: "ja", desc: () => cat.familyDesc(family), sub: () => cat.chapterName(chapter),
       works: crests.map((id, i) => ({ id, code: `${pad(r.number)}–${pad(part * GALLERY_CAPACITY + i + 1, 2)}` })),
     };
   }
+  if (r.kind === "hall")
+    return { ...r, index: -1, go: "pavilion", no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] };
   const n = r.number;
   if (r.kind === "tower")
     return {
-      ...r, go: r.key, no: `${n}F`, floorMark: `${n}F`, floor: n,
+      ...r, index: -1, go: r.key, no: `${n}F`, floorMark: `${n}F`, floor: n,
       title: () => t("room.tower", { floor: n }), desc: () => "", sub: () => t("room.towerSub"),
       works: r.stats.map((stats, i) => ({ id: stats.id, stats, code: `${n}F–${pad(i + 1, 2)}` })),
     };
   if (r.kind === "samurai")
     return {
-      ...r, go: r.key, no: MARKS.samurai, floorMark: MARKS.samurai,
+      ...r, index: -1, go: r.key, no: MARKS.samurai, floorMark: MARKS.samurai,
       title: () => t("room.samurai", { n, total: samuraiCount }), desc: () => "", sub: () => t("room.samuraiSub"),
       works: r.works.map((w) => ({ ...w, code: `${MARKS.samurai}–${pad(++samuraiNumber, 2)}` })),
     };
-  if (r.kind === "hall")
-    return { ...r, go: "pavilion", no: MARKS.golden, floorMark: MARKS.golden, title: () => t("room.golden"), desc: () => "", sub: () => t("room.goldenSub"), works: [] };
   return {
-    ...r, go: `pavilion/${n}`, no: MARKS.golden, floorMark: "", inside: true,
+    ...r, index: -1, go: `pavilion/${n}`, no: MARKS.golden, floorMark: "", inside: true,
     title: () => t("room.goldenInside", { n: numeral(n) }), desc: () => "", sub: () => t("room.goldenInsideSub"),
     works: r.crests.map((id, i) => ({ id, code: `${MARKS.golden}–${pad((n - 1) * GALLERY_CAPACITY + i + 1, 2)}`, round: i === 1 })),
   };
 });
 const inner = rooms.filter((r) => r.inside);
 // in each room the round window is the middle of the north wall, so the first of the eight goes there
-for (const r of inner) [r.works[0], r.works[1]] = [{ ...r.works[1], round: false }, { ...r.works[0], round: true }];
+for (const r of inner) [r.works[0], r.works[1]] = [{ ...r.works[1]!, round: false }, { ...r.works[0]!, round: true }];
 const byKey = new Map(rooms.map((room) => [room.key, room]));
-const walkingRooms = visitOrder.map((key) => byKey.get(key));
+const walkingRooms = visitOrder.map((key) => byKey.get(key)!);
 walkingRooms.forEach((room, index) => (room.index = index));
 /** The next exhibit on the floor-by-floor walk. */
-function beyond(from, step) {
-  return walkingRooms[(from.index + step + walkingRooms.length) % walkingRooms.length];
+function beyond(from: RoomView, step: number) {
+  return walkingRooms[(from.index + step + walkingRooms.length) % walkingRooms.length]!;
 }
 
 /** The room and the work a room key names: "kiri", "kiri/gosan-no-kiri", "tower/3", "samurai/2/mitsuba-aoi", "pavilion/1". */
-function find(go) {
+function find(go: string): RoomLink | null {
   const [first, second, third] = String(go ?? "").split("/");
   if (first === "tower" || first === "samurai" || first === "pavilion") {
     const room = second ? rooms.find((r) => r.go === `${first}/${second}`) : rooms.find((r) => r.go === first) ?? rooms.find((r) => r.kind === first);
@@ -100,25 +141,27 @@ function find(go) {
       if (current) return { room: current, id: third };
       return find(`${cat.familyOf[third]}/${third}`);
     }
-    return room && { room, id: third ?? null };
+    return room ? { room, id: third ?? null } : null;
   }
-  if (!cat.family[first]) return null;
+  if (!first || !cat.family[first]) return null;
   const room = rooms.find((r) => r.go === first && (!second || r.works.some((w) => w.id === second)));
-  return room && { room, id: second ?? null };
+  return room ? { room, id: second ?? null } : null;
 }
 
 // ---------- the addresses ----------
 // /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<no>/<id>,
 // and the views /book, /directory, /credits, /works. The entrance is /.
 
-const OVERLAYS = ["book", "directory", "credits", "works"];
+const OVERLAYS = ["book", "directory", "credits", "works"] as const;
+type Overlay = typeof OVERLAYS[number];
+const isOverlay = (name: string | undefined): name is Overlay => OVERLAYS.some((overlay) => overlay === name);
 /** The address of a room, or of a work in it. */
-const pathOf = (r, id = null) => {
+const pathOf = (r: RoomView, id?: string | null) => {
   if (!id) return r.path;
   return r.kind === "gallery" ? `/gallery/${r.go}/${id}` : `${r.path}/${id}`;
 };
 /** The room an address names, with its work: null when it names none. */
-function planPath(r, id) {
+function planPath(r: RoomView | null, id?: string | null) {
   const params = new URLSearchParams();
   if (r) params.set("room", r.key);
   if (r && id) params.set("crest", id);
@@ -126,7 +169,7 @@ function planPath(r, id) {
   return params.size ? `/building?${params}` : "/building";
 }
 
-function lookup(pathname) {
+function lookup(pathname: string) {
   const [first, a, b] = pathname.split("/").filter(Boolean);
   if (first === "gallery") return a ? find(a + (b ? `/${b}` : "")) ?? find(a) : null;
   if (first === "tower" || first === "samurai") return find([first, a, b].filter(Boolean).join("/"));
@@ -136,32 +179,51 @@ function lookup(pathname) {
 
 // ---------- state ----------
 
-let room = null, works = [], doors = [], aim = null, faced = null, close = false, dragging = false, busy = false, gridOpen = false, bigOpen = false, shown = false;
+interface StopPosition { wall: Wall; x: number; z: number; yaw: number; cy?: number; w?: number; h?: number }
+interface Work extends WorkData, StopPosition {
+  kind: "work";
+  index: number;
+  node: HTMLElement;
+  label: HTMLElement;
+  labelStop: LabelStop;
+  player: Player;
+}
+interface LabelStop extends StopPosition { kind: "label"; work: Work }
+interface DoorStop extends StopPosition {
+  kind: "door";
+  edge: DoorEdge;
+  node: HTMLElement;
+  sign?: HTMLElement;
+  slides?: boolean;
+}
+type Stop = Work | LabelStop | DoorStop;
+let room: RoomView | null = null, works: Work[] = [], doors: DoorStop[] = [], aim: Stop | null = null, faced: Work | null = null;
+let close = false, dragging = false, busy = false, gridOpen = false, bigOpen = false, shown = false;
 
 const applyLook = () => {
   const s = settings.get();
-  document.documentElement.style.setProperty("--ink", INKS[s.ink]?.color ?? INKS[0].color);
-  document.documentElement.style.setProperty("--paper", PAPERS[s.paper]?.color ?? PAPERS[0].color);
+  document.documentElement.style.setProperty("--ink", INKS[s.ink]?.color ?? INKS[0]!.color);
+  document.documentElement.style.setProperty("--paper", PAPERS[s.paper]?.color ?? PAPERS[0]!.color);
 };
 const camera = new Camera($("view"), $("rig"), { rate: 5, onSettle: () => arrive() });
-const near = (yaw) => yaw + 360 * Math.round((camera.to.yaw - yaw) / 360);
+const near = (yaw: number) => yaw + 360 * Math.round((camera.to.yaw - yaw) / 360);
 const small = () => camera.w <= 720;
-const piece = (cls, html = "") => el(`<div class="piece ${cls}">${html}</div>`);
+const piece = (cls: string, html = "") => el(`<div class="piece ${cls}">${html}</div>`);
 // A wall, the floor or the ceiling. On a phone each is painted small and scaled up, by `k`: at full size and three pixels
 // to the point, one floor is a picture too large for a phone's browser to keep, and the whole room goes blank.
 const LIGHT = matchMedia("(pointer: coarse)").matches;
-function surface(cls, html, spot, k) {
+function surface(cls: string, html: string, spot: Placement & { w: number; h: number }, k: number) {
   if (!LIGHT) return place(piece(cls, html), spot);
   const node = place(el(`<div class="piece"><div class="${cls}" style="width:${spot.w}px;height:${spot.h}px;zoom:${1 / k}">${html}</div></div>`), { ...spot, w: spot.w / k, h: spot.h / k });
   node.style.transform += ` scale(${k})`;
   return node;
 }
-const wait = (ms) => new Promise((done) => setTimeout(done, reduced.matches ? 0 : ms));
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, reduced.matches ? 0 : ms));
 
 // ---------- what is written beside a work, and under it in the strip ----------
 
-const desc = (text) => (text ? `<span class="desc">${esc(text)}</span>` : "");
-function nameHtml(work) {
+const desc = (text: string) => (text ? `<span class="desc">${esc(text)}</span>` : "");
+function nameHtml(work: WorkData) {
   const n = cat.name(work.id);
   if (work.house) {
     const h = work.house;
@@ -170,7 +232,7 @@ function nameHtml(work) {
   }
   return `<b>${work.code}</b><span class="ja" lang="ja" style="--name-chars:${[...n.ja].length}">${ruby(n.ja, n.reading)}</span>${desc(n.desc)}`;
 }
-function labelHtml(work) {
+function labelHtml(work: WorkData) {
   let more = complexityLine(cat, work.id);
   if (work.stats) {
     const s = work.stats;
@@ -182,50 +244,57 @@ function labelHtml(work) {
 
 const houseSlot = el('<span id="house-slot"></span>');
 $("like-slot").before(houseSlot);
-houseSlot.addEventListener("click", (event) => event.target.closest("[data-house]") && showHouseMap(event.target.closest("[data-house]").dataset.house));
-const showHouseMap = (ja) => import("./hall-map.js").then((module) => module.openHouseMap(HOUSES.find((h) => h.ja === ja)));
+houseSlot.addEventListener("click", (event) => {
+  const house = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-house]")?.dataset.house : undefined;
+  if (house) showHouseMap(house);
+});
+const showHouseMap = (ja: string | undefined) => import("./hall-map.js").then((module) => module.openHouseMap(HOUSES.find((h) => h.ja === ja)));
 
 // ---------- building a room ----------
 
-function buildRoom(next, id, closer) {
+function buildRoom(next: RoomView, id: string | null, closer?: boolean) {
   for (const w of works) w.player.halt();
   room = next;
   world.innerHTML = "";
   world.className = room.kind;
-  const physical = places.get(room.key);
+  const physical = places.get(next.key)!;
   const { portals, slots } = galleryLayout(room.key);
   for (const wall of Object.values(WALLS)) world.append(surface("wall", "", { ...at(wall, 0, 0, MID), w: HALF * 2, h: FLOOR - TOP }, 2));
   world.append(surface("floor", `<span class="floor-mark" lang="ja">${room.floorMark}</span>`, { y: FLOOR, rx: 90, w: HALF * 2, h: HALF * 2 }, 4), surface("ceiling", "", { y: TOP, rx: 90, w: HALF * 2, h: HALF * 2 }, 4));
 
   const tall = room.kind !== "gallery";
   works = room.works.map((data, index) => {
-    const [side, offset] = slots[index];
+    const [side, offset] = slots[index]!;
     const wall = WALLS[side];
     // in the pavilion a work is a hanging scroll, or the round window
-    const [w, h] = room.kind !== "pavilion" ? [FRAME, FRAME] : data.round ? [430, 430] : [240, 372];
-    const { gap, pos } = hang(room.kind, offset);
+    const [w, h] = next.kind !== "pavilion" ? [FRAME, FRAME] : data.round ? [430, 430] : [240, 372];
+    const { gap, pos } = hang(next.kind, offset);
     const spot = at(wall, pos, 4, WORK_Y);
     const node = place(piece(data.round ? "work window" : "work", `<div class="mat"><div class="sheet"><div class="crest"></div></div></div>`), { ...spot, w, h });
-    const work = { ...data, kind: "work", index, node, wall, w, h, x: spot.x, z: spot.z, yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI };
-    node.dataset.index = index;
+    node.dataset.index = String(index);
     const height = tall ? 190 : 140;
     const beside = at(wall, pos + w / 2 + gap + LABEL / 2, 2, WORK_Y + h / 2 - height / 2);
-    work.label = place(piece("label", labelHtml(work)), { ...beside, w: LABEL, h: height });
-    work.labelStop = { kind: "label", work, wall, x: beside.x, z: beside.z, cy: beside.y, w: LABEL * 1.4, h: height * 1.3 };
-    work.label.classList.toggle("is-kept", book.has(work.id));
-    world.append(place(piece("glow"), { ...at(wall, pos, 1, WORK_Y - 20), w: 760, h: 540 }), node, work.label);
-    work.player = new Player(node.querySelector(".crest"), work.id, settings, (caption) => faced === work && showCaption($("caption"), caption, settings));
+    const label = place(piece("label", labelHtml(data)), { ...beside, w: LABEL, h: height });
+    const player = new Player(node.querySelector<HTMLDivElement>(".crest")!, data.id, settings, (caption) => faced === work && showCaption($("caption"), caption, settings));
+    const work: Work = {
+      ...data, kind: "work", index, node, label, player, wall, w, h, x: spot.x, z: spot.z,
+      yaw: (Math.atan2(spot.x, -spot.z) * 180) / Math.PI,
+      get labelStop() { return labelStop; },
+    };
+    const labelStop: LabelStop = { kind: "label", work, wall, x: beside.x, z: beside.z, cy: beside.y, yaw: wall.yaw, w: LABEL * 1.4, h: height * 1.3 };
+    label.classList.toggle("is-kept", book.has(work.id));
+    world.append(place(piece("glow"), { ...at(wall, pos, 1, WORK_Y - 20), w: 760, h: 540 }), node, label);
     work.player.still();
     return work;
   });
 
-  doors = portals.filter(({ edge }) => !(room.kind === "hall" && edge.to.kind === "pavilion")).map(({ edge, side, position }) => {
+  doors = portals.filter(({ edge }) => !(next.kind === "hall" && edge.to.kind === "pavilion")).map(({ edge, side, position }) => {
     const wall = WALLS[side];
     const target = byKey.get(edge.to.id);
     const pos = position * HALF * 2;
     const spot = at(wall, pos, 3, FLOOR - 218);
     const node = place(piece("door"), { ...spot, w: 250, h: 436 });
-    const title = room.inside && target?.kind === "hall" ? t("door.out") : target?.title() ?? t("building.corridor");
+    const title = next.inside && target?.kind === "hall" ? t("door.out") : target?.title() ?? t("building.corridor");
     const sign = piece("sign", `<b>↗</b><span class="ja"${target?.titleLang ? ` lang="${target.titleLang}"` : ""}>${target?.titleHtml ?? esc(title)}</span>`);
     world.append(node, place(sign, { ...at(wall, pos, 4, FLOOR - 436 - 53), w: 290, h: 94 }));
     sign.dataset.door = edge.door.id;
@@ -245,11 +314,11 @@ function buildRoom(next, id, closer) {
       place(piece("deck"), { y: FLOOR - 1, z: -HALF + 240, rx: 90, w: 1100 * K, h: 140 }),
       place(piece("sign", `<b lang="ja">${MARKS.plaque}</b>${lang() === "ja" ? "" : `<span>${t("room.golden")}</span>`}<span>${t("room.goldenSign")}</span>`), { ...at(WALLS.n, 500, 2, WORK_Y + 40), w: 190, h: 110 }),
     );
-    const { edge } = portals.find((portal) => portal.edge.to.kind === "pavilion");
+    const { edge } = portals.find((portal) => portal.edge.to.kind === "pavilion")!;
     doors.push({ kind: "door", edge, node: front, wall: WALLS.n, slides: true, x: 0, z: -HALF + 170, yaw: 0 });
   }
 
-  $("room-plan").href = planPath(room, id);
+  $("room-plan", "a").href = planPath(room, id);
   $("room").innerHTML = `<span class="room-ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}><b>${room.no}</b>${room.titleHtml ?? esc(room.title())}</span><span class="room-en">${esc([t("finder.floor", { floor: physical.level }), room.desc(), room.sub()].filter(Boolean).join(" · "))}</span>`;
   likes.readRoom(room.works.map((w) => w.id));
   leave();
@@ -261,20 +330,21 @@ function buildRoom(next, id, closer) {
 
 // ---------- looking, stepping up, stepping back ----------
 
-function face(target, closer = close, instant = false) {
+function face(target: Stop | null | undefined, closer = close, instant = false) {
+  if (!target) return;
   aim = target;
   close = (closer || target.kind === "label") && target.w !== undefined;
-  const owner = target.work ?? target;
+  const owner = target.kind === "label" ? target.work : target;
   leave(owner);
-  owner.label?.classList.toggle("near", close);
-  if (!close) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(target.yaw) }, instant);
+  if (owner.kind === "work") owner.label.classList.toggle("near", close);
+  if (!close || target.w === undefined || target.h === undefined) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(target.yaw) }, instant);
   const top = small() ? 150 : 70, bottom = small() ? 160 : 130;
   const space = Math.max(200, camera.h - top - bottom);
   const distance = Math.min(HALF * 2 - 160, Math.max((target.h * 1.12 * camera.p) / space, (target.w * camera.p) / (camera.w * 0.84)));
   camera.go({ x: target.x + target.wall.nx * distance, z: target.z + target.wall.nz * distance, y: (target.cy ?? WORK_Y) - ((top + space / 2 - camera.h / 2) * distance) / camera.p, pitch: 0, yaw: near(target.wall.yaw) }, instant);
 }
 
-function leave(keep) {
+function leave(keep?: Work | DoorStop) {
   if (!faced || faced === keep) return;
   faced.node.classList.remove("is-faced");
   faced.label.classList.remove("near");
@@ -292,11 +362,11 @@ function leave(keep) {
 
 function arrive() {
   if (!room || dragging || busy || gridOpen) return;
-  const turn = (yaw) => Math.abs(((yaw - camera.now.yaw + 540) % 360) - 180);
-  const aimed = aim?.work ?? aim;
+  const turn = (yaw: number) => Math.abs(((yaw - camera.now.yaw + 540) % 360) - 180);
+  const aimed = aim?.kind === "label" ? aim.work : aim;
   const work = close && aimed?.kind === "work" ? aimed : works.find((w) => turn(w.yaw) < 7 && !close && camera.now.pitch < 10);
   address(pathOf(room, work?.id));
-  $("room-plan").href = planPath(room, work?.id);
+  $("room-plan", "a").href = planPath(room, work?.id);
   if (!work) return leave();
   if (work === faced) return;
   leave();
@@ -315,7 +385,7 @@ function arrive() {
 }
 
 function snap() {
-  const turn = (t) => Math.abs(((t.yaw - camera.now.yaw + 540) % 360) - 180);
+  const turn = (t: Stop) => Math.abs(((t.yaw - camera.now.yaw + 540) % 360) - 180);
   const target = [...works, ...doors].sort((a, b) => turn(a) - turn(b))[0];
   if (target && turn(target) < 24) face(target, small());
   else {
@@ -324,14 +394,14 @@ function snap() {
   }
 }
 
-async function through(door, step, target = door && byKey.get(door.edge.to.id)) {
-  if (busy) return;
+async function through(door?: DoorStop | null, step?: number, target = door ? byKey.get(door.edge.to.id) : undefined) {
+  if (busy || !room) return;
   step ??= target && target.index < room.index ? -1 : 1;
   target ??= beyond(room, step);
-  const from = places.get(room.key), to = places.get(target.key);
+  const from = places.get(room.key)!, to = places.get(target.key)!;
   const route = walkBetween(from, to);
   if (!route.length) return;
-  door ??= doors.find((option) => option.edge.door.id === route[0].door.id);
+  door ??= doors.find((option) => option.edge.door.id === route[0]?.door?.id);
   if (!door) return;
 
   busy = true;
@@ -364,7 +434,7 @@ async function through(door, step, target = door && byKey.get(door.edge.to.id)) 
 // the stops, in the order the arrows walk: each work, then its wall label, then the next work, and the doors last
 const ring = () => [...works.flatMap((w) => [w, w.labelStop]), ...doors];
 
-function act(name) {
+function act(name: string | undefined) {
   if (busy || !room || bigOpen) return;
   if (gridOpen) return name === "back" || name === "grid" ? closeGrid(null) : undefined;
   if (name === "next" || name === "previous") {
@@ -376,9 +446,9 @@ function act(name) {
     return face(target, close || small());
   }
   if (name === "nextRoom" || name === "previousRoom") return through(null, name === "nextRoom" ? 1 : -1);
-  if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim.work ?? aim, !close || aim.kind === "label");
+  if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim.kind === "label" ? aim.work : aim, !close || aim.kind === "label");
   if (name === "up") return openGrid();
-  if (name === "back" && aim && close) return face(aim.work ?? aim, false);
+  if (name === "back" && aim && close) return face(aim.kind === "label" ? aim.work : aim, false);
   if (name === "label") {
     const work = current();
     if (work) return face(aim === work.labelStop ? work : work.labelStop, true);
@@ -388,7 +458,8 @@ function act(name) {
   if (name === "construction") return toggleConstruction();
   if (name === "grid") return openGrid();
   if (name === "big") return openBig();
-  if (name === "poster" && current()) return poster.open(current().id, { label: "book.backToGallery", onBack: () => {} });
+  const work = current();
+  if (name === "poster" && work) return poster.open(work.id, { label: "book.backToGallery", onBack: () => {} });
 }
 
 // ---------- the whole room at once: the visual index you find by looking up ----------
@@ -410,14 +481,14 @@ function openGrid() {
       return `<button type="button" class="tile${w === from ? " from" : ""}" data-index="${i}" style="--i:${i}"><span class="tile-sheet"><span class="crest"></span></span><span class="tile-name"><b>${w.code}</b>${head}${w === from ? `<em>${t("grid.from")}</em>` : ""}</span></button>`;
     })
     .join("");
-  tiles.querySelectorAll(".crest").forEach((host, i) => new Player(host, works[i].id, settings).still());
+  tiles.querySelectorAll<HTMLSpanElement>(".crest").forEach((host, i) => new Player(host, works[i]!.id, settings).still());
   const grid = $("grid");
   grid.hidden = false;
   requestAnimationFrame(() => grid.classList.add("open"));
   $("corner").hidden = true;
 }
 
-async function closeGrid(index) {
+async function closeGrid(index: number | null) {
   if (!gridOpen) return;
   const grid = $("grid");
   grid.classList.remove("open");
@@ -425,7 +496,7 @@ async function closeGrid(index) {
   $("corner").hidden = false;
   // come back down from the ceiling, face-on to the work that was chosen
   const target = index == null ? (aim ?? works[0]) : works[index];
-  if (index != null) {
+  if (index != null && target) {
     aim = target;
     camera.now.yaw = camera.to.yaw = near(target.wall.yaw);
   }
@@ -436,7 +507,7 @@ async function closeGrid(index) {
 
 // ---------- one crest, as large as the screen ----------
 
-let bigPlayer = null;
+let bigPlayer: Player | null = null;
 function openBig() {
   const work = faced ?? (aim?.kind === "work" ? aim : null);
   if (!work || bigOpen) return;
@@ -470,14 +541,15 @@ document.addEventListener("fullscreenchange", () => !document.fullscreenElement 
 
 // ---------- a crest's own poster, and photographs ----------
 
-const poster = mountPoster($("xposter"), $("photo"), { cat, settings, onWall: (id) => goTo(`${cat.familyOf[id]}/${id}`), onFocus: (id) => focusOn(id, "sun"), onShare: (id) => share(id) });
+const poster = mountPoster($("xposter"), $("photo", "dialog"), { cat, settings, onWall: (id) => goTo(`${cat.familyOf[id]}/${id}`), onFocus: (id) => focusOn(id, "sun"), onShare: (id) => share(id) });
 
 // ---------- focus mode ----------
 
 const focus = mountFocus($("focus"), { cat, settings, onShare: (id) => share(id) });
 const everyCrest = cat.families.flatMap((f) => f.crests);
 /** From the entrance or a poster: the whole catalogue in the books' order, from this crest. From a wall: this room, then the rooms after it. */
-function focusOn(id, look) {
+function focusOn(id: string | null, look: "sun" | "sheet") {
+  if (!id) return;
   if (look === "sun" || !room) return focus.open(everyCrest, everyCrest.indexOf(id), "sun");
   const walk = [...walkingRooms.slice(room.index), ...walkingRooms.slice(0, room.index)].flatMap((r) => r.works.map((w) => w.id));
   focus.open(walk, walk.indexOf(id), "sheet");
@@ -491,22 +563,28 @@ function startFocus() {
 }
 for (const id of ["home-focus", "open-focus", "big-focus"]) $(id).addEventListener("click", startFocus);
 addEventListener("keydown", (event) => {
-  if ((event.key === "." || event.key.toLowerCase() === "z") && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector("dialog[open]") && !event.target.closest?.("input, textarea")) startFocus();
+  if ((event.key === "." || event.key.toLowerCase() === "z") && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector("dialog[open]") && !(event.target instanceof Element && event.target.closest("input, textarea"))) startFocus();
 });
 const current = () => faced ?? (aim?.kind === "work" ? aim : null);
 $("open-poster").addEventListener("click", () => act("poster"));
-$("open-photo").addEventListener("click", () => current() && poster.photo(current().id, "work"));
-$("share-crest").addEventListener("click", () => current() && share(current().id));
+$("open-photo").addEventListener("click", () => {
+  const work = current();
+  if (work) poster.photo(work.id, "work");
+});
+$("share-crest").addEventListener("click", () => {
+  const work = current();
+  if (work) share(work.id);
+});
 
 // ---------- the crest book ----------
 
-const bookDialog = $("book");
-let bookChapter = null;
+const bookDialog = $("book", "dialog");
+let bookChapter: string | null = null;
 function renderBook() {
   const kept = book.list().filter((e) => cat.crests[e.id]);
-  const by = (chapterId) => kept.filter((e) => cat.family[cat.familyOf[e.id]].chapter === chapterId);
-  if (!bookChapter || (!by(bookChapter).length && kept.length)) bookChapter = cat.chapters.find((c) => by(c.id).length)?.id ?? cat.chapters[0].id;
-  const chapter = cat.chapter[bookChapter];
+  const by = (chapterId: string) => kept.filter((e) => cat.family[cat.familyOf[e.id]!]!.chapter === chapterId);
+  if (!bookChapter || (!by(bookChapter).length && kept.length)) bookChapter = cat.chapters.find((c) => by(c.id).length)?.id ?? cat.chapters[0]!.id;
+  const chapter = cat.chapter[bookChapter]!;
   const mine = by(bookChapter);
   const families = chapter.families.filter((f) => mine.some((e) => cat.familyOf[e.id] === f.id));
   const page = !kept.length
@@ -541,34 +619,35 @@ function renderBook() {
   fillMarks(bookDialog);
   fillKeptDays(bookDialog);
 }
-const syncBookCount = () => ($("book-n").textContent = book.list().length || "");
+const syncBookCount = () => ($("book-n").textContent = String(book.list().length || ""));
 bookDialog.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
   if (event.target === bookDialog || event.target.closest(".book-close")) return bookDialog.close();
-  const chapter = event.target.closest("[data-chapter]");
-  if (chapter) {
+  const chapter = event.target.closest<HTMLButtonElement>("[data-chapter]");
+  if (chapter?.dataset.chapter) {
     bookChapter = chapter.dataset.chapter;
     return renderBook();
   }
-  const asShare = event.target.closest("[data-share]");
-  if (asShare) return share(asShare.dataset.share);
-  const asPoster = event.target.closest("[data-poster]");
-  if (asPoster) {
+  const asShare = event.target.closest<HTMLButtonElement>("[data-share]");
+  if (asShare?.dataset.share) return share(asShare.dataset.share);
+  const asPoster = event.target.closest<HTMLButtonElement>("[data-poster]");
+  if (asPoster?.dataset.poster) {
     bookDialog.close();
     dropOverlay();
     return poster.open(asPoster.dataset.poster, { label: "book.backToBook", onBack: openBook });
   }
-  const entry = event.target.closest("[data-go]");
-  if (entry) {
+  const entry = event.target.closest<HTMLElement>("[data-go]");
+  if (entry?.dataset.go) {
     bookDialog.close();
     goTo(entry.dataset.go);
   }
 });
-bookDialog.addEventListener("keydown", (event) => event.key === "Enter" && event.target.closest?.("[data-go]")?.click());
+bookDialog.addEventListener("keydown", (event) => event.key === "Enter" && event.target instanceof Element && event.target.closest<HTMLElement>("[data-go]")?.click());
 const openBook = () => openOverlay("book");
 $("open-book").addEventListener("click", openBook);
 let toastTimer = 0;
 /** A quiet word at the top. It is a popover, so it also shows over an open dialog such as the book. */
-function say(html, pulse = false) {
+function say(html: string, pulse = false) {
   const toast = $("toast");
   toast.innerHTML = html;
   toast.hidden = false;
@@ -591,7 +670,7 @@ function say(html, pulse = false) {
     $("open-book").classList.remove("pulse");
   }, 2200);
 }
-async function share(id) {
+async function share(id: string) {
   if ((await shareCrest(cat, id)) === "copied") say(t("share.copied"));
 }
 book.on((id, kept) => {
@@ -612,16 +691,16 @@ addEventListener("pointerdown", () => {
   }
 });
 document.addEventListener("click", (event) => {
-  const button = event.target.closest?.("button");
+  const button = event.target instanceof Element ? event.target.closest("button") : null;
   if (button && !button.closest("dialog, .settings")) button.blur();
 }, true);
 
 $("strip").addEventListener("click", (event) => {
-  const b = event.target.closest("[data-act]");
+  const b = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-act]") : null;
   if (b) act(b.dataset.act);
 });
 // the construction: the finished crest with every guide still on the paper, shown or hidden by the button in the strip, or C.
-const showConstruction = (on) => faced?.player.showConstruction(on);
+const showConstruction = (on: boolean) => faced?.player.showConstruction(on);
 function toggleConstruction() {
   if (!faced) return;
   shown = !shown;
@@ -639,38 +718,38 @@ $("open-grid").addEventListener("click", () => act("grid"));
 $("open-big").addEventListener("click", () => act("big"));
 $("close-grid").addEventListener("click", () => closeGrid(null));
 $("tiles").addEventListener("click", (event) => {
-  const tile = event.target.closest(".tile");
-  if (tile) closeGrid(+tile.dataset.index);
+  const tile = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".tile") : null;
+  if (tile) closeGrid(Number(tile.dataset.index));
 });
 $("close-big").addEventListener("click", closeBig);
 $("big-again").addEventListener("click", () => bigPlayer?.play());
 $("big").addEventListener("click", (event) => event.target === $("big") && closeBig());
 
-const KEYS = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", c: "construction", l: "label", g: "grid", f: "big", p: "poster" };
+const KEYS: Record<string, string> = { ArrowLeft: "previous", a: "previous", ArrowRight: "next", d: "next", ArrowUp: "up", w: "up", ArrowDown: "back", s: "back", Enter: "enter", " ": "enter", "]": "nextRoom", PageDown: "nextRoom", "[": "previousRoom", PageUp: "previousRoom", r: "again", c: "construction", l: "label", g: "grid", f: "big", p: "poster" };
 addEventListener("keydown", (event) => {
-  if ((!room && !poster.isOpen()) || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, .settings")) return;
+  if ((!room && !poster.isOpen()) || event.metaKey || event.ctrlKey || event.altKey || document.querySelector("dialog[open]") || (event.target instanceof Element && event.target.closest("input, textarea, .settings"))) return;
   if (poster.isOpen()) return event.key === "Escape" ? poster.close() : undefined;
   if (event.key === "Escape") return bigOpen ? closeBig() : gridOpen ? closeGrid(null) : undefined;
   const name = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (!name) return;
   // In the tower, these keys stay inside the stack, including at its ends.
-  if (room.kind === "tower" && event.key.startsWith("Page")) {
+  if (room?.kind === "tower" && room.floor !== undefined && event.key.startsWith("Page")) {
     event.preventDefault();
     const step = event.key === "PageUp" ? 1 : -1;
     const target = byKey.get(`tower/${room.floor + step}`);
     if (!gridOpen && !bigOpen && target) through(null, step, target);
     return;
   }
-  if ((name === "enter") && event.target.closest?.("button, a, [role=button]")) return;
+  if ((name === "enter") && event.target instanceof Element && event.target.closest("button, a, [role=button]")) return;
   event.preventDefault();
   if (bigOpen) return name === "again" ? bigPlayer?.play() : name === "big" || name === "back" ? closeBig() : undefined;
   act(name);
 });
 
 const view = $("view");
-let down = null;
+let down: { x: number; y: number; yaw: number; target: EventTarget | null } | null = null;
 const degreesPerPixel = () => ((2 * Math.atan(camera.w / 2 / camera.p) * 180) / Math.PI / camera.w) * 1.15;
-const lookTo = (yaw, pitch = 0) => {
+const lookTo = (yaw: number, pitch = 0) => {
   camera.now.yaw = camera.to.yaw = yaw;
   camera.now.pitch = camera.to.pitch = pitch;
   close = false;
@@ -690,7 +769,7 @@ view.addEventListener("pointermove", (event) => {
   // pulling the view down tilts your head up, toward the ceiling
   lookTo(down.yaw - dx * degreesPerPixel(), Math.max(0, Math.min(64, dy * degreesPerPixel() * 1.3 - 6)));
 });
-const release = (event) => {
+const release = (event: PointerEvent) => {
   if (!down) return;
   const { target } = down;
   down = null;
@@ -701,16 +780,19 @@ const release = (event) => {
   }
   if (busy) return;
   const hit = document.elementFromPoint(event.clientX, event.clientY) ?? target;
-  const where = hit.closest?.(".house-where");
+  if (!(hit instanceof Element)) return;
+  const where = hit.closest<HTMLButtonElement>(".house-where");
   if (where) return showHouseMap(where.dataset.house);
   const label = hit.closest?.(".label");
   if (label) {
     const owner = works.find((w) => w.label === label);
-    return face(aim === owner.labelStop ? owner : owner.labelStop, true);
+    if (owner) return face(aim === owner.labelStop ? owner : owner.labelStop, true);
+    return;
   }
-  const node = hit.closest?.(".work");
+  const node = hit.closest<HTMLElement>(".work");
   if (node) {
-    const work = works[+node.dataset.index];
+    const work = works[Number(node.dataset.index)];
+    if (!work) return;
     // a click on a work that is drawing finishes it; it never starts it over (a double click, R or ↻ does)
     if (work === faced && (work.player.hurry() || work.player.finish())) return;
     return work === faced && close ? undefined : face(work, true);
@@ -719,7 +801,7 @@ const release = (event) => {
   if (sign) return face(doors.find((d) => d.sign === sign), true);
   const door = hit.closest?.(".door, .front");
   if (door) return through(doors.find((d) => d.node === door));
-  if (close && aim) face(aim.work ?? aim, false);
+  if (close && aim) face(aim.kind === "label" ? aim.work : aim, false);
 };
 view.addEventListener("pointerup", release);
 view.addEventListener("pointercancel", () => {
@@ -766,22 +848,22 @@ settings.on((name) => {
 });
 
 mountSettings($("open-settings"), $("settings"), settings, { inks: INKS, papers: PAPERS });
-mountSignIn($("open-signin"), $("signin"));
-mountLanguage($("langs"));
+mountSignIn($("open-signin"), $("signin", "dialog"));
+mountLanguage($("langs", "dialog"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
-const finder = mountFinder($("finder"), cat, {
+const finder = mountFinder($("finder", "dialog"), cat, {
   planLink: () => planPath(room, current()?.id),
   galleryTags: (chapter) => walkingRooms.filter((r) => r.family?.chapter === chapter.id).map((r) => ({
     go: r.part ? `${r.go}/${r.crests[0]}` : r.go,
     key: r.key,
-    html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${ruby(r.family.ja, r.family.reading)}</span>${desc(cat.familyDesc(r.family))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key).level })}</small>`,
+    html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${ruby(r.family!.ja, r.family!.reading)}</span>${desc(cat.familyDesc(r.family!))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key)!.level })}</small>`,
   })),
   onSearch: updateSearchAddress,
   onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
-    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / TOWER_CAPACITY)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, key: r.key, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor })}` })) },
-    { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: `${t("finder.goldenNote")} · ${t("finder.floor", { floor: places.get("golden").level })}`, tags: [{ go: "pavilion", key: "golden", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, key: r.key, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
-    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length} · ${t("finder.floor", { floor: places.get(samuraiRooms[0].key).level })}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, key: r.key, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${ruby(h.ja, h.reading)}</span>${desc(cat.houseDesc(h))}` }))) },
+    { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / TOWER_CAPACITY)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, key: r.key, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor! })}` })) },
+    { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: `${t("finder.goldenNote")} · ${t("finder.floor", { floor: places.get("golden")!.level })}`, tags: [{ go: "pavilion", key: "golden", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, key: r.key, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
+    { id: "samurai", mark: MARKS.samurai, name: t("finder.samurai"), note: `${HOUSES.length} · ${t("finder.floor", { floor: places.get(samuraiRooms[0]!.key)!.level })}`, tags: samuraiRooms.flatMap((r) => [...new Set(r.works.map((w) => w.house!))].map((h) => ({ go: `${r.go}/${h.crests[0]}`, key: r.key, html: `<i lang="ja">${MARKS.samurai}</i><span lang="ja">${ruby(h.ja, h.reading)}</span>${desc(cat.houseDesc(h))}` }))) },
     { id: "about", mark: MARKS.about, name: t("finder.about"), note: "", tags: [{ go: "credits", html: `<i>i</i>${t("page.credits")}` }, { go: "works", html: `<i>W</i>${t("page.works")}` }] },
   ],
 });
@@ -789,37 +871,39 @@ $("open-finder").addEventListener("click", () => openOverlay("directory"));
 
 // ---------- the two wall-text pages ----------
 
-const pages = mountPages($("page"));
-for (const b of document.querySelectorAll("[data-page]")) b.addEventListener("click", () => openOverlay(b.dataset.page));
+const pages = mountPages($("page", "dialog"));
+for (const b of document.querySelectorAll<HTMLElement>("[data-page]")) b.addEventListener("click", () => {
+  if (isOverlay(b.dataset.page)) openOverlay(b.dataset.page);
+});
 
 // ---------- the views that open over a room: the book, the directory and the two pages ----------
 // Each has its own address. Opening one pushes it, so Back closes it; a view reached by a link or by Forward is closed the same way,
 // and one that is the first thing in the history is closed by writing the room's address over it, so Back never leaves the site.
 
-let overlay = null, bgPath = "/";
-const overlayDialog = { book: bookDialog, directory: $("finder"), credits: $("page"), works: $("page") };
+let overlay: { name: Overlay; path: string; pushed: boolean } | null = null, bgPath = "/";
+const overlayDialog = { book: bookDialog, directory: $("finder", "dialog"), credits: $("page", "dialog"), works: $("page", "dialog") };
 const OPENERS = {
   book: () => {
     renderBook();
     if (!bookDialog.open) bookDialog.showModal();
   },
-  directory: (query) => finder.open(room?.key, room?.kind === "gallery" ? room.family.chapter : room?.kind === "hall" ? "pavilion" : room?.kind, query),
+  directory: (query: string) => finder.open(room?.key, room?.kind === "gallery" ? room.family!.chapter : room?.kind === "hall" ? "pavilion" : room?.kind, query),
   credits: () => pages.open("credits"),
   works: () => pages.open("works"),
 };
 /** The page's own address, unless a view is open over it: then it is only remembered, for when the view closes. */
-function address(path, push = false) {
+function address(path: string, push = false) {
   bgPath = path;
   if (!overlay) setPage(path, push);
 }
-function openOverlay(name, { push = true, initial = false, query = null } = {}) {
+function openOverlay(name: Overlay, { push = true, initial = false, query = null }: { push?: boolean; initial?: boolean; query?: string | null } = {}) {
   const was = overlay;
   const path = query === null ? `/${name}` : searchPath(query);
   overlay = { name, path, pushed: was ? was.pushed : push || !initial };
   setPage(path, push && !was);
   OPENERS[name](query ?? "");
 }
-function updateSearchAddress(query, submit) {
+function updateSearchAddress(query: string | null, submit: boolean) {
   if (overlay?.name !== "directory") return;
   const path = query === null ? "/directory" : searchPath(query);
   const push = submit && path !== overlay.path;
@@ -852,7 +936,7 @@ const closeOverlays = () => {
 
 // ---------- moving about ----------
 
-function showRoom(found, push) {
+function showRoom(found: RoomLink, push: boolean) {
   const splash = $("splash");
   if (!splash.hidden) {
     splashPlayer.halt();
@@ -872,7 +956,7 @@ function showRoom(found, push) {
 }
 
 /** Goes to a room key ("kiri/gosan-no-kiri"). A new room is pushed on the history; another work in the same room only replaces. */
-function goTo(go, { push = true } = {}) {
+function goTo(go: string, { push = true } = {}) {
   const found = find(go);
   if (!found) return;
   const fromSearch = overlay?.name === "directory" && location.pathname === "/search";
@@ -884,7 +968,7 @@ function goTo(go, { push = true } = {}) {
     }
   }
   if (room === found.room && $("splash").hidden) {
-    const work = found.id && works.find((w) => w.id === found.id);
+    const work = found.id ? works.find((w) => w.id === found.id) : undefined;
     if (fromSearch) address(pathOf(room, work?.id ?? current()?.id), push);
     if (work && work !== current()) face(work, true);
     return;
@@ -920,14 +1004,14 @@ $("sun").addEventListener("keydown", (event) => (event.key === "Enter" || event.
 const SPLASH = ["hidari-mitsu-tomoe", "kikyo", "maru-ni-chigai-takanoha", "ume-bachi", "janome"].filter((id) => cat.crests[id]);
 let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.5, loop: false, guides: true, pen: false, options: { widths: false } }) };
-const noteName = (id) => {
+const noteName = (id: string) => {
   const n = cat.name(id);
   return `${desc(n.desc)}<span lang="ja">${ruby(n.ja, n.reading)}</span>`;
 };
-const splashPlayer = new Player($("splash-crest"), SPLASH[0], splashSettings);
+const splashPlayer = new Player($("splash-crest"), SPLASH[0]!, splashSettings);
 /** The big plate number beside the sun: the crest's number in the catalogue, with its id and its place in the galleries. */
-function showNumber(id) {
-  const family = cat.family[cat.familyOf[id]];
+function showNumber(id: string) {
+  const family = cat.family[cat.familyOf[id]!]!;
   $("home-number").innerHTML = `<small>№</small><b>${pad(cat.no(id))}</b><span>${id} · ${pad(family.no)}–${pad(family.crests.indexOf(id) + 1, 2)} <span lang="ja">${ruby(family.ja, family.reading)}</span></span>${complexity(cat, id)}`;
 }
 const playSplash = () => {
@@ -939,7 +1023,7 @@ splashPlayer.onEnd = () => {
   $("splash-note").innerHTML = noteName(splashPlayer.id);
   if (reduced.matches) return;
   splashPlayer.again = setTimeout(() => {
-    splashPlayer.id = SPLASH[++turn % SPLASH.length];
+    splashPlayer.id = SPLASH[++turn % SPLASH.length]!;
     playSplash();
   }, 3200);
 };
@@ -947,21 +1031,21 @@ splashPlayer.onEnd = () => {
 // ---------- the shuffle: about once a minute the sun riffles through crests, then lands on one and draws it ----------
 
 const DECK = cat.families.filter((_, i) => i % 4 === 1).map((f) => f.base);
-let lastTouch = performance.now(), shuffling = null;
+let lastTouch = performance.now(), shuffling: { stop: boolean } | null = null;
 for (const type of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"]) addEventListener(type, () => (lastTouch = performance.now()), { passive: true });
 async function shuffle() {
   if (shuffling || reduced.matches || document.hidden || $("splash").hidden || splashPlayer.state !== "still") return;
-  const frames = (await Promise.all(DECK.map(async (id) => ({ id, svg: await crestSvg(id) })))).filter((f) => f.svg);
+  const frames = (await Promise.all(DECK.map(async (id) => ({ id, svg: await crestSvg(id) })))).filter((f): f is { id: string; svg: string } => Boolean(f.svg));
   if (frames.length < 8 || $("splash").hidden || splashPlayer.state !== "still") return;
   const sun = $("sun"), host = $("splash-crest");
   splashPlayer.halt();
   const run = (shuffling = { stop: false });
   const start = Math.floor(Math.random() * frames.length);
-  let frame = frames[start];
+  let frame = frames[start]!;
   // slow, then a blur of crests, then slow again: each cut is clean, and the sun gives a small tick with it
   for (let i = 0; i < frames.length && !run.stop && !$("splash").hidden; i++) {
     const phase = i / (frames.length - 1), pace = Math.sin(Math.PI * phase);
-    frame = frames[(start + i) % frames.length];
+    frame = frames[(start + i) % frames.length]!;
     host.innerHTML = frame.svg;
     showNumber(frame.id);
     sun.classList.toggle("fast", pace > 0.72);
@@ -1001,11 +1085,11 @@ syncBookCount();
 $("splash-crest-count").textContent = thousands(cat.count);
 $("splash-gallery-count").textContent = thousands(plan.filter((r) => r.kind === "gallery").length);
 $("splash-wing-count").textContent = thousands(cat.chapters.length);
-document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
-document.querySelector("#splash .p-title [lang=ja]").innerHTML = ruby(BRAND, BRAND_READING);
+document.querySelector("#splash .p-no")!.textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
+document.querySelector("#splash .p-title [lang=ja]")!.innerHTML = ruby(BRAND, BRAND_READING);
 $("enter").addEventListener("click", () => goTo("tomoe"));
 
-const showPoster = (id) => poster.open(id, { label: "chrome.toEntrance", onBack: () => goHome() });
+const showPoster = (id: string) => poster.open(id, { label: "chrome.toEntrance", onBack: () => goHome() });
 
 /** Shows what the address names. `initial` is the first showing, when the entrance is drawn under whatever is named. */
 function route({ initial = false } = {}) {
@@ -1015,7 +1099,7 @@ function route({ initial = false } = {}) {
   const id = crestAt(pathname);
   const searching = pathname === "/search";
   const query = searching ? new URLSearchParams(location.search).get("q") ?? "" : null;
-  const named = searching ? "directory" : OVERLAYS.includes(first) && !second ? first : null;
+  const named = searching ? "directory" : isOverlay(first) && !second ? first : null;
   if (!initial) {
     if (focus.isOpen()) focus.close();
     closeBig();
@@ -1069,7 +1153,7 @@ addEventListener("popstate", () => route());
   const old = decodeURIComponent(location.hash.slice(1));
   if (old && location.pathname === "/") {
     const found = find(old);
-    setPage(OVERLAYS.includes(old) ? `/${old}` : found ? pathOf(found.room, found.id) : "/");
+    setPage(isOverlay(old) ? `/${old}` : found ? pathOf(found.room, found.id) : "/");
   }
   route({ initial: true });
 })();
