@@ -8,8 +8,8 @@ subprocess.run(["pnpm", "typecheck"], cwd=root, check=True)
 subprocess.run(["pnpm", "build"], cwd=root, check=True)
 # a language with a gap in its words, or a string left in the code, stops the release here
 subprocess.run(["pnpm", "lint:i18n"], cwd=root, check=True)
-for check in ("check-works.mjs", "check-coverage.mjs", "check-museum.mjs", "check-building.mjs", "growth.mjs", "check-walk.mjs", "check-house-seats.mjs"):
-    subprocess.run(["node", str(root / "scripts" / check)], check=True)
+subprocess.run(["pnpm", "test:coverage"], cwd=root, check=True)
+subprocess.run(["node", str(root / "scripts" / "check-works.mjs")], check=True)
 for f in src.iterdir():
     if f.is_file() and f.suffix in {".html", ".js", ".css"}:
         shutil.copy2(f, out / f.name)

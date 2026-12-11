@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
-import building from "../concepts/2/building.js";
-import { floorMesh } from "../concepts/2/building-model.js";
-import { exhibitPlan, makeBuilding } from "./make-building.mjs";
+import { floorMesh } from "../src/concepts/2/building-mesh.ts";
 
 const bounds = (polygon) => [polygon[0], polygon[2]];
 const areaOf = (ring) => ring.reduce((sum, [x, y], i) => {
@@ -124,7 +121,7 @@ export function checkBuilding(data, plan) {
   return maxEgress;
 }
 
-function checkModel(floors) {
+export function checkModel(floors) {
   const near = (a, b) => Math.abs(a - b) < 0.0001;
   for (const floor of floors) {
     const { vertices, openCount } = floorMesh(floor);
@@ -165,11 +162,4 @@ function checkModel(floors) {
     assert(!crosses(floor.z + door.height - 0.1), `Blocked opening ${door.id}`);
     assert(crosses(floor.z + door.height + 0.1), `Missing lintel ${door.id}`);
   }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.equal(JSON.stringify(building), JSON.stringify(makeBuilding(exhibitPlan, building)), "Regenerate building.js");
-  const egress = checkBuilding(building, exhibitPlan);
-  checkModel(building.floors);
-  console.log(`Building and 3D geometry checks passed, longest measured exhibit egress ${egress.toFixed(2)} m`);
 }

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-import building from "../concepts/2/building.js";
-import catalogue from "../concepts/2/catalogue.js";
-import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "../concepts/2/halls.js";
-import { museumPlan } from "../concepts/2/plan.js";
+import building from "../src/concepts/2/building.ts";
+import catalogue from "../src/concepts/2/catalogue.ts";
+import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "../src/concepts/2/halls.ts";
+import { museumPlan } from "../src/concepts/2/plan.ts";
 import { checkBuilding } from "./check-building.mjs";
 import { exhibitPlan, makeBuilding } from "./make-building.mjs";
 import { extendTower } from "./tower-growth.mjs";

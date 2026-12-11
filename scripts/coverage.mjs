@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
-import catalogue from "../concepts/2/catalogue.js";
-import * as halls from "../concepts/2/halls.js";
-import { museumPlan } from "../concepts/2/plan.js";
+import catalogue from "../src/concepts/2/catalogue.ts";
+import * as halls from "../src/concepts/2/halls.ts";
+import { museumPlan } from "../src/concepts/2/plan.ts";
 import { readManifest } from "./manifest.mjs";
 
 export function coverage(manifest, plan) {
