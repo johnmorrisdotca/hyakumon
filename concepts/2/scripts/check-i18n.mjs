@@ -4,7 +4,7 @@
 //   - a key the code asks for is not in en.js, or a key in en.js is not used anywhere;
 //   - the index page's own English (what shows before the script runs) differs from en.js;
 //   - the app files still hold a Japanese character, a bi( call or a bare English label outside the dictionaries and the data files.
-//   npm run --prefix scripts build && npm run --prefix scripts lint
+//   pnpm build && pnpm lint:i18n
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

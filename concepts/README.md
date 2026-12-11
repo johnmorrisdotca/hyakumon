@@ -12,7 +12,7 @@ Three working prototypes for the gallery site of `@johnmorrisdotca/kamon-crests`
 
 ## View them
 
-From the checkout root, install with `npm ci --prefix scripts` and build with `npm run --prefix scripts build`. The TypeScript sources under `src/concepts/` compile to the modules these pages already load.
+From the checkout root, install with `pnpm install --frozen-lockfile` and build with `pnpm build`. The TypeScript sources under `src/concepts/` compile to the modules these pages already load.
 
 ```sh
 python3 -m http.server 8477 --directory /Users/john/Projects/hyakumon/concepts/1   # http://localhost:8477

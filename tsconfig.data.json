@@ -3,12 +3,12 @@
   "compilerOptions": {
     "types": ["node"],
     "skipLibCheck": true,
-    "typeRoots": ["./scripts/node_modules/@types"],
+    "typeRoots": ["./node_modules/@types"],
     "paths": {
-      "@johnmorrisdotca/jisho": ["./scripts/node_modules/@johnmorrisdotca/jisho/dist/index.d.ts"],
-      "@johnmorrisdotca/jisho/kanji": ["./scripts/node_modules/@johnmorrisdotca/jisho/dist/data/kanji.data.d.ts"],
-      "@johnmorrisdotca/hoshi-stars/*": ["./scripts/node_modules/@johnmorrisdotca/hoshi-stars/dist/*"],
-      "@johnmorrisdotca/wakusei-planets": ["./scripts/node_modules/@johnmorrisdotca/wakusei-planets/dist/index.d.ts"]
+      "@johnmorrisdotca/jisho": ["./node_modules/@johnmorrisdotca/jisho/dist/index.d.ts"],
+      "@johnmorrisdotca/jisho/kanji": ["./node_modules/@johnmorrisdotca/jisho/dist/data/kanji.data.d.ts"],
+      "@johnmorrisdotca/hoshi-stars/*": ["./node_modules/@johnmorrisdotca/hoshi-stars/dist/*"],
+      "@johnmorrisdotca/wakusei-planets": ["./node_modules/@johnmorrisdotca/wakusei-planets/dist/index.d.ts"]
     }
   },
   "include": ["src/scripts/**/*.mts"]

@@ -6,9 +6,9 @@ John chose this concept. This file covers what was added to it. The first round,
 python3 -m http.server 8478 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8478
 ```
 
-Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `npm ci --prefix scripts`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
+Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `pnpm install --frozen-lockfile`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
 
-The gallery source is in `src/concepts/2/`. Run `npm run --prefix scripts build` from the checkout root to emit the modules at their existing URLs in `concepts/2/`, including after regenerating data. The release copies the compiled modules and assembles the static pages in `public/`.
+The gallery source is in `src/concepts/2/`. Run `pnpm build` from the checkout root to emit the modules at their existing URLs in `concepts/2/`, including after regenerating data. The release copies the compiled modules and assembles the static pages in `public/`.
 
 ## The building
 

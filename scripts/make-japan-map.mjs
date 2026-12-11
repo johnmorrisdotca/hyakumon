@@ -1,7 +1,7 @@
 // Writes src/concepts/2/data/japan-map.ts: Japan's 47 prefectures (chizu) with a pin for each house's seat town (kuni), from data/house-seats.json.
 // Read at build time only; the site imports the written module when a house plaque asks for its map.
 // Historical readings in the seat table use JMdict for provinces and Japanese encyclopedias and public catalogues for domains.
-//   cd scripts && npm install && node make-japan-map.mjs
+//   pnpm install && node scripts/make-japan-map.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import map from "@johnmorrisdotca/chizu/divisions/jp";
@@ -63,7 +63,7 @@ for (const p of Object.values(prefectures)) delete p.bbox;
 mkdirSync(here("../src/concepts/2/data"), { recursive: true });
 writeFileSync(
   here("../src/concepts/2/data/japan-map.ts"),
-  `// Written by scripts/make-japan-map.mjs. Do not edit by hand.\n// Prefectures: @johnmorrisdotca/chizu ${JSON.parse(readFileSync(here("node_modules/@johnmorrisdotca/chizu/package.json"), "utf8")).version} (Natural Earth, public domain). Towns: @johnmorrisdotca/kuni (Wikidata, CC0). Seats: scripts/data/house-seats.json.\n` +
+  `// Written by scripts/make-japan-map.mjs. Do not edit by hand.\n// Prefectures: @johnmorrisdotca/chizu ${JSON.parse(readFileSync(here("../node_modules/@johnmorrisdotca/chizu/package.json"), "utf8")).version} (Natural Earth, public domain). Towns: @johnmorrisdotca/kuni (Wikidata, CC0). Seats: scripts/data/house-seats.json.\n` +
     `import type { JapanMap } from "./schema.js";\nconst data: JapanMap = ${JSON.stringify({ viewBox: map.viewBox, prefectures, houses })};\nexport default data;\n`,
 );
 console.log("japan-map.ts", Object.keys(prefectures).length, "prefectures,", Object.keys(houses).length, "houses");
