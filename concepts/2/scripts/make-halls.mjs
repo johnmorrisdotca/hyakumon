@@ -1,8 +1,8 @@
 // Updates the Tower, Hall of Samurai and Golden Room from the package and the existing exhibit register.
 import { writeFileSync } from "node:fs";
-import catalogue from "../catalogue.js";
-import * as previous from "../halls.js";
-import { samuraiBays, TOWER_CAPACITY } from "../plan.js";
+import catalogue from "../../../src/concepts/2/catalogue.ts";
+import * as previous from "../../../src/concepts/2/halls.ts";
+import { samuraiBays, TOWER_CAPACITY } from "../../../src/concepts/2/plan.ts";
 import opening from "../../../scripts/opening-rooms.json" with { type: "json" };
 import { readManifest } from "../../../scripts/manifest.mjs";
 import { extendTower } from "../../../scripts/tower-growth.mjs";

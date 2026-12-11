@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Packages used by the site build scripts.",
   "scripts": {
+    "lint": "node ../concepts/2/scripts/check-i18n.mjs",
     "build": "tsc --project ../tsconfig.json && tsc --project ../tsconfig.data.json",
     "typecheck": "tsc --project ../tsconfig.json --noEmit && tsc --project ../tsconfig.data.json --noEmit"
   },

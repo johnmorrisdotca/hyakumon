@@ -4,7 +4,7 @@
 //   - a key the code asks for is not in en.js, or a key in en.js is not used anywhere;
 //   - the index page's own English (what shows before the script runs) differs from en.js;
 //   - the app files still hold a Japanese character, a bi( call or a bare English label outside the dictionaries and the data files.
-//   node concepts/2/scripts/check-i18n.mjs
+//   npm run --prefix scripts build && npm run --prefix scripts lint
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -42,9 +42,14 @@ for (const key of keys) if (/[<>&"]/.test(english[key])) fail(`en: "${key}" hold
 
 // ---- the code against the dictionary
 const read = (file) => readFileSync(path.join(root, file), "utf8");
-const DATA = new Set(["catalogue.js", "halls.js", "works.js", "names.js"]);
-const sources = readdirSync(root).filter((f) => (f.endsWith(".js") || f.endsWith(".html")) && !DATA.has(f));
-const text = Object.fromEntries(sources.map((f) => [f, read(f)]));
+const src = path.resolve(root, "../../src/concepts/2");
+const DATA = new Set(["catalogue.ts", "halls.ts", "works.ts", "names.ts"]);
+const code = readdirSync(src).filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts") && !DATA.has(f));
+const pages = readdirSync(root).filter((f) => f.endsWith(".html"));
+const text = Object.fromEntries([
+  ...code.map((file) => [file, readFileSync(path.join(src, file), "utf8")]),
+  ...pages.map((file) => [file, read(file)]),
+]);
 const everything = Object.values(text).join("\n");
 const asked = new Set();
 for (const m of everything.matchAll(/\bt\(\s*["'`]([\w.]+)["'`]/g)) asked.add(m[1]);

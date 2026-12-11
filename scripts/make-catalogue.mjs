@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import previous from "../concepts/2/catalogue.js";
+import previous from "../src/concepts/2/catalogue.ts";
 import { readManifest } from "./manifest.mjs";
 
 const manifest = await readManifest(process.argv[2] ?? previous.version);

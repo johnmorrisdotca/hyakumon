@@ -1,4 +1,4 @@
-import { TOWER_CAPACITY } from "../concepts/2/plan.js";
+import { TOWER_CAPACITY } from "../src/concepts/2/plan.ts";
 
 export function extendTower(tower, crests) {
   const familyOf = new Map(crests.map((c) => [c.id, c.family]));

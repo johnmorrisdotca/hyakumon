@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import catalogue from "../concepts/2/catalogue.js";
+import catalogue from "../src/concepts/2/catalogue.ts";
 
 const familyNames = new Map([["三", "三の字"], ["升", "枡"], ["舟", "船"], ["洲浜", "州浜"]]);
 

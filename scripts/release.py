@@ -7,7 +7,7 @@ src, out = root / "concepts" / "2", root / "public"
 subprocess.run(["npm", "run", "--prefix", str(root / "scripts"), "typecheck"], check=True)
 subprocess.run(["npm", "run", "--prefix", str(root / "scripts"), "build"], check=True)
 # a language with a gap in its words, or a string left in the code, stops the release here
-subprocess.run(["node", str(src / "scripts" / "check-i18n.mjs")], check=True)
+subprocess.run(["npm", "run", "--prefix", str(root / "scripts"), "lint"], check=True)
 for check in ("check-works.mjs", "check-coverage.mjs", "check-museum.mjs", "check-building.mjs", "growth.mjs", "check-walk.mjs", "check-house-seats.mjs"):
     subprocess.run(["node", str(root / "scripts" / check)], check=True)
 for f in src.iterdir():

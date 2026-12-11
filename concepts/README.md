@@ -12,6 +12,8 @@ Three working prototypes for the gallery site of `@johnmorrisdotca/kamon-crests`
 
 ## View them
 
+From the checkout root, install with `npm ci --prefix scripts` and build with `npm run --prefix scripts build`. The TypeScript sources under `src/concepts/` compile to the modules these pages already load.
+
 ```sh
 python3 -m http.server 8477 --directory /Users/john/Projects/hyakumon/concepts/1   # http://localhost:8477
 python3 -m http.server 8478 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8478
@@ -29,7 +31,7 @@ They need a network connection, because the crests are loaded from the package o
 - **Less motion.** With `prefers-reduced-motion`, the camera jumps instead of gliding, crests show finished, and doors and screens do not slide.
 - **Favourites and sign-in.** A mark on each crest saves it to `localStorage`. The index has a Favourites button. "Sign in" opens a note that it is coming. No backend.
 - **Hall of Samurai 侍の間.** The index of each concept has a dashed button for it, marked "later". It opens an empty page with one line. Nothing else is built.
-- **Static.** HTML, CSS and JS modules. No build step, no server code, no library but the package. The 3D is CSS 3D transforms.
+- **Static.** HTML, CSS and compiled modules. The JavaScript is built from TypeScript. The browser loads the crest package directly. The 3D is CSS 3D transforms.
 - **Every texture is made in code**: gradients, clip-paths, inline SVG paths and an SVG noise filter. No image files.
 
 ### Why CSS 3D and not three.js
