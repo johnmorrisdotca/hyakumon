@@ -2,7 +2,7 @@
 //   - a language lacks a key, or has one English does not have;
 //   - a phrase's {placeholders} differ from the English, or it holds < > & or a straight double quote;
 //   - a key the code asks for is not in en.js, or a key in en.js is not used anywhere;
-//   - the index page's own English (what shows before the script runs) differs from en.js;
+//   - the pages' own English (what shows before the script runs) differs from en.js;
 //   - the app files still hold a Japanese character, a bi( call or a bare English label outside the dictionaries and the data files.
 //   pnpm build && pnpm lint:i18n
 import { readFileSync, readdirSync } from "node:fs";
@@ -60,19 +60,21 @@ const prefixes = [...everything.matchAll(/`([\w.]+)\$\{/g)].map((m) => m[1]);
 const quoted = (key) => everything.includes(`"${key}"`) || everything.includes(`'${key}'`);
 for (const key of keys) if (!asked.has(key) && !prefixes.some((p) => key.startsWith(p)) && !quoted(key)) fail(`"${key}" is in en.js but nothing uses it`);
 
-// ---- what the index page says before the script runs is the English
-for (const m of text["index.html"].matchAll(/data-t="([\w.]+)"[^>]*>([^<]*)</g)) if (english[m[1]] !== m[2]) fail(`index.html: "${m[1]}" reads "${m[2]}", en.js says "${english[m[1]]}"`);
-for (const [tag] of text["index.html"].matchAll(/<[^>]*data-(?:label|aria|title)="[\w.]+"[^>]*>/g)) {
-  const label = /aria-label="([^"]*)"/.exec(tag)?.[1];
-  const title = /\stitle="([^"]*)"/.exec(tag)?.[1]?.replace(/ \([^)]*\)$/, "");
-  const said = (attribute, written) => {
-    const key = new RegExp(`data-${attribute}="([\\w.]+)"`).exec(tag)?.[1];
-    if (key && written !== undefined && written !== english[key]) fail(`index.html: "${key}" is written "${written}", en.js says "${english[key]}"`);
-  };
-  said("aria", label);
-  said("title", title);
-  said("label", label);
-  said("label", title);
+// ---- what each page says before the script runs is the English
+for (const file of pages) {
+  for (const m of text[file].matchAll(/data-t="([\w.]+)"[^>]*>([^<]*)</g)) if (english[m[1]] !== m[2]) fail(`${file}: "${m[1]}" reads "${m[2]}", en.js says "${english[m[1]]}"`);
+  for (const [tag] of text[file].matchAll(/<[^>]*data-(?:label|aria|title)="[\w.]+"[^>]*>/g)) {
+    const label = /aria-label="([^"]*)"/.exec(tag)?.[1];
+    const title = /\stitle="([^"]*)"/.exec(tag)?.[1]?.replace(/ \([^)]*\)$/, "");
+    const said = (attribute, written) => {
+      const key = new RegExp(`data-${attribute}="([\\w.]+)"`).exec(tag)?.[1];
+      if (key && written !== undefined && written !== english[key]) fail(`${file}: "${key}" is written "${written}", en.js says "${english[key]}"`);
+    };
+    said("aria", label);
+    said("title", title);
+    said("label", label);
+    said("label", title);
+  }
 }
 
 // ---- nothing is said in the code itself

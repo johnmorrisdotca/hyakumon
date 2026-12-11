@@ -43,6 +43,6 @@ Run `node scripts/growth.mjs` for the per-wing reserves, additions and address c
 
 ## Checking the reference page
 
-The release runs the catalogue, geometry, growth, walk and dictionary checks before it writes the static site. With a browser test module available as `BROWSER_MODULE`, run `node scripts/check-building-page.mjs 8483` after the release to check the interactive page and save desktop and phone views in `concepts/shots/`.
+The release runs the catalogue, geometry, growth, walk and dictionary checks before it writes the static site. After the release, run `HYAKUMON_TEST_PORT=8476 pnpm test:browser --grep 'the plan'` on an available test port to check the interactive plan on desktop and phone.
 
-Run `node scripts/check-building-3d.mjs 8485` with the same module to check software rendering, the layers, labels and popup, floor cuts, room links and the camera controls. It saves the whole building, a floor cut and a phone view of a highlighted room in `concepts/shots/`.
+Run `HYAKUMON_TEST_PORT=8476 pnpm test:browser building-3d.spec.mjs` to check software rendering, the layers, labels and popup, floor cuts, room links and the camera controls. The test saves desktop and phone views under `test-results/`.

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <base href="/" />
-<title data-t="today.page"></title>
+<title data-t="today.page">Today</title>
 <meta name="theme-color" content="#f3f1ec" />
 <link rel="stylesheet" href="core.css" />
 <link rel="stylesheet" href="style.css" />
@@ -12,20 +12,19 @@
 </head>
 <body>
 <header class="today-header">
-  <a class="brand" id="today-home" href="/" data-label="chrome.toEntrance"><span lang="ja">百紋</span></a>
-  <a id="today-directory" href="/directory" data-t="chrome.directory"></a>
+  <a class="brand" id="today-home" href="/" data-title="chrome.toEntrance" title="Back to the entrance"><span lang="ja">百紋</span><span class="visually-hidden" data-t="chrome.toEntrance">Back to the entrance</span></a>
+  <a id="today-directory" href="/directory" data-t="chrome.directory">Directory</a>
   <span id="today-language"></span>
 </header>
 <main class="today">
-  <h1 data-t="today.page"></h1>
+  <h1 data-t="today.page">Today</h1>
   <div class="today-pair">
     <figure class="today-calendar">
       <div class="today-page" aria-hidden="true"></div>
       <figcaption><time></time></figcaption>
     </figure>
     <section class="today-exhibit">
-      <h2 data-t="today.title"></h2>
-      <a class="today-crest"></a>
+      <h2 data-t="today.title">Crest of the day</h2>
     </section>
   </div>
 </main>

@@ -4,7 +4,7 @@ import { empty as emptyFamilies } from "./data/book-families.js";
 import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
-import { describe, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
+import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
 import { languageButton, mountLanguage } from "./picker.js";
 
 import type { Box, Floor, Point, Room } from "./building-data.js";
@@ -82,7 +82,7 @@ const roomCode = (r: Room) => {
 };
 
 function roomLabel(r: Room) {
-  if (r.kind === "gallery") return describe("families", r.family!, families.get(r.family!)!);
+  if (r.kind === "gallery") return describeName("families", r.family!, families.get(r.family!)!);
   if (r.kind === "tower") return t("room.tower", { floor: r.number! });
   if (r.kind === "samurai") return t("room.samurai", { n: r.number!, total: BAY_HOUSES.length });
   if (r.kind === "hall") return t("room.golden");
@@ -99,7 +99,7 @@ function roomAddress(r: Room) {
 
 const hitTarget = (r: FloorTarget) => {
   const tag = r.href ? "a" : "g";
-  const attrs = r.href ? ` href="${esc(r.href)}"` : "";
+  const attrs = r.href ? ` href="${esc(r.href)}"` : ' role="button"';
   return `<${tag}${attrs} class="map-hit map-hit-${r.kind}${r.selected ? " selected" : ""}" data-map-room="${r.id}" tabindex="0" aria-label="${esc(placeName(r.room))}"><polygon points="${poly(r.polygon)}"/></${tag}>`;
 };
 
@@ -193,11 +193,11 @@ function updateModelAvailability() {
 function render() {
   const floor = building.floors[level - 1];
   const options = building.floors.map(({ level: n }) =>
-    `<button type="button" data-floor="${n}" aria-pressed="${n === level}" aria-label="${esc(t("finder.floor", { floor: n }))}">${n}F</button>`).join("");
+    `<button type="button" data-floor="${n}" aria-pressed="${n === level}" aria-label="${n}F · ${esc(t("finder.floor", { floor: n }))}">${n}F</button>`).join("");
   const drawingTitle = floor ? t("finder.floor", { floor: level }) : t("building.whole");
   document.title = `${t("building.title")} · Hyakumon`;
   root.innerHTML = `
-    <header class="building-header"><a class="building-brand" href="${translatedPath("/")}" aria-label="${t("chrome.toEntrance")}"><span lang="ja">百紋</span></a>
+    <header class="building-header"><a class="building-brand" href="${translatedPath("/")}"><span lang="ja">百紋</span><span class="visually-hidden">${t("chrome.toEntrance")}</span></a>
       <a href="${esc(translatedPath(here?.path ? roomAddress(here) : "/directory"))}">${t(here?.path ? "book.backToGallery" : "chrome.directory")}</a>
       ${languageButton()}</header>
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
@@ -275,7 +275,7 @@ function showRoom() {
 
 function labeller(item: LabelItem) {
   const name = (kind: string) => t(`building.${kind}`);
-  if (item.kind === "wing") return { text: item.wing === "tower" ? t("finder.tower") : describe("chapters", item.wing, catalogue.chapters.find((chapter) => chapter.id === item.wing)!), tier: 0 };
+  if (item.kind === "wing") return { text: item.wing === "tower" ? t("finder.tower") : describeName("chapters", item.wing, catalogue.chapters.find((chapter) => chapter.id === item.wing)!), tier: 0 };
   const code = roomCode(item);
   switch (item.kind) {
     case "gallery": return { text: `${code} ${roomLabel(item)}`, tier: 2 };
@@ -298,7 +298,7 @@ function selectRoom(id: string | null) {
   }
   root.querySelector<HTMLAnchorElement>('[data-view="plan"]')!.href = buildingAddress(false);
   root.querySelector<HTMLAnchorElement>('[data-view="model"]')!.href = buildingAddress(true);
-  root.querySelectorAll<SVGElement>("[data-map-room]").forEach((anchor) => anchor.classList.toggle("selected", anchor.dataset.mapRoom === id));
+  for (const anchor of root.querySelectorAll<SVGElement>("[data-map-room]")) anchor.classList.toggle("selected", anchor.dataset.mapRoom === id);
   root.querySelector(".building-detail")!.innerHTML = detail();
   loadMarks(root.querySelector(".building-detail")!);
 }
@@ -352,7 +352,8 @@ let pop: HTMLElement | null, popFor: string | null, hideTimer: number | undefine
 let core: Promise<typeof import("./core.js")> | undefined;
 function loadMarks(scope: ParentNode) {
   if (!scope.querySelector(".mark")) return;
-  (core ??= import("./core.js")).then(({ fillMarks }) => fillMarks(scope)).catch(() => {});
+  core ??= import("./core.js");
+  core.then(({ fillMarks }) => fillMarks(scope)).catch(() => {});
 }
 function showPop(target: HTMLElement | SVGElement) {
   openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level);
@@ -405,6 +406,14 @@ root.addEventListener("focusin", (event) => {
 });
 root.addEventListener("focusout", (event) => {
   if (near(event.target) && !near(event.relatedTarget)) hidePop();
+});
+root.addEventListener("keydown", (event) => {
+  if (!(event.target instanceof Element) || !["Enter", " "].includes(event.key)) return;
+  const button = event.target.closest<SVGElement>('.map-hit[role="button"]');
+  if (!button?.dataset.mapRoom) return;
+  event.preventDefault();
+  selectRoom(button.dataset.mapRoom);
+  showPop(button);
 });
 document.addEventListener("pointerdown", (event) => {
   if (!near(event.target)) hidePop();

@@ -379,8 +379,12 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
         current = id;
         back = onBack;
         player?.halt();
-        if (!plain)
-            held ? recover(held, id) : (held = cover(id));
+        if (!plain) {
+            if (held)
+                recover(held, id);
+            else
+                held = cover(id);
+        }
         const annotated = !plain && f.reading?.trim() && /\p{Script=Han}/u.test(f.ja);
         const lines = annotated ? [f.ja] : titleLines(f.ja);
         const longest = Math.max(...lines.map((l) => [...l].length));

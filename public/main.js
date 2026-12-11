@@ -84,7 +84,8 @@ for (const r of inner)
     [r.works[0], r.works[1]] = [{ ...r.works[1], round: false }, { ...r.works[0], round: true }];
 const byKey = new Map(rooms.map((room) => [room.key, room]));
 const walkingRooms = visitOrder.map((key) => byKey.get(key));
-walkingRooms.forEach((room, index) => (room.index = index));
+for (const [index, room] of walkingRooms.entries())
+    room.index = index;
 /** The next exhibit on the floor-by-floor walk. */
 function beyond(from, step) {
     return walkingRooms[(from.index + step + walkingRooms.length) % walkingRooms.length];
@@ -425,7 +426,9 @@ function openGrid() {
     leave();
     close = false;
     camera.go({ x: 0, y: 0, z: 0, pitch: 64 });
-    $("grid-title").innerHTML = `<b>${room.no}</b><span class="ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}>${room.titleHtml ?? esc(room.title())}</span>${desc(room.desc())}<small>${t("grid.works", { n: works.length })}</small>`;
+    const title = $("grid-title");
+    title.removeAttribute("data-t");
+    title.innerHTML = `<b>${room.no}</b><span class="ja"${room.titleLang ? ` lang="${room.titleLang}"` : ""}>${room.titleHtml ?? esc(room.title())}</span>${desc(room.desc())}<small>${t("grid.works", { n: works.length })}</small>`;
     const tiles = $("tiles");
     tiles.className = `tiles n${works.length > 8 ? 10 : 8}`;
     tiles.innerHTML = works
@@ -435,7 +438,8 @@ function openGrid() {
         return `<button type="button" class="tile${w === from ? " from" : ""}" data-index="${i}" style="--i:${i}"><span class="tile-sheet"><span class="crest"></span></span><span class="tile-name"><b>${w.code}</b>${head}${w === from ? `<em>${t("grid.from")}</em>` : ""}</span></button>`;
     })
         .join("");
-    tiles.querySelectorAll(".crest").forEach((host, i) => new Player(host, works[i].id, settings).still());
+    for (const [i, host] of tiles.querySelectorAll(".crest").entries())
+        new Player(host, works[i].id, settings).still();
     const grid = $("grid");
     grid.hidden = false;
     requestAnimationFrame(() => grid.classList.add("open"));
@@ -998,10 +1002,14 @@ $("home").addEventListener("click", (event) => {
     goHome();
 });
 // drilling down: the crest in the sun, on its wall
-const drill = () => (shuffling ? (shuffling.stop = true) : goTo(`${cat.familyOf[splashPlayer.id]}/${splashPlayer.id}`));
+const drill = () => {
+    if (shuffling)
+        shuffling.stop = true;
+    else
+        goTo(`${cat.familyOf[splashPlayer.id]}/${splashPlayer.id}`);
+};
 for (const id of ["sun", "splash-note", "drill"])
     $(id).addEventListener("click", drill);
-$("sun").addEventListener("keydown", (event) => (event.key === "Enter" || event.key === " ") && drill());
 const SPLASH = ["hidari-mitsu-tomoe", "kikyo", "maru-ni-chigai-takanoha", "ume-bachi", "janome"].filter((id) => cat.crests[id]);
 let turn = 0;
 const splashSettings = { get: () => ({ ...settings.get(), speed: 1.5, loop: false, guides: true, pen: false, options: { widths: false } }) };
@@ -1042,7 +1050,8 @@ async function shuffle() {
         return;
     const sun = $("sun"), host = $("splash-crest");
     splashPlayer.halt();
-    const run = (shuffling = { stop: false });
+    const run = { stop: false };
+    shuffling = run;
     const start = Math.floor(Math.random() * frames.length);
     let frame = frames[start];
     // slow, then a blur of crests, then slow again: each cut is clean, and the sun gives a small tick with it

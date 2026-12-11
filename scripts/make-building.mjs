@@ -240,7 +240,7 @@ export function makeBuilding(plan = exhibitPlan, previous) {
     for (const [cell, id] of cells) {
       const [x, y] = cell.split(",").map(Number);
       const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
-      corners.forEach((point) => columns.set(String(point), { at: point.map(metric), width: 0.42 }));
+      for (const point of corners) columns.set(String(point), { at: point.map(metric), width: 0.42 });
       corners.forEach((start, i) => {
         const end = corners[(i + 1) % 4];
         const token = [String(start), String(end)].sort().join("/");
@@ -258,13 +258,13 @@ export function makeBuilding(plan = exhibitPlan, previous) {
       const start = outer.values().next().value;
       let next = start;
       const ring = [];
-      do {
+      for (;;) {
         ring.push(next.start.map(metric));
         outer.delete(String(next.start));
         if (String(next.end) === String(start.start)) break;
         next = outer.get(String(next.end));
         if (!next) throw new Error(`Broken slab outline on ${level + 1}`);
-      } while (true);
+      }
       floor.outline.push(ring);
     }
     floor.area = round(cells.size * BAY * BAY);
@@ -284,7 +284,7 @@ export function makeBuilding(plan = exhibitPlan, previous) {
     const above = new Set(floors[i + 1]?.cells);
     floor.roof = floor.cells.filter((cell) => !above.has(cell)).map((cell) => polygon([...cell.split(",").map(Number), 1, 1]));
   });
-  floors.forEach((floor) => delete floor.cells);
+  for (const floor of floors) delete floor.cells;
   return { units: "m", grid: BAY, floors, links, wings, area: round(floors.reduce((sum, f) => sum + f.area, 0)) };
 }
 

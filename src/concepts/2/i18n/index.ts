@@ -70,7 +70,7 @@ export const describe = (kind: NameKind, id: string, base: Name) => {
 
 const load = async (code: LanguageCode) => {
   if (!dictionaries[code]) {
-    const { default: words }: { default: unknown } = await import(`./${code}.js`).catch(() => ({ default: en }));
+    const { default: words }: { default: unknown } = await import(/* @vite-ignore */ `./${code}.js`).catch(() => ({ default: en }));
     dictionaries[code] = isRecord(words) ? words : en;
   }
   if (known(code)?.crests && !tables[code]) {

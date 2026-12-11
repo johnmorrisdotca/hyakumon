@@ -1,11 +1,12 @@
 // Writes public/og/<id>.png for every crest: the 1200 x 630 picture a link's preview shows.
 // Each is the site's own poster, in its clean "card" layout (/?card=<id>), photographed in a headless browser and shrunk to a palette PNG.
-//   node concepts/2/scripts/make-og-images.mjs [--force] [--only id,id] [--jobs 4]
+//   node concepts/2/scripts/make-og-images.mjs --port 8480 [--force] [--only id,id] [--jobs 4]
 // A picture that already exists is skipped unless --force is given. Run scripts/release.py first so public/ is current.
-// The browser comes from PLAYWRIGHT (the path of @playwright/test's index.mjs); the server takes the first free port from 8480 to 8499.
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
 import { serve } from "./serve.mjs";
 import { toPalettePng } from "./png-palette.mjs";
 
@@ -16,7 +17,8 @@ const args = process.argv.slice(2);
 const option = (name) => args[args.indexOf(name) + 1];
 const force = args.includes("--force");
 const jobs = Number(args.includes("--jobs") ? option("--jobs") : 4);
-const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT ?? "/Users/john/Projects/kamon-crests/node_modules/@playwright/test/index.mjs").href);
+const port = Number(option("--port"));
+if (!args.includes("--port") || !Number.isInteger(port) || port < 8480 || port > 8499) throw new Error("Name a port from 8480 to 8499 with --port");
 const { default: cat } = await import("../catalogue.js");
 
 const ids = Object.keys(cat.crests).sort((a, b) => cat.crests[a][4] - cat.crests[b][4]);
@@ -28,20 +30,21 @@ const todo = wanted.filter((id) => force || !existsSync(path.join(outDir, `${id}
 console.log(`${ids.length} crests, ${todo.length} pictures to make${todo.length ? "" : " (all there; --force makes them again)"}`);
 if (!todo.length) process.exit(0);
 
-let server = null, port = 8480;
-for (; port <= 8499 && !server; port++) server = await serve(publicDir, port).catch(() => null);
-if (!server) throw new Error("no free port from 8480 to 8499");
-port--;
-const browser = await chromium.launch();
+if (spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]).status !== 1) throw new Error(`Could not confirm port ${port} is free`);
+const server = await serve(publicDir, port);
+console.log(`http://localhost:${port}`);
+let browser;
 const failed = [];
 let done = 0;
 try {
+  browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   const queue = [...todo];
   await Promise.all(
     Array.from({ length: Math.min(jobs, todo.length) }, async () => {
       const page = await context.newPage();
-      for (let id; (id = queue.shift()); ) {
+      while (queue.length) {
+        const id = queue.shift();
         let ok = false;
         for (let attempt = 0; attempt < 3 && !ok; attempt++) {
           try {
@@ -60,7 +63,7 @@ try {
     }),
   );
 } finally {
-  await browser.close();
+  await browser?.close();
   server.close();
 }
 const files = readdirSync(outDir).filter((f) => f.endsWith(".png"));

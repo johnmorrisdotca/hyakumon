@@ -1,22 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { serve } from "../concepts/2/scripts/serve.mjs";
-import { empty } from "../concepts/2/data/book-families.js";
+import { test } from "./fixtures.mjs";
+import { empty } from "../../src/concepts/2/data/book-families.ts";
 
-const port = Number(process.argv[2]);
-if (![8489, 8490].includes(port)) throw new Error("Name port 8489 or 8490");
-if (!process.env.BROWSER_MODULE) throw new Error("Set BROWSER_MODULE to the local browser test module");
-if (spawnSync("lsof", [`-iTCP:${port}`, "-sTCP:LISTEN"]).status !== 1) throw new Error(`Could not confirm port ${port} is free`);
-const { chromium } = await import(pathToFileURL(process.env.BROWSER_MODULE));
-const server = await serve(fileURLToPath(new URL("../public", import.meta.url)), port);
-const origin = `http://localhost:${port}`;
-console.log(origin);
-let browser;
-
-try {
-  browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-  const page = await browser.newPage({ reducedMotion: "reduce" });
+test("crest aliases share one address and search works with Back and Forward", async ({ page, baseURL: origin }) => {
   const canonical = "/mon/885/ura-yamabuki";
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: ({ url }) => (window.sharedUrl = url) });
@@ -69,6 +55,9 @@ try {
   await page.waitForURL(firstSearch);
   await kerria.waitFor();
 
+});
+
+test("the museum plan lists source details for families still waiting", async ({ page, baseURL: origin }) => {
   await page.goto(`${origin}/building?lang=en`);
   const count = page.locator("#building-empty-count");
   await count.waitFor();
@@ -85,7 +74,4 @@ try {
     assert.equal(await label.locator("small").textContent(),
       `1892 book · frame ${record.frame}, ${side} page, row ${record.row}, column ${record.col} from the right`);
   }
-} finally {
-  await browser?.close();
-  server.close();
-}
+});

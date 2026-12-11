@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!!public",
+      "!!concepts/shots",
+      "!!concepts/1",
+      "!!concepts/3",
+      "!!concepts/v1",
+      "!!concepts/v2-snapshot",
+      "!!src/concepts/1",
+      "!!src/concepts/3",
+      "!!src/concepts/v1",
+      "!!src/concepts/v2-snapshot",
+      "!!src/concepts/2/data",
+      "!!src/concepts/2/building.ts",
+      "!!src/concepts/2/catalogue.ts",
+      "!!src/concepts/2/halls.ts",
+      "!!src/concepts/2/works.ts"
+    ]
+  },
+  "formatter": { "enabled": false, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all" } },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
+}

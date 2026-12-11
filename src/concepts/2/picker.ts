@@ -6,9 +6,10 @@ import { languages, lang, onLang, setLang, shortName, t } from "./i18n/index.js"
 const FLAGS = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hata@1.33.0/dist/element-define.js";
 
 const GLOBE = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg>`;
+const controlName = () => `${shortName()} · ${t("lang.title")}`;
 
 /** The inside of a control: a small globe and the current language's short name. */
-export const languageButton = (cls = "") => `<button type="button" class="lang-btn ${cls}" data-lang-button>${GLOBE}<span>${shortName()}</span></button>`;
+export const languageButton = (cls = "") => `<button type="button" class="lang-btn ${cls}" data-lang-button aria-label="${esc(controlName())}" title="${esc(t("lang.title"))}">${GLOBE}<span>${shortName()}</span></button>`;
 
 export function mountLanguage(dialog: HTMLDialogElement) {
   const build = () => {
@@ -20,11 +21,13 @@ export function mountLanguage(dialog: HTMLDialogElement) {
     </div>`;
   };
   const refresh = () => {
+    const short = shortName();
+    const name = controlName();
     for (const node of document.querySelectorAll<HTMLButtonElement>("[data-lang-button]")) {
-      node.setAttribute("aria-label", t("lang.title"));
+      node.setAttribute("aria-label", name);
       node.title = t("lang.title");
       const label = node.querySelector("span");
-      if (label) label.textContent = shortName();
+      if (label) label.textContent = short;
     }
   };
   document.addEventListener("click", (event) => {

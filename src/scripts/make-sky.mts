@@ -1,6 +1,6 @@
 // Writes src/concepts/2/data/sky.ts (which crests have a sky panel and what is drawn in it) and src/concepts/2/data/sky/<figure>.ts (one drawing each, loaded only when a panel opens).
 // The Sun, Moon and planets are line drawings from wakusei-planets; the two star figures are traditional Japanese figures drawn by hoshi-stars. Nothing of either runs in the browser.
-//   npm run --prefix scripts build && node scripts/make-sky.mjs
+//   pnpm build && node scripts/make-sky.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { BODY_IDS, lineSvg } from "@johnmorrisdotca/wakusei-planets";
@@ -37,7 +37,7 @@ const dir = here("../src/concepts/2/data/sky/");
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 for (const [id, kind] of Object.entries(table.figures)) {
-  let svg;
+  let svg: string;
   if (kind === "body") {
     if (!isBody(id)) throw new Error(`Unknown body: ${id}`);
     const big = id === "jupiter" || id === "saturn";

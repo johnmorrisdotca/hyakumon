@@ -21,24 +21,25 @@
 </head>
 <body>
 
-<div id="view" data-aria="chrome.gallery" aria-label="Gallery"><div id="rig"><div id="world"></div></div></div>
+<main>
+<section id="view" data-aria="chrome.gallery" aria-label="Gallery"><div id="rig"><div id="world"></div></div></section>
 <div id="veil"><span id="walk-label" role="status"></span></div>
 
 <header class="bar" id="bar" hidden>
-  <a class="brand" id="home" href="./" data-label="chrome.toEntrance" aria-label="Back to the entrance" title="Back to the entrance"><span lang="ja">百紋</span></a>
+  <a class="brand" id="home" href="./" data-title="chrome.toEntrance" title="Back to the entrance"><span lang="ja">百紋</span><span class="visually-hidden" data-t="chrome.toEntrance">Back to the entrance</span></a>
   <div class="room" id="room"></div>
   <span class="spacer"></span>
   <button class="tool" id="open-book" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></svg><span class="lbl" data-t="chrome.myBook">My book</span><i id="book-n"></i></button>
   <button class="tool" id="open-finder" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14"/></svg><span class="lbl" data-t="chrome.directory">Directory</span></button>
   <button class="tool" id="open-settings" type="button" aria-haspopup="true"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><span class="lbl" data-t="chrome.settings">Settings</span></button>
   <button class="tool" id="open-signin" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/></svg><span class="lbl" data-t="chrome.signIn">Sign in</span></button>
-  <button class="tool lang-btn" type="button" data-lang-button aria-label="Language" title="Language"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg><span>EN</span></button>
+  <button class="tool lang-btn" type="button" data-lang-button aria-label="EN · Language" title="Language"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg><span>EN</span></button>
 </header>
 <div class="settings" id="settings" hidden></div>
 
 <!-- two small view controls, out of the way: the whole room as tiles, and this work full screen -->
 <div class="corner" id="corner" hidden>
-  <a id="room-plan" href="/building" data-label="building.title" aria-label="Museum plan" title="Museum plan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v6m2 0v8"/></svg></a>
+  <a id="room-plan" href="/building" data-title="building.title" title="Museum plan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v6m2 0v8"/></svg><span class="visually-hidden" data-t="building.title">Museum plan</span></a>
   <button type="button" id="open-grid" data-label="corner.grid" data-key="G" aria-label="See every crest in this room" title="See every crest in this room (G)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></svg></button>
   <button type="button" id="open-focus" data-label="corner.focus" data-key="." aria-label="Focus mode" title="Focus mode (.)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.6"/></svg></button>
   <button type="button" id="open-big" data-label="corner.full" data-key="F" aria-label="This crest, full screen" title="This crest, full screen (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
@@ -66,7 +67,7 @@
 
 <!-- the whole room at once -->
 <section class="grid" id="grid" hidden data-aria="grid.label" aria-label="The crests in this room">
-  <header><h2 id="grid-title"></h2><button type="button" id="close-grid" data-label="grid.back" data-key="Esc" aria-label="Back to the room" title="Back to the room (Esc)">×</button></header>
+  <header><h2 id="grid-title" data-t="grid.label">The crests in this room</h2><button type="button" id="close-grid" data-label="grid.back" data-key="Esc" aria-label="Back to the room" title="Back to the room (Esc)">×</button></header>
   <div class="tiles" id="tiles"></div>
 </section>
 
@@ -84,8 +85,8 @@
 <!-- the entrance: an exhibition poster -->
 <section id="splash" data-aria="splash.label" aria-label="Entrance">
   <div class="poster">
-    <p class="p-top"><span data-t="splash.top">The crest gallery</span><span class="p-links"><button type="button" data-page="credits" data-t="page.credits">Credits</button><button type="button" id="home-focus" data-title="corner.focus" data-key="." data-t="splash.focus" title="Focus mode (.)">Focus</button><button type="button" data-page="works" data-t="page.works">Other works</button><button type="button" class="lang-btn" data-lang-button aria-label="Language" title="Language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg><span>EN</span></button></span><span class="p-no">№ 001 — 914</span></p>
-    <div class="sun" id="sun" role="button" tabindex="0" data-aria="splash.sun" aria-label="See this crest on the wall" data-title="splash.wall" title="See it on the wall"><div class="crest" id="splash-crest"></div></div>
+    <p class="p-top"><span data-t="splash.top">The crest gallery</span><span class="p-links"><button type="button" data-page="credits" data-t="page.credits">Credits</button><button type="button" id="home-focus" data-title="corner.focus" data-key="." data-t="splash.focus" title="Focus mode (.)">Focus</button><button type="button" data-page="works" data-t="page.works">Other works</button><button type="button" class="lang-btn" data-lang-button aria-label="EN · Language" title="Language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg><span>EN</span></button></span><span class="p-no">№ 001 — 914</span></p>
+    <button class="sun" id="sun" type="button" data-aria="splash.sun" aria-label="See this crest on the wall" data-title="splash.wall" title="See it on the wall"><span class="crest" id="splash-crest"></span></button>
     <h1 class="p-title"><span lang="ja">百紋</span><small>HYAKUMON</small></h1>
     <p class="p-number" id="home-number" aria-live="off"></p>
     <p class="p-tag"><span data-t="splash.lead">Seeing is believing.</span><span data-t="splash.tag">A hundred crests, each drawn before your eyes with compass and ruler.</span></p>
@@ -102,11 +103,12 @@
 
 <section class="focus" id="focus" hidden data-aria="focus.label" aria-label="Focus mode"></section>
 <section class="xposter" id="xposter" hidden></section>
+</main>
 <div class="toast" id="toast" role="status" popover="manual" hidden></div>
 <dialog id="photo"></dialog>
 <dialog id="book"></dialog>
 <dialog id="finder"></dialog>
-<dialog id="page"></dialog>
+<dialog id="page" aria-labelledby="page-title"></dialog>
 <dialog id="signin"></dialog>
 <dialog id="langs"></dialog>
 <script type="module">

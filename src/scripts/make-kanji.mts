@@ -1,6 +1,6 @@
 // Writes src/concepts/2/data/kanji.ts: for each kanji in the crests' names, its strokes, readings and meanings from jisho (KANJIDIC2, EDRDG), with the few
 // meanings that mislead inside a crest's name replaced by scripts/data/kanji-overrides.json. Read at build time only.
-//   npm run --prefix scripts build && node scripts/make-kanji.mjs
+//   pnpm build && node scripts/make-kanji.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { kanjiIn, readKanji } from "@johnmorrisdotca/jisho";

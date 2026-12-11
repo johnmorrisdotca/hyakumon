@@ -2,3 +2,7 @@ concepts/
 AGENTS.md
 .gitignore
 src/
+tests/
+coverage/
+playwright-report/
+test-results/

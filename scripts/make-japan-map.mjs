@@ -56,7 +56,7 @@ for (const row of seats) {
   const { ja, jaShort = ja, jaReading } = city.name;
   const suffix = ja.startsWith(jaShort) ? townSuffixes[ja.slice(jaShort.length)] : undefined;
   const reading = jaShort === ja ? jaReading : suffix && jaReading?.endsWith(suffix) ? jaReading.slice(0, -suffix.length) : undefined;
-  houses[row.ja] = { pref: code, town: { ja: jaShort, en: row.town.replace(/\s+[^\x00-\x7f].*$/, ""), reading }, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, many: row.many, old: row.old };
+  houses[row.ja] = { pref: code, town: { ja: jaShort, en: row.town.replace(/\s+\P{ASCII}.*$/u, ""), reading }, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, many: row.many, old: row.old };
 }
 for (const p of Object.values(prefectures)) delete p.bbox;
 

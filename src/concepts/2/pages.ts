@@ -12,7 +12,7 @@ const link = (href: string, text: string) => `<a href="${href}" target="_blank" 
 const named = (ja: string, roman: string, reading?: string) => `<span lang="ja">${ruby(ja, reading)}</span>${lang() === "ja" ? "" : ` (${roman})`}`;
 
 const credits = () => `<article class="wall-text">
-  <header><b>${t("page.credits")}</b></header>
+  <header><h2 id="page-title">${t("page.credits")}</h2></header>
   <section>
     <h3>${t("credits.site")}</h3>
     <p class="lead">${t("credits.concept")}</p>
@@ -69,7 +69,7 @@ const collection = () => {
   number = 0;
   const total = works.reduce((sum, g) => sum + g.works.length, 0);
   return `<article class="wall-text collection">
-  <header><b>${t("page.works")}</b><small>${t("works.count", { n: total })}</small></header>
+  <header><h2 id="page-title">${t("page.works")}</h2><small>${t("works.count", { n: total })}</small></header>
   ${works.map((g, i) => `<section><h3><i>${i + 1}</i><span class="nm">${esc(t(`works.group.${g.id}`))}</span><small>${g.works.length}</small></h3><ul>${g.works.map(exhibit).join("")}</ul></section>`).join("")}
 </article>`;
 };

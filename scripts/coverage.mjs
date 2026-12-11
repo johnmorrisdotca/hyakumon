@@ -11,7 +11,8 @@ export function coverage(manifest, plan) {
     for (const id of room.crests) {
       if (!placements.has(id)) placements.set(id, []);
       placements.get(id).push(room.key);
-      (exhibits[room.kind] ??= new Set()).add(id);
+      exhibits[room.kind] ??= new Set();
+      exhibits[room.kind].add(id);
     }
   const waiting = Object.fromEntries(manifest.chapters.map((chapter) => [chapter.id, {}]));
   const chapterOf = new Map(manifest.families.map((family) => [family.id, family.chapter]));
@@ -30,7 +31,8 @@ export function coverage(manifest, plan) {
     } else {
       const chapter = chapterOf.get(crest.family);
       if (!waiting[chapter]) throw new Error(`No chapter for motif family ${crest.family}`);
-      (waiting[chapter][crest.family] ??= []).push(crest.id);
+      waiting[chapter][crest.family] ??= [];
+      waiting[chapter][crest.family].push(crest.id);
     }
   }
   return {

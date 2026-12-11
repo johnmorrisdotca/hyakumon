@@ -23,7 +23,8 @@ export function mountFocus(root: HTMLElement, { cat, settings, onShare }: { cat:
     const id = ids[index];
     if (!id) return;
     const n = cat.name(id);
-    held ? recover(held, id) : (held = cover(id));
+    if (held) recover(held, id);
+    else held = cover(id);
     name.innerHTML = `<span class="f-no"><small>№</small>${pad(cat.no(id))}</span><span class="f-ja" lang="ja">${ruby(n.ja, n.reading)}</span>${n.desc ? `<span class="f-en">${esc(n.desc)}</span>` : ""}`;
     player = new Player(host, id, { get: () => ({ ...settings.get(), loop: false, options: { widths: false } }) });
     // when one crest is finished it rests a moment, then the next begins (under reduced motion each simply rests longer)
@@ -44,7 +45,11 @@ export function mountFocus(root: HTMLElement, { cat, settings, onShare }: { cat:
     clearTimeout(idle);
     player?.halt();
     root.classList.remove("open");
-    setTimeout(() => !open && ((root.hidden = true), (host.innerHTML = "")), reduced.matches ? 0 : 500);
+    setTimeout(() => {
+      if (open) return;
+      root.hidden = true;
+      host.innerHTML = "";
+    }, reduced.matches ? 0 : 500);
   }
   addEventListener("keydown", (event) => {
     if (!open) return;

@@ -4,11 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@10.34.10",
   "scripts": {
+    "lint": "biome lint . --diagnostic-level=error",
     "lint:i18n": "node concepts/2/scripts/check-i18n.mjs",
     "build": "tsc --project tsconfig.json && tsc --project tsconfig.data.json",
     "typecheck": "tsc --project tsconfig.json --noEmit && tsc --project tsconfig.data.json --noEmit",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:browser": "playwright test",
+    "check": "pnpm lint && python3 scripts/release.py && pnpm test:browser"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -26,6 +29,7 @@
     "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.0.1",
     "kamon-crests-legacy": "npm:@johnmorrisdotca/kamon-crests@0.37.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

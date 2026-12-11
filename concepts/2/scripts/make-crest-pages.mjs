@@ -20,7 +20,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const pad = (n, width = 3) => String(n).padStart(width, "0");
 
 const family = {};
-for (const f of cat.families) f.crests.forEach((id, i) => (family[id] = { ...f, place: `${pad(cat.families.indexOf(f) + 1)}–${pad(i + 1, 2)}` }));
+for (const [fIndex, f] of cat.families.entries()) {
+  for (const [i, id] of f.crests.entries()) family[id] = { ...f, place: `${pad(fIndex + 1)}–${pad(i + 1, 2)}` };
+}
 const ids = Object.keys(cat.crests).sort((a, b) => cat.crests[a][4] - cat.crests[b][4]);
 
 const template = readFileSync(path.join(publicDir, "index.html"), "utf8");

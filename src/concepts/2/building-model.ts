@@ -98,7 +98,7 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(CLEAR[0] / 255, CLEAR[1] / 255, CLEAR[2] / 255, 1);
     const positions = ["point", "paint"].map((name) => gl.getAttribLocation(program, name));
-    positions.forEach((attribute) => gl.enableVertexAttribArray(attribute));
+    for (const attribute of positions) gl.enableVertexAttribArray(attribute);
     const uniforms = ["centre", "right", "up", "depth", "shift", "alpha"].map((name) => gl.getUniformLocation(program, name));
     const site = siteMesh(building);
     const stages = floors.map((floor) => {
@@ -182,7 +182,7 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     function paint(mesh: ModelBuffer) {
       if (!mesh.count) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.handle);
-      positions.forEach((attribute, i) => gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 24, i * 12));
+      for (const [i, attribute] of positions.entries()) gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 24, i * 12);
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
     paint(model.ground);
@@ -199,10 +199,10 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     gl.enable(gl.BLEND);
     gl.depthMask(false);
     gl.uniform1f(alpha, 0.3);
-    if (layers.glass) shown.forEach((stage) => paint(stage.glass));
+    if (layers.glass) for (const stage of shown) paint(stage.glass);
     if (layers.above && level) {
       gl.uniform1f(alpha, 0.1);
-      model.stages.slice(level).forEach((stage) => paint(stage.glass));
+      for (const stage of model.stages.slice(level)) paint(stage.glass);
     }
     gl.depthMask(true);
     placeLabels(cam);

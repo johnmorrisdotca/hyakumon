@@ -338,7 +338,6 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 }
 
 /* ================= posters, photographs, wallpapers ================= */
-.sun[role="button"] { cursor: pointer; }
 button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 #splash-note:empty { visibility: hidden; }
 .p-drill { position: absolute; right: 40px; bottom: 116px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 0; border-bottom: 2px solid var(--red); }
@@ -511,7 +510,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .page-sheet { height: 100%; overflow-y: auto; padding: 34px 44px 40px; position: relative; }
 .page-close { position: sticky; top: 0; float: right; width: 40px; height: 40px; font-size: 26px; line-height: 1; background: #fbfaf7; z-index: 1; }
 .wall-text > header { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 3px solid #141414; }
-.wall-text > header b { font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: 1; letter-spacing: 0.04em; }
+.wall-text > header h2 { margin: 0; font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: 1; letter-spacing: 0.04em; }
 .wall-text > header span { font-size: 12px; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; }
 .wall-text > header small { font-size: 12px; color: var(--red); font-weight: 700; letter-spacing: 0.06em; }
 .wall-text section { display: grid; grid-template-columns: 200px 1fr; gap: 6px 28px; padding: 18px 0; border-bottom: 1px solid #141414; }
@@ -582,6 +581,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 #world.pavilion .cx-rank { color: rgb(236 213 144 / 0.7); }
 #world.pavilion .cx em { background: linear-gradient(90deg, #ecd590 var(--meter), rgb(236 213 144 / 0.2) var(--meter)); }
 .p-number .cx { grid-column: 1 / -1; grid-template-columns: auto auto auto auto; justify-content: end; column-gap: 6px; margin-top: 5px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.p-number .cx > span:first-child { background-color: #f1eee7; }
 .p-number .cx b { font-size: 13px; font-weight: 800; }
 .p-number .cx-rank { grid-column: auto; color: inherit; }
 .p-number .cx-rank::before { content: "· "; }

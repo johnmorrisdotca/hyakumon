@@ -302,7 +302,7 @@ The Japanese word given for each repository name, with the meaning shown: 家紋
 
 - A crest poster and focus mode use `/mon/<no>/<id>`, where `no` is the package's permanent crest number. The address is replaced in place. Closing the view restores the underlying page.
 - Opening `/mon/885/ura-yamabuki`, `/mon/885` or `/mon/ura-yamabuki` shows the same crest poster and gives it the full address in the browser. The share button uses the full address.
-- `python3 scripts/release.py` writes one `public/mon/<no>/<id>.html` per crest with a visible heading with furigana and its own title, description, canonical address and preview tags. It also writes `public/sitemap.xml`. `node scripts/make-og-images.mjs` writes `public/og/<id>.png` from the poster at `/?card=<id>`. Use `--force` to redraw existing pictures or `--only id,id` for selected crests.
+- `python3 scripts/release.py` writes one `public/mon/<no>/<id>.html` per crest with a visible heading with furigana and its own title, description, canonical address and preview tags. It also writes `public/sitemap.xml`. `node scripts/make-og-images.mjs --port 8480` writes `public/og/<id>.png` from the poster at `/?card=<id>`. Use an available port from 8480 to 8499. Use `--force` to redraw existing pictures or `--only id,id` for selected crests.
 
 ## Share a search
 

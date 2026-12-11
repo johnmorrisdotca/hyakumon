@@ -25,7 +25,7 @@ export default defineConfig({
         "src/concepts/2/data/**",
         "src/concepts/2/i18n/crests.*.ts",
       ],
-      thresholds: { lines: 12, branches: 8, functions: 13, statements: 12 },
+      thresholds: { lines: 29, branches: 20, functions: 30, statements: 28 },
     },
   },
 });

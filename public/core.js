@@ -4,7 +4,7 @@
 import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.17.0/dist/animate.js";
 import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.17.0/dist/load.js";
 import catalogue from "./catalogue.js";
-import { describe, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
+import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { isRecord, prefs, readStored } from "./store.js";
 import { matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
@@ -53,7 +53,7 @@ export function loadCatalogue() {
     });
     const rank = (id) => ranks[id] ?? 0;
     // The Japanese name and its reading are a work's title in every language. The title already says the description in Japanese.
-    const said = (kind, id, base) => (lang() === "ja" ? "" : describe(kind, id, base));
+    const said = (kind, id, base) => (lang() === "ja" ? "" : describeName(kind, id, base));
     const name = (id) => {
         const [en, ja, reading] = cat.crests[id] ?? [id, id, ""];
         return { en, ja, reading, desc: said("crests", id, { en, ja }) };
@@ -63,7 +63,7 @@ export function loadCatalogue() {
         family, chapter, familyOf, no, score, meter, rank, name, count: ranked.length,
         families, chapters,
         familyDesc: (value) => said("families", value.id, value),
-        chapterName: (value) => describe("chapters", value.id, value),
+        chapterName: (value) => describeName("chapters", value.id, value),
         houseDesc: (value) => said("houses", value.ja, value),
     });
 }
@@ -358,7 +358,8 @@ export class Player {
         if (!c || (this.state !== "still" && this.state !== "construction"))
             return false;
         // the lines fade in over the finished crest, and fade out before it is put back
-        const turn = (this.turn = (this.turn ?? 0) + 1);
+        const turn = (this.turn ?? 0) + 1;
+        this.turn = turn;
         this.host.classList.add("guides-fade");
         if (on) {
             if (this.state !== "construction") {
