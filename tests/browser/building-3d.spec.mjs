@@ -128,6 +128,15 @@ test.describe("desktop", () => {
     }
   });
 
+  test("a label behind the building is not drawn", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&lang=en`);
+    const cafe = page.locator(".model-label:not([hidden])", { hasText: "Mon Café" });
+    await page.locator(".model-label", { hasText: "Tower of Complexity" }).waitFor();
+    assert.equal(await cafe.count(), 0, "The café is under the upper floors");
+    await page.getByRole("button", { name: "1F · Floor 1", exact: true }).click();
+    await cafe.waitFor();
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();

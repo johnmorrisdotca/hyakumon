@@ -1,5 +1,5 @@
 // The 3D model: native WebGL, one mesh per layer of each storey. The view (turn, tilt, zoom, move) arrives from the view controls; this draws it.
-import { ACCENT, bounds, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, siteMesh, surface } from "./building-mesh.js";
+import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, siteMesh, surface } from "./building-mesh.js";
 
 export { floorMesh };
 
@@ -24,7 +24,7 @@ interface Entry {
   room?: boolean;
   wing?: boolean;
 }
-interface ModelBuffer { handle: WebGLBuffer | null; count: number }
+interface ModelBuffer { handle: WebGLBuffer | null; count: number; vertices: Float32Array }
 interface Model {
   stages: { solid: ModelBuffer; roof: ModelBuffer; glass: ModelBuffer; bars: ModelBuffer; rooms: ModelBuffer; edge: ModelBuffer }[];
   positions: number[];
@@ -61,7 +61,7 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     const handle = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, handle);
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-    return { handle, count: vertices.length / 6 };
+    return { handle, count: vertices.length / 6, vertices };
   }
 
   function prepare() {
@@ -252,8 +252,13 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
       return entry.tier === 1 ? view.zoom >= 1.2 : view.zoom >= 2;
     });
     const placed: Box[] = [];
-    const ordered = wanted.map((entry) => ({ entry, at: project(entry.point, cam) }))
-      .filter(({ at }) => at[0] > 0 && at[0] < cam.w && at[1] > 0 && at[1] < cam.h)
+    const onStage = wanted.map((entry) => ({ entry, at: project(entry.point, cam) }))
+      .filter(({ at }) => at[0] > 0 && at[0] < cam.w && at[1] > 0 && at[1] < cam.h);
+    const meshes = model!.stages.slice(0, level || floors.length).flatMap((stage, i) => [stage.solid, ...(layers.roof && i + 1 !== level ? [stage.roof] : [])]);
+    const near = 0.3 / Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1)!.z + floors.at(-1)!.height) / 1.6;
+    // Three points across each pill, so that a column or a post in front of the middle does not hide it.
+    const hidden = covered(onStage.flatMap(({ at }) => [-16, 0, 16].map((aside): Point3 => [at[0] + aside, at[1], at[2]])), meshes.map((mesh) => mesh.vertices), (point) => project(point, cam), near);
+    const ordered = onStage.filter((_, i) => !(hidden[i * 3] && hidden[i * 3 + 1] && hidden[i * 3 + 2]))
       .sort((a, b) => a.entry.tier - b.entry.tier || a.at[2] - b.at[2]);
     let used = 0;
     for (const { entry, at } of ordered) {
