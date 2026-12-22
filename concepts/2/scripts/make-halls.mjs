@@ -16,35 +16,26 @@ const updated = previous.TOWER.map(({ id }) => {
 }).sort((a, b) => a.score - b.score);
 const tower = extendTower(updated, crests);
 
-// The hall: the houses the manifest names on a crest (`families`), warrior houses only.
-// Left out, by the name the manifest gives: shrines, the Imperial House, the government, court families, a lineage that is
-// not one warrior house, and a merchant house.
+// The hall: the houses it already shows, in its own order and under its own labels. A house with a package `id` hangs
+// the crests the manifest links to that id (`families[].house`) and no others; a house without one keeps what hangs.
+// Left out of the hall, by the name the manifest gives: shrines, the Imperial House, the government, court families, a
+// lineage that is not one warrior house, and a merchant house.
 const NOT_WARRIOR_HOUSES = ["Sugawara (Tenjin shrines)", "Hachiman shrines", "The Imperial House of Japan", "The Government of Japan", "Tachibana|橘", "Fujiwara", "Ichijo", "Uda Genji", "Sumitomo"];
-const houses = new Map();
 const leftOut = new Map();
 for (const c of crests)
-  for (const h of c.families ?? []) {
-    if (NOT_WARRIOR_HOUSES.includes(h.en) || NOT_WARRIOR_HOUSES.includes(`${h.en}|${h.ja}`)) {
-      leftOut.set(`${h.en}|${h.ja}`, { en: h.en, ja: h.ja });
-      continue;
-    }
-    // names not yet in the hall wait for the package to mark warrior houses; a house in the hall keeps what already hangs
-    const hung = previous.HOUSES.find((x) => (x.note?.ja ?? x.ja) === h.ja);
-    if (!hung) continue;
-    // entries with the same kanji are one house: "Ashikaga" and "Ashikaga (granted)", "Hojo" and "Hojo (Kamakura)"
-    const house = houses.get(h.ja) ?? { en: h.en, ja: h.ja, reading: h.reading, crests: [...hung.crests] };
-    if (!h.en.includes("(") || house.en.includes("(")) house.en = house.en.includes("(") && !h.en.includes("(") ? h.en : house.en.replace(/ \(granted\)$/, "");
-    if (!house.crests.includes(c.id)) house.crests.push(c.id);
-    houses.set(h.ja, house);
-  }
+  for (const h of c.families ?? [])
+    if (NOT_WARRIOR_HOUSES.includes(h.en) || NOT_WARRIOR_HOUSES.includes(`${h.en}|${h.ja}`)) leftOut.set(`${h.en}|${h.ja}`, { en: h.en, ja: h.ja });
 
-// one entry in the manifest is a man, not a house: he hangs under his house's name, and the label names him
-const yamanaka = houses.get("山中鹿介");
-if (yamanaka) Object.assign(yamanaka, { en: "Yamanaka", ja: "山中氏", reading: "やまなかし", note: { en: "Yamanaka Shikanosuke", ja: yamanaka.ja, reading: yamanaka.reading } });
+const houses = previous.HOUSES.map((house) => {
+  if (!house.id) return house;
+  const linked = crests.filter((c) => c.families?.some((h) => h.house === house.id)).map((c) => c.id);
+  if (!linked.length) throw new Error(`The package gives ${house.id} no crest`);
+  return { ...house, crests: [...house.crests.filter((id) => linked.includes(id)), ...linked.filter((id) => !house.crests.includes(id))] };
+});
 
 const golden = previous.GOLDEN ?? [1, 2, 3].flatMap((n) => opening[`golden/${n}`]);
 const oldBays = previous.BAY_HOUSES ?? samuraiBays(previous.HOUSES).map((bay) => [...new Set(bay.map((w) => w.house.ja))]);
-const currentHouses = new Map([...houses.values()].map((house) => [house.ja, house]));
+const currentHouses = new Map(houses.map((house) => [house.ja, house]));
 const oldSizes = new Map(previous.HOUSES.map((house) => [house.ja, house.crests.length]));
 const assigned = new Set();
 const bays = oldBays.map((bay) => {
@@ -79,9 +70,9 @@ for (const [address, id] of Object.entries(oldRooms)) {
   if (!stillThere) aliases[address] = id;
 }
 
-const exports = { TOWER: tower, HOUSES: [...houses.values()], LEFT_OUT: [...leftOut.values()], GOLDEN: golden, BAY_HOUSES: bays, HALL_ALIASES: aliases };
+const exports = { TOWER: tower, HOUSES: houses, LEFT_OUT: [...leftOut.values()], GOLDEN: golden, BAY_HOUSES: bays, HALL_ALIASES: aliases };
 const types = { TOWER: "TowerCrest[]", HOUSES: "House[]", LEFT_OUT: "Name[]", GOLDEN: "string[]", BAY_HOUSES: "string[][]", HALL_ALIASES: "Record<string, string>" };
 writeFileSync(new URL("../../../src/concepts/2/halls.ts", import.meta.url), `// Written by scripts/make-halls.mjs from the package manifest ${version}. Do not edit by hand.\n` +
   'import type { House, Name, TowerCrest } from "./catalogue-data.js";\n' +
   Object.entries(exports).map(([name, value]) => `export const ${name}: ${types[name]} = ${JSON.stringify(value)};\n`).join(""));
-console.log(`${tower.length} tower crests, ${houses.size} houses across ${bays.length} bays, ${golden.length} Golden Room crests`);
+console.log(`${tower.length} tower crests, ${houses.length} houses across ${bays.length} bays, ${golden.length} Golden Room crests`);
