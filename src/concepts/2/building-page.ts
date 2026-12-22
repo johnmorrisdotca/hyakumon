@@ -48,7 +48,7 @@ document.documentElement.classList.add("has-building");
 const sheet = document.createElement("link");
 sheet.rel = "stylesheet";
 sheet.href = "/building.css";
-sheet.addEventListener("load", () => document.documentElement.classList.remove("pending"), { once: true });
+for (const settled of ["load", "error"]) sheet.addEventListener(settled, () => document.documentElement.classList.remove("pending"), { once: true });
 document.head.append(sheet);
 
 const esc = (text: unknown) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
@@ -171,7 +171,7 @@ function detail() {
 }
 
 function modelDrawing() {
-  return `<div class="building-stage"></div><div class="map-pop" hidden></div>
+  return `<div class="building-stage"><p class="building-loading" role="status">${t("building.loading")}</p></div><div class="map-pop" hidden></div>
     <p class="building-no-model" hidden role="status">${t("building.modelUnavailable")}</p>
     <div class="building-model-tools" hidden>
       <div class="building-layers" role="group" aria-label="${esc(t("building.layers"))}">
@@ -186,6 +186,7 @@ function modelDrawing() {
 function updateModelAvailability() {
   if (!canvas) return;
   canvas.hidden = modelAvailable !== true;
+  root.querySelector<HTMLElement>(".building-loading")!.hidden = modelAvailable !== undefined;
   root.querySelector<HTMLElement>(".building-model-tools")!.hidden = modelAvailable !== true;
   root.querySelector<HTMLElement>(".building-no-model")!.hidden = modelAvailable !== false;
 }
@@ -444,15 +445,21 @@ root.addEventListener("change", (event) => {
   selectRoom(event.target.value);
   document.getElementById("map-room")?.focus();
 });
-if (modelView) await import(KAZOKU).catch(() => {});
+const viewer = canvas ? import("./building-model.js").catch(() => null) : null;
+if (modelView) {
+  const controls = import(KAZOKU).catch(() => {});
+  render();
+  await controls;
+}
 render();
 if (canvas) {
   const availability = (available: boolean) => {
     modelAvailable = available;
     updateModelAvailability();
   };
-  import("./building-model.js").then(({ mountModel }) => {
-    model = mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
+  viewer!.then((module) => {
+    if (!module) return availability(false);
+    model = module.mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
     if (!model) return;
     model.layers(layers);
     model.labels(labeller);
@@ -470,4 +477,3 @@ onLang(() => {
   render();
   picker.refresh();
 });
-document.documentElement.classList.remove("pending");

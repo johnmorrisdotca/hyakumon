@@ -43,6 +43,8 @@ html.has-building, .has-building body { height: auto; min-height: 100%; overflow
 .building-layers [aria-pressed=true] { background: #272821; border-color: #272821; color: #fff; }
 .building-layers button:disabled { opacity: 0.45; }
 .building-stage canvas[hidden], .building-model-tools[hidden] { display: none; }
+.building-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 18px; color: #4b4740; font-size: 14px; font-weight: 750; text-align: center; }
+.building-loading[hidden] { display: none; }
 .building-no-model { padding: 0 18px; color: #4b4740; font-size: 14px; }
 .building-drawing { position: relative; }
 .building-plan { display: block; width: 100%; height: auto; max-height: 90vh; background: #e6ebd6; }

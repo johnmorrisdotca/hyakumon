@@ -278,6 +278,7 @@ export default {
   "building.title": "館内図",
   "building.planView": "平面図",
   "building.modelView": "立体模型",
+  "building.loading": "立体模型を読み込んでいます…",
   "building.whole": "建物全体",
   "building.modelHelp": "ドラッグか矢印キーで回せます。マウスの中ボタンか右ボタン、またはCtrl（MacではCommand）を押しながらドラッグすると動かせます。スクロールかピンチで拡大・縮小できます。",
   "building.modelUnavailable": "このブラウザでは立体模型を表示できません。館内は平面図で見られます。",

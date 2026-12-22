@@ -278,6 +278,7 @@ export default {
   "building.title": "Museumsplan",
   "building.planView": "Grundriss",
   "building.modelView": "3D-Modell",
+  "building.loading": "3D-Modell wird geladen …",
   "building.whole": "Ganzes Gebäude",
   "building.modelHelp": "Zum Drehen ziehen oder die Pfeiltasten nutzen. Zum Verschieben die mittlere oder rechte Maustaste oder Strg bzw. Befehlstaste gedrückt halten und ziehen. Zum Zoomen scrollen oder zwei Finger bewegen.",
   "building.modelUnavailable": "Das 3D-Modell ist nicht verfügbar. Nutzen Sie den Grundriss, um das Museum zu erkunden.",

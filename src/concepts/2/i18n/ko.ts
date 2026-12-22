@@ -278,6 +278,7 @@ export default {
   "building.title": "박물관 안내도",
   "building.planView": "평면도",
   "building.modelView": "3D 모형",
+  "building.loading": "3D 모형을 불러오는 중…",
   "building.whole": "건물 전체",
   "building.modelHelp": "드래그하거나 방향 키로 돌리세요. 마우스 가운데 버튼이나 오른쪽 버튼, 또는 Ctrl이나 Command를 누른 채 드래그하면 옮길 수 있어요. 스크롤하거나 두 손가락으로 확대·축소하세요.",
   "building.modelUnavailable": "3D 모형을 표시할 수 없습니다. 평면도로 박물관을 둘러보세요.",

@@ -278,6 +278,7 @@ export default {
   "building.title": "Plano del museo",
   "building.planView": "Plano",
   "building.modelView": "Modelo 3D",
+  "building.loading": "Cargando el modelo 3D…",
   "building.whole": "Edificio completo",
   "building.modelHelp": "Arrastra o usa las flechas para girar. Para mover la vista, mantén pulsado el botón central o el derecho, o Ctrl o Comando, y arrastra. Usa la rueda o pellizca para acercar o alejar.",
   "building.modelUnavailable": "El modelo 3D no está disponible. Explora el museo con el plano.",

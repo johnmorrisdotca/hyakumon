@@ -278,6 +278,7 @@ export default {
   "building.title": "館內導覽圖",
   "building.planView": "平面圖",
   "building.modelView": "3D 模型",
+  "building.loading": "正在載入 3D 模型…",
   "building.whole": "整棟建築",
   "building.modelHelp": "拖曳或按方向鍵旋轉。按住滑鼠中鍵或右鍵，或按住 Ctrl 或 Command 拖曳，可以移動檢視。捲動或用雙指縮放。",
   "building.modelUnavailable": "無法顯示 3D 模型。請使用平面圖參觀博物館。",

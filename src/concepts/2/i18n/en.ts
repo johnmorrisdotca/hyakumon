@@ -279,6 +279,7 @@ export default {
   "building.title": "Museum plan",
   "building.planView": "Floor plan",
   "building.modelView": "3D model",
+  "building.loading": "Loading the 3D model…",
   "building.whole": "Whole building",
   "building.modelHelp": "Drag or use arrow keys to turn. Hold the middle or right button, or Ctrl or Command, and drag to move. Scroll or pinch to zoom.",
   "view.group": "View controls",

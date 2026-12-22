@@ -59,6 +59,21 @@ test.describe("desktop", () => {
     assert.equal(await page.evaluate(() => getSelection().toString()), "");
   });
 
+  test("the model says it is loading until it can draw", async ({ page, baseURL: origin }) => {
+    let arrive;
+    const held = new Promise((done) => { arrive = done; });
+    await page.route("**/building-model.js", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(`${origin}/building?lang=en`);
+    await page.getByRole("link", { name: "3D model" }).click();
+    await page.getByText("Loading the 3D model…").waitFor();
+    arrive();
+    await stage(page).waitFor();
+    await page.getByText("Loading the 3D model…").waitFor({ state: "hidden" });
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();

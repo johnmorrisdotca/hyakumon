@@ -278,6 +278,7 @@ export default {
   "building.title": "Plan du musée",
   "building.planView": "Plan d’étage",
   "building.modelView": "Modèle 3D",
+  "building.loading": "Chargement du modèle 3D…",
   "building.whole": "Bâtiment entier",
   "building.modelHelp": "Faites glisser ou utilisez les flèches pour faire tourner le modèle. Pour le déplacer, faites glisser avec le bouton central ou le bouton droit, ou en maintenant la touche Ctrl ou Commande enfoncée. Zoomez avec la molette ou en pinçant.",
   "building.modelUnavailable": "Le modèle 3D n’est pas disponible. Explorez le musée sur le plan d’étage.",
