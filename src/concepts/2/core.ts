@@ -747,7 +747,8 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
       const found = matcher(query);
       const hits = Object.keys(cat.crests).filter((id) => {
         const [en, ja, reading] = cat.crests[id]!;
-        return found([id, en, ja, reading, cat.family[cat.familyOf[id]!]!.en, cat.name(id).desc], [ja, reading]);
+        const f = cat.family[cat.familyOf[id]!]!;
+        return found([id, en, ja, reading, f.en, cat.name(id).desc, `${pad(f.no)}-${pad(f.crests.indexOf(id) + 1, 2)}`, pad(cat.no(id))], [ja, reading]);
       });
       lead.textContent = t("finder.found", { n: hits.length });
       crestList(hits.slice(0, 90));

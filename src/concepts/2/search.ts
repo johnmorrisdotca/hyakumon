@@ -12,7 +12,7 @@ export function prepareSearch(then?: () => void) {
   return pending.then(() => toKana && then?.());
 }
 
-const fold = (s: string) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-\u30fb\u00b7'\u2019]+/g, "");
+const fold = (s: string) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-\u2013\u30fb\u00b7'\u2019]+/g, "");
 
 /** A test for one crest's strings: `fields` are the strings to look in, `kanaFields` the Japanese ones (name and reading). */
 export function matcher(query: string) {
