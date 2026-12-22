@@ -74,6 +74,60 @@ test.describe("desktop", () => {
     await page.getByText("Loading the 3D model…").waitFor({ state: "hidden" });
   });
 
+  test("the model can be moved to every part of the site and the wheel scrolls the page", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=10&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    const canvas = stage(page);
+    await canvas.scrollIntoViewIfNeeded();
+    const controls = page.locator("kazoku-view-controls");
+    const state = () => controls.evaluate((bar) => bar.state);
+    const before = await page.evaluate(() => scrollY);
+    await canvas.hover();
+    await page.mouse.wheel(0, 200);
+    await page.waitForFunction((y) => scrollY > y, before);
+    assert.equal((await state()).zoom, 1, "A plain wheel does not zoom");
+    await page.getByRole("button", { name: "Move the view", exact: true }).click();
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + 30, box.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 30 + box.width * 0.9, box.y + 30 + box.height * 0.8, { steps: 4 });
+    await page.mouse.up();
+    const moved = await state();
+    assert(moved.panX > box.width * 0.85 && moved.panY > box.height * 0.75, "A plain drag moves the view past half its size");
+    assert.equal(moved.yaw, 0, "Moving does not turn");
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.move(box.x + 30, box.y + 30);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 10, box.y + box.height - 10, { steps: 2 });
+      await page.mouse.up();
+    }
+    assert(await distinct(page, await capture(page)) > 10, "The view cannot be lost");
+  });
+
+  test("a floor's first view holds the whole floor", async ({ page, baseURL: origin }) => {
+    for (const floor of [1, 2, 4, 10]) {
+      await page.goto(`${origin}/building?view=3d&floor=${floor}&lang=en`);
+      await page.locator(".model-label").first().waitFor();
+      const png = await capture(page);
+      const cut = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+        context.drawImage(image, 0, 0);
+        const { data: rgba } = context.getImageData(0, 0, image.width, image.height);
+        let red = 0;
+        for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
+          const i = (y * image.width + x) * 4;
+          if ((x < 3 || y < 3 || x >= image.width - 3 || y >= image.height - 3) && rgba[i] > 150 && rgba[i + 1] < 90 && rgba[i + 2] < 80) red++;
+        }
+        return red;
+      }, png.toString("base64"));
+      assert.equal(cut, 0, `Floor ${floor}'s outline stays inside the stage`);
+    }
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
@@ -98,8 +152,10 @@ test.describe("desktop", () => {
     await desktop.mouse.up();
     const orbit = await capture(desktop);
     assert(!whole.equals(orbit), "Dragging orbits the model");
-    await desktop.mouse.wheel(0, -120);
-    assert(!orbit.equals(await capture(desktop)), "The wheel zooms the model");
+    await desktop.keyboard.down("Control");
+    await desktop.mouse.wheel(0, -40);
+    await desktop.keyboard.up("Control");
+    assert(!orbit.equals(await capture(desktop)), "Ctrl and the wheel zoom the model");
     await desktop.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await desktop.getByRole("button", { name: /back to Fit/ }).click();
     const fitted = await capture(desktop);

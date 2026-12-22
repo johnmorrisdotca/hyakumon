@@ -53,6 +53,7 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
   let entries: Entry[] = [], labeller: Labeller | null = null;
   let view = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
   let layers = { glass: true, roof: true, above: false };
+  let site: Box = world;
   const layer = host.labels;
   const pool: HTMLSpanElement[] = [];
 
@@ -100,7 +101,8 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     const positions = ["point", "paint"].map((name) => gl.getAttribLocation(program, name));
     for (const attribute of positions) gl.enableVertexAttribArray(attribute);
     const uniforms = ["centre", "right", "up", "depth", "shift", "alpha"].map((name) => gl.getUniformLocation(program, name));
-    const site = siteMesh(building);
+    const ground = siteMesh(building);
+    site = ground.site;
     const stages = floors.map((floor) => {
       const { vertices, openCount } = floorMesh(floor, true);
       const { glass, frame: bars } = glassMesh(floor);
@@ -109,7 +111,7 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
         rooms: buffer(roomMesh(floor)), edge: buffer(edgeMesh(floor)),
       };
     });
-    model = { stages, positions, uniforms, ground: buffer(site.opaque), shadow: buffer(site.shadow), pin: buffer(new Float32Array(0)) };
+    model = { stages, positions, uniforms, ground: buffer(ground.opaque), shadow: buffer(ground.shadow), pin: buffer(new Float32Array(0)) };
     availability(true);
     markRoom();
     requestDraw();
@@ -326,6 +328,13 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     const loose = floor ? 1.3 : 1.34;
     size = [Math.max((u - x) * 0.58, (v - y) * 0.20, room ? 13 : 24) * loose, Math.max((v - y) * 0.44, (u - x) * 0.28, room ? 11 : 20) * loose];
     base = { azimuth: -0.43, tilt: floor ? 0.98 : 0.66 };
+    if (floor && !room) {
+      const sx = Math.sin(base.azimuth), sy = Math.cos(base.azimuth), rise = Math.sin(base.tilt), run = Math.cos(base.tilt);
+      for (const [px, py] of floor.outline.flat()) for (const pz of [0, floor.height]) {
+        const dx = px - centre[0], dy = py - centre[1];
+        size = [Math.max(size[0], Math.abs(dx * sy - dy * sx) * 1.06), Math.max(size[1], Math.abs(pz * run - (dx * sx + dy * sy) * rise) * 1.06)];
+      }
+    }
   }
   frameFloor();
   prepare();
@@ -340,6 +349,16 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     view(detail: Partial<ViewState>) {
       view = { yaw: detail.yaw ?? 0, tilt: detail.tilt ?? 0, zoom: detail.zoom ?? 1, panX: detail.panX ?? 0, panY: detail.panY ?? 0 };
       requestDraw();
+    },
+    /** The pan that keeps the middle of the stage over the site, when the view has been moved past it. */
+    held() {
+      if (!canvas.clientWidth || !canvas.clientHeight) return null;
+      const cam = camera(), [x, y, u, v] = site;
+      const [px, py] = unproject(cam.w / 2, cam.h / 2, 0, cam);
+      const cx = Math.min(u, Math.max(x, px)), cy = Math.min(v, Math.max(y, py));
+      if (Math.abs(cx - px) < 0.01 && Math.abs(cy - py) < 0.01) return null;
+      const at = project([cx, cy, 0], cam);
+      return { panX: view.panX - (at[0] - cam.w / 2), panY: view.panY - (at[1] - cam.h / 2) };
     },
     layers(next: Partial<typeof layers>) {
       layers = { ...layers, ...next };

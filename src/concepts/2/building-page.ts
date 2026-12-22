@@ -28,6 +28,7 @@ let level = building.floors.find((floor) => floor.level === Number(params.get("f
 let selected = here && hereFloor?.level === level ? here.id : null;
 let model: ReturnType<typeof mountModel>, modelAvailable: boolean | undefined;
 let lastView: Partial<ViewState> | undefined;
+let moving = false;
 const canvas = modelView ? document.createElement("canvas") : null;
 const labelLayer = modelView ? document.createElement("div") : null;
 const layers = { glass: params.get("glass") !== "0", roof: params.get("roof") !== "0", above: params.get("above") === "1" };
@@ -171,13 +172,14 @@ function detail() {
 }
 
 function modelDrawing() {
-  return `<div class="building-stage"><p class="building-loading" role="status">${t("building.loading")}</p></div><div class="map-pop" hidden></div>
+  return `<div class="building-stage${moving ? " moving" : ""}"><p class="building-loading" role="status">${t("building.loading")}</p></div><div class="map-pop" hidden></div>
     <p class="building-no-model" hidden role="status">${t("building.modelUnavailable")}</p>
     <div class="building-model-tools" hidden>
       <div class="building-layers" role="group" aria-label="${esc(t("building.layers"))}">
         <span>${t("building.layers")}</span>
         ${layerNames.map((name) => `<button type="button" data-layer="${name}" aria-pressed="${layers[name]}"${name === "above" && !level ? " disabled" : ""}>${t(`building.layer.${name}`)}</button>`).join("")}
       </div>
+      <div class="building-layers"><button type="button" data-move aria-pressed="${moving}">${t("view.pan")}</button></div>
       <kazoku-view-controls layout="compact" controls="basic" immersive free-pan zoom-min="0.35" zoom-max="12" tilt-max="60" lang="${lang() === "ja" ? "ja" : "en"}" aria-describedby="building-model-help"></kazoku-view-controls>
       <span id="building-model-help">${t("building.modelHelp")}</span>
     </div>`;
@@ -237,6 +239,10 @@ function render() {
     canvas.setAttribute("aria-describedby", "building-model-help");
     const stage = root.querySelector(".building-stage")!;
     stage.append(canvas, labelLayer);
+    // A plain wheel scrolls the page; with Ctrl, Command, Alt or Shift it is meant for the model.
+    stage.addEventListener("wheel", (event) => {
+      if (event instanceof WheelEvent && !(event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)) event.stopPropagation();
+    }, { capture: true, passive: true });
     updateModelAvailability();
     const bar = root.querySelector<ViewControlsElement>("kazoku-view-controls")!;
     bar.view = canvas;
@@ -249,6 +255,9 @@ function render() {
       bar.setAttribute("autoplay", "");
     }
     if (lastView && bar.set) bar.set(lastView);
+    bar.toggleAttribute("flat", moving);
+    // The model holds the view over the site itself; the bar's own limit, a share of the view, would stop short of it.
+    bar.freePan = 100;
   }
   pop = null;
   popFor = null;
@@ -261,6 +270,8 @@ function viewChanged(event: CustomEvent<ViewChangeDetail>, bar: ViewControlsElem
   const detail = event.detail;
   lastView = { yaw: detail.yaw, tilt: detail.tilt, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
   model?.view(detail);
+  const held = model?.held();
+  if (held) bar.set(held);
   if (["play", "pause", "auto"].includes(detail.reason) || detail.final) {
     const next = detail.turning ? (bar.getAttribute("direction") === "left" ? "left" : "right") : "";
     if (next !== spin) {
@@ -321,6 +332,14 @@ root.addEventListener("click", (event) => {
     }
     render();
     root.querySelector<HTMLButtonElement>(`[data-floor="${level}"]`)?.focus();
+    return;
+  }
+  const move = event.target.closest<HTMLButtonElement>("[data-move]");
+  if (move) {
+    moving = !moving;
+    move.setAttribute("aria-pressed", String(moving));
+    root.querySelector(".building-stage")!.classList.toggle("moving", moving);
+    root.querySelector("kazoku-view-controls")!.toggleAttribute("flat", moving);
     return;
   }
   const toggle = event.target.closest<HTMLButtonElement>("[data-layer]");

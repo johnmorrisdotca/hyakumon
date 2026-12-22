@@ -280,7 +280,7 @@ export default {
   "building.modelView": "立体模型",
   "building.loading": "立体模型を読み込んでいます…",
   "building.whole": "建物全体",
-  "building.modelHelp": "ドラッグか矢印キーで回せます。マウスの中ボタンか右ボタン、またはCtrl（MacではCommand）を押しながらドラッグすると動かせます。スクロールかピンチで拡大・縮小できます。",
+  "building.modelHelp": "ドラッグか矢印キーで回せます。マウスの中ボタンか右ボタン、またはCtrl（MacではCommand）を押しながらドラッグすると動かせます。ピンチ、またはCtrl（MacではCommand）を押しながらのスクロールで拡大・縮小できます。",
   "building.modelUnavailable": "このブラウザでは立体模型を表示できません。館内は平面図で見られます。",
   "building.floors": "階をえらぶ",
   "building.totals": "{n}階建て · 延べ床面積 {area} m²",
@@ -382,5 +382,5 @@ export default {
   "view.slow": "ゆっくり",
   "view.medium": "ふつう",
   "view.fast": "速い",
-  "view.gestures": "回転：ドラッグ。傾き：上下にドラッグ。移動：マウスの中ボタンか右ボタンを押しながらドラッグ、CtrlかCommandを押しながらドラッグ、Spaceを押しながらドラッグ、または2本指。ズーム：ホイール、ピンチ、またはCtrlかCommandを押しながらホイール。キー：矢印で回転、プラスとマイナスでズーム、Homeで全体表示に戻ります。",
+  "view.gestures": "回転：ドラッグ。傾き：上下にドラッグ。移動：マウスの中ボタンか右ボタンを押しながらドラッグ、CtrlかCommandを押しながらドラッグ、Spaceを押しながらドラッグ、または2本指。ズーム：ピンチ、またはCtrlかCommandを押しながらホイール。キー：矢印で回転、プラスとマイナスでズーム、Homeで全体表示に戻ります。",
 } satisfies typeof import("./en.js").default;
