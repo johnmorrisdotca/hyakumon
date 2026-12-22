@@ -20,7 +20,7 @@
   <a class="brand" id="home" href="./" data-title="chrome.toEntrance" title="Back to the entrance"><span lang="ja">百紋</span><span class="visually-hidden" data-t="chrome.toEntrance">Back to the entrance</span></a>
   <div class="room" id="room"></div>
   <span class="spacer"></span>
-  <button class="tool" id="open-book" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></svg><span class="lbl" data-t="chrome.myBook">My book</span><i id="book-n"></i></button>
+  <a class="tool" id="open-book" href="/book"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></svg><span class="lbl" data-t="chrome.myBook">My book</span><i id="book-n"></i></a>
   <button class="tool" id="open-finder" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14"/></svg><span class="lbl" data-t="chrome.directory">Directory</span></button>
   <a class="tool" id="room-plan" href="/building"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v6m2 0v8"/></svg><span class="lbl" data-t="building.title">Museum plan</span></a>
   <a class="tool" id="bar-today" href="/today"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v12h-13zM3.5 8h13M7 2.5v4M13 2.5v4"/></svg><span class="lbl" data-t="today.page">Today</span></a>
@@ -98,13 +98,13 @@
 </main>
 <div class="toast" id="toast" role="status" popover="manual" hidden></div>
 <dialog id="photo"></dialog>
-<dialog id="book"></dialog>
 <dialog id="finder"></dialog>
 <dialog id="page" aria-labelledby="page-title"></dialog>
 <dialog id="signin"></dialog>
 <dialog id="langs"></dialog>
 <script type="module">
   if (/^\/building\/?$/.test(location.pathname)) import("./building-page.js");
+  else if (/^\/book\/?$/.test(location.pathname)) import("./book-page.js");
   else import("./main.js");
 </script>
 </body>

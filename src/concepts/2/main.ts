@@ -1,13 +1,12 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, SHARE_ICON, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, ruby, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink } from "./core.js";
+import { Camera, Player, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, ruby, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink, INKS, PAPERS } from "./core.js";
 import { BAY_HOUSES, GOLDEN, HALL_ALIASES, HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
-import { fillKeptDays } from "./calendar.js";
 import { BRAND, BRAND_READING, crestAt, crestPath, MARKS, searchPath } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
@@ -16,19 +15,6 @@ import type { House, TowerCrest } from "./catalogue-data.js";
 import type { NumberedFamily, Placement } from "./core.js";
 import type { ExhibitKind } from "./building-data.js";
 import type { DoorEdge } from "./walk.js";
-
-const INKS = [
-  { key: "black", color: "#141414" },
-  { key: "red", color: "#d3281d" },
-  { key: "cobalt", color: "#1d47a8" },
-  { key: "grey", color: "#6b6964" },
-];
-const PAPERS = [
-  { key: "white", color: "#fbfaf7" },
-  { key: "cream", color: "#f3ecd9" },
-  { key: "paleGrey", color: "#e7e6e2" },
-  { key: "palePink", color: "#f6e3dc" },
-];
 
 const TOP = -330, FLOOR = 230, MID = (TOP + FLOOR) / 2, FRAME = 300, WORK_Y = -44;
 // each wall: the normal pointing into the room, the direction that is "right" to someone facing it, and the yaw that faces it
@@ -149,9 +135,9 @@ function find(go: string): RoomLink | null {
 
 // ---------- the addresses ----------
 // /gallery/<family>[/<crest>], /tower/<floor>[/<crest>], /samurai/<n>[/<crest>], /golden[/<n>[/<crest>]], /mon/<no>/<id>,
-// and the views /book, /directory, /credits, /works. The entrance is /.
+// and the views /directory, /credits, /works. The entrance is /.
 
-const OVERLAYS = ["book", "directory", "credits", "works"] as const;
+const OVERLAYS = ["directory", "credits", "works"] as const;
 type Overlay = typeof OVERLAYS[number];
 const isOverlay = (name: string | undefined): name is Overlay => OVERLAYS.some((overlay) => overlay === name);
 /** The address of a room, or of a work in it. */
@@ -588,75 +574,10 @@ $("share-crest").addEventListener("click", () => {
 
 // ---------- the crest book ----------
 
-const bookDialog = $("book", "dialog");
-let bookChapter: string | null = null;
-function renderBook() {
-  const kept = book.list().filter((e) => cat.crests[e.id]);
-  const by = (chapterId: string) => kept.filter((e) => cat.family[cat.familyOf[e.id]!]!.chapter === chapterId);
-  if (!bookChapter || (!by(bookChapter).length && kept.length)) bookChapter = cat.chapters.find((c) => by(c.id).length)?.id ?? cat.chapters[0]!.id;
-  const chapter = cat.chapter[bookChapter]!;
-  const mine = by(bookChapter);
-  const families = chapter.families.filter((f) => mine.some((e) => cat.familyOf[e.id] === f.id));
-  const page = !kept.length
-    ? `<div class="book-empty"><p class="blank">${t("book.blank")}</p><p>${t("book.empty")}</p></div>`
-    : !mine.length
-      ? `<div class="book-empty quiet"><p>${t("book.nothing")}</p></div>`
-      : families
-          .map(
-            (f) =>
-              `<section><h4><i>${pad(f.no)}</i><span lang="ja">${ruby(f.ja, f.reading)}</span>${cat.familyDesc(f) ? `<span>${esc(cat.familyDesc(f))}</span>` : ""}</h4>` +
-              mine
-                .filter((e) => cat.familyOf[e.id] === f.id)
-                .map((e) => {
-                  const n = cat.name(e.id);
-                  return `<div class="entry row" role="button" tabindex="0" data-go="${f.id}/${e.id}">${mark(e.id)}<span class="row-ja" lang="ja">${ruby(n.ja, n.reading)}</span><span class="row-en">${esc(n.desc)}${complexity(cat, e.id, { bar: false })}</span><span class="entry-tools"><span class="entry-day" data-kept="${esc(e.at ?? "")}"></span><button type="button" class="entry-poster" data-poster="${e.id}" aria-label="${t("book.poster")}" title="${t("strip.poster")}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15"/><circle cx="11.5" cy="9" r="3.2"/><path d="M5.5 14.5h6"/></svg></button><button type="button" class="entry-poster" data-share="${e.id}" aria-label="${t("share.label")}" title="${t("strip.share")}">${SHARE_ICON}</button></span></div>`;
-                })
-                .join("") +
-              `</section>`,
-          )
-          .join("");
-  bookDialog.innerHTML = `<div class="book">
-    <div class="page left">
-      <header><h2>${t("book.title")}</h2><p>${t("book.mine")}</p><small>${t("book.count", { n: kept.length })}</small></header>
-      <nav aria-label="${t("book.chapters")}">${cat.chapters.map((c) => `<button type="button" data-chapter="${c.id}" aria-pressed="${c.id === bookChapter}"><b>${c.no}</b><span class="nm">${esc(cat.chapterName(c))}</span><i>${by(c.id).length || "·"}</i></button>`).join("")}</nav>
-      <footer>${t("book.saved")}</footer>
-    </div>
-    <div class="page right">
-      <header><h3><b>${chapter.no}</b><span class="nm">${esc(cat.chapterName(chapter))}</span></h3><button type="button" class="book-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
-      <div class="entries">${page}</div>
-    </div>
-  </div>`;
-  fillMarks(bookDialog);
-  fillKeptDays(bookDialog);
-}
+const bookAddress = () => `/book${linkLanguage ? `?lang=${lang()}` : ""}`;
 const syncBookCount = () => ($("book-n").textContent = String(book.list().length || ""));
-bookDialog.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  if (event.target === bookDialog || event.target.closest(".book-close")) return bookDialog.close();
-  const chapter = event.target.closest<HTMLButtonElement>("[data-chapter]");
-  if (chapter?.dataset.chapter) {
-    bookChapter = chapter.dataset.chapter;
-    return renderBook();
-  }
-  const asShare = event.target.closest<HTMLButtonElement>("[data-share]");
-  if (asShare?.dataset.share) return share(asShare.dataset.share);
-  const asPoster = event.target.closest<HTMLButtonElement>("[data-poster]");
-  if (asPoster?.dataset.poster) {
-    bookDialog.close();
-    dropOverlay();
-    return poster.open(asPoster.dataset.poster, { label: "book.backToBook", onBack: openBook });
-  }
-  const entry = event.target.closest<HTMLElement>("[data-go]");
-  if (entry?.dataset.go) {
-    bookDialog.close();
-    goTo(entry.dataset.go);
-  }
-});
-bookDialog.addEventListener("keydown", (event) => event.key === "Enter" && event.target instanceof Element && event.target.closest<HTMLElement>("[data-go]")?.click());
-const openBook = () => openOverlay("book");
-$("open-book").addEventListener("click", openBook);
 let toastTimer = 0;
-/** A quiet word at the top. It is a popover, so it also shows over an open dialog such as the book. */
+/** A quiet word at the top. It is a popover, so it also shows over an open dialog such as the directory. */
 function say(html: string, pulse = false) {
   const toast = $("toast");
   toast.innerHTML = html;
@@ -686,7 +607,6 @@ async function share(id: string) {
 book.on((id, kept) => {
   syncBookCount();
   works.find((w) => w.id === id)?.label.classList.toggle("is-kept", kept);
-  if (bookDialog.open) renderBook();
   say(t(kept ? "strip.keptToast" : "strip.unkeptToast"), kept);
 });
 
@@ -865,9 +785,12 @@ settings.on((name) => {
 
 mountSettings($("open-settings"), $("settings"), settings, { inks: INKS, papers: PAPERS });
 mountSignIn($("open-signin"), $("signin", "dialog"));
-const linkToday = () => ($("bar-today", "a").href = `/today${linkLanguage ? `?lang=${lang()}` : ""}`);
-onLang(linkToday);
-linkToday();
+const linkPages = () => {
+  $("bar-today", "a").href = `/today${linkLanguage ? `?lang=${lang()}` : ""}`;
+  $("open-book", "a").href = bookAddress();
+};
+onLang(linkPages);
+linkPages();
 mountLanguage($("langs", "dialog"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder", "dialog"), cat, {
@@ -878,7 +801,7 @@ const finder = mountFinder($("finder", "dialog"), cat, {
     html: `<i>${r.no}${r.part ? `·${r.part + 1}` : ""}</i><span lang="ja">${ruby(r.family!.ja, r.family!.reading)}</span>${desc(cat.familyDesc(r.family!))}<small class="tag-floor">${t("finder.floor", { floor: places.get(r.key)!.level })}</small>`,
   })),
   onSearch: updateSearchAddress,
-  onGo: (path) => (path === "book" ? openBook() : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
+  onGo: (path) => (path === "book" ? location.assign(bookAddress()) : path === "credits" || path === "works" ? openOverlay(path) : goTo(path)),
   halls: () => [
     { id: "tower", mark: MARKS.tower, name: t("finder.tower"), note: `1F–${Math.ceil(TOWER.length / TOWER_CAPACITY)}F`, tags: rooms.filter((r) => r.kind === "tower").map((r) => ({ go: r.go, key: r.key, html: `<i>${r.no}</i>${t("finder.floor", { floor: r.floor! })}` })) },
     { id: "pavilion", mark: MARKS.golden, name: t("room.golden"), note: `${t("finder.goldenNote")} · ${t("finder.floor", { floor: places.get("golden")!.level })}`, tags: [{ go: "pavilion", key: "golden", html: `<i lang="ja">${MARKS.golden}</i>${t("finder.outside")}` }, ...inner.map((r, i) => ({ go: r.go, key: r.key, html: `<i lang="ja">${MARKS.golden}</i>${t("finder.inside", { n: numeral(i + 1) })}` }))] },
@@ -895,17 +818,13 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-page]")) b.addEven
   if (isOverlay(b.dataset.page)) openOverlay(b.dataset.page);
 });
 
-// ---------- the views that open over a room: the book, the directory and the two pages ----------
+// ---------- the views that open over a room: the directory and the two pages ----------
 // Each has its own address. Opening one pushes it, so Back closes it; a view reached by a link or by Forward is closed the same way,
 // and one that is the first thing in the history is closed by writing the room's address over it, so Back never leaves the site.
 
 let overlay: { name: Overlay; path: string; pushed: boolean } | null = null, bgPath = "/";
-const overlayDialog = { book: bookDialog, directory: $("finder", "dialog"), credits: $("page", "dialog"), works: $("page", "dialog") };
+const overlayDialog = { directory: $("finder", "dialog"), credits: $("page", "dialog"), works: $("page", "dialog") };
 const OPENERS = {
-  book: () => {
-    renderBook();
-    if (!bookDialog.open) bookDialog.showModal();
-  },
   directory: (query: string) => finder.open(room?.key, room?.kind === "gallery" ? room.family!.chapter : room?.kind === "hall" ? "pavilion" : room?.kind, query),
   credits: () => pages.open("credits"),
   works: () => pages.open("works"),
@@ -1174,6 +1093,7 @@ addEventListener("popstate", () => route());
   }
   // an old address, #room/crest or #credits, is taken to its own path
   const old = decodeURIComponent(location.hash.slice(1));
+  if (old === "book" && location.pathname === "/") return location.replace(`/book${location.search}`);
   if (old && location.pathname === "/") {
     const found = find(old);
     setPage(isOverlay(old) ? `/${old}` : found ? pathOf(found.room, found.id) : "/");

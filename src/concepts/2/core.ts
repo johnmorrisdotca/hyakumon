@@ -216,6 +216,19 @@ export function createSettings() {
 
 export type Settings = ReturnType<typeof createSettings>;
 
+export const INKS = [
+  { key: "black", color: "#141414" },
+  { key: "red", color: "#d3281d" },
+  { key: "cobalt", color: "#1d47a8" },
+  { key: "grey", color: "#6b6964" },
+];
+export const PAPERS = [
+  { key: "white", color: "#fbfaf7" },
+  { key: "cream", color: "#f3ecd9" },
+  { key: "paleGrey", color: "#e7e6e2" },
+  { key: "palePink", color: "#f6e3dc" },
+];
+
 // ---------- likes ----------
 // A like is a public bump, for later. A visitor's own likes are kept in this browser. There is no count yet, and none is invented.
 // WHEN THERE IS A BACKEND, these two functions are the only places that change:
@@ -308,6 +321,11 @@ export const book = {
     for (const fn of bookListeners) fn(id, kept);
   },
 };
+
+// A page brought back by Back must not write an old list over what another page has kept or taken out since.
+addEventListener("pageshow", (event) => {
+  if (event.persisted && entries.map((e) => e.id).join() !== ((readStored(BOOK_KEY) as BookEntry[] | undefined) ?? []).map((e) => e.id).join()) location.reload();
+});
 
 const RIBBON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17l-5-4.2-5 4.2z"/></svg>`;
 

@@ -278,12 +278,14 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .row-n i { font-style: normal; font-weight: 700; color: var(--red); }
 
 /* the crest book: a bound book, open at one chapter */
-#book { width: min(980px, 100vw); height: min(680px, 100dvh); overflow: hidden; }
-.book { height: 100%; display: grid; grid-template-columns: 5fr 7fr; }
+html.has-book, .has-book body { height: auto; min-height: 100%; overflow: visible; }
+.has-book body { background: var(--ui-panel); }
+.book-page { width: min(980px, calc(100% - 32px)); margin-inline: auto; padding-block: 24px max(34px, env(safe-area-inset-bottom)); }
+.book { min-height: min(680px, calc(100dvh - 130px)); display: grid; grid-template-columns: 5fr 7fr; border: 1px solid #141414; box-shadow: 10px 10px 0 rgb(20 20 20 / 0.9); }
 .page { background: #fbfaf7; display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
 .page.left { padding: 30px 26px 18px; background: linear-gradient(90deg, #fbfaf7 0, #fbfaf7 92%, #e9e6df 100%); border-right: 1px solid rgb(0 0 0 / 0.25); }
 .page.right { padding: 22px 26px 18px 30px; background: linear-gradient(90deg, #e9e6df 0, #fbfaf7 7%); grid-template-rows: auto 1fr; }
-.page.left h2 { margin: 0; }
+.page.left h1 { margin: 0; }
 .page.left header p { margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
 .page.left header small { display: block; margin-top: 6px; font-size: 11px; color: var(--red); font-weight: 700; letter-spacing: 0.08em; }
 .page.left nav { display: grid; align-content: center; border-top: 3px solid #141414; margin-top: 18px; }
@@ -297,8 +299,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .page.right h3 { flex: 1; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12px; font-weight: 500; }
 .page.right h3 b { font-size: 34px; font-weight: 800; color: var(--red); line-height: 1; }
 .page.right h3 .nm { font-size: 22px; font-weight: 700; }
-.book-close { width: 36px; height: 36px; font-size: 24px; line-height: 1; }
-.entries { overflow-y: auto; padding-right: 4px; }
+.entries { padding-right: 4px; }
 .entries section { padding-top: 12px; }
 .entries h4 { margin: 0 0 2px; display: flex; align-items: baseline; gap: 8px; font-size: 11px; font-weight: 500; color: rgb(20 20 20 / 0.7); }
 .entries h4 i { font-style: normal; font-weight: 700; color: var(--red); }
@@ -322,8 +323,8 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
   .register.board { margin: 0 16px; }
   .wing { grid-template-columns: 1fr; gap: 8px; }
   .wing > header b { font-size: 34px; }
-  #book { width: 100vw; height: 100dvh; }
-  .book { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: hidden; }
+  .book-page { width: 100%; padding-block: 0 env(safe-area-inset-bottom); }
+  .book { min-height: calc(100dvh - 66px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; border: 0; box-shadow: none; }
   .page.left { padding: 16px 16px 8px; grid-template-rows: auto auto; border-right: 0; border-bottom: 1px solid rgb(0 0 0 / 0.25); background: #fbfaf7; }
   .page.left header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .page.left header p, .page.left header small { margin: 0; }
@@ -815,11 +816,11 @@ html.today-document, .today-document body { height: auto; min-height: 100%; over
 .wall-text .packages a { margin-left: 10px; font-size: 12.5px; }
 
 /* ================= one frame, one title and one close button for everything that opens over the page ================= */
-.settings, #finder, .signin, #book, #photo, #info, #langs { border: 1px solid #141414; box-shadow: 10px 10px 0 rgb(20 20 20 / 0.9); }
-.settings h2, .finder-head h2, .finder-head h2 b, .signin h2, .langs h2, .photo h2, .info-head h2, .page.left h2 { font-size: 17px; font-weight: 800; line-height: 1.2; letter-spacing: 0.1em; text-transform: none; }
-.finder-close, .book-close, .photo-close, .langs-close, .info-close, .page-close { width: 40px; height: 40px; font-size: 24px; line-height: 1; }
+.settings, #finder, .signin, #photo, #info, #langs { border: 1px solid #141414; box-shadow: 10px 10px 0 rgb(20 20 20 / 0.9); }
+.settings h2, .finder-head h2, .finder-head h2 b, .signin h2, .langs h2, .photo h2, .info-head h2, .page.left h1 { font-size: 17px; font-weight: 800; line-height: 1.2; letter-spacing: 0.1em; text-transform: none; }
+.finder-close, .photo-close, .langs-close, .info-close, .page-close { width: 40px; height: 40px; font-size: 24px; line-height: 1; }
 .entry.row .row-ja { font-size: 15px; }
-@media (max-width: 720px) { #finder, #book { border: 0; box-shadow: none; } }
+@media (max-width: 720px) { #finder { border: 0; box-shadow: none; } }
 
 /* ================= the header of the pages: the gallery's top bar, laid in the page ================= */
 .site-header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 1px solid var(--ui-line); font-size: 13px; }

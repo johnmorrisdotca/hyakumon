@@ -6,7 +6,7 @@ const pages = [
   { name: "gallery", path: "/gallery/kiri/gosan-no-kiri?lang=en", ready: ".work.is-faced .crest svg", screenshot: true },
   { name: "crest poster", path: "/mon/885/ura-yamabuki?lang=en", ready: ".crest-poster .sun svg", screenshot: true },
   { name: "museum plan", path: "/building?lang=en", ready: ".building-plan", screenshot: true },
-  { name: "crest book", path: "/book?lang=en", ready: "#book[open] .book-empty" },
+  { name: "crest book", path: "/book?lang=en", ready: ".book-page .book-empty" },
   { name: "directory", path: "/directory?lang=en", ready: "#finder[open] .board" },
   { name: "search", path: "/search?q=yamabuki&lang=en", ready: "#finder[open] .crests .row" },
   { name: "today", path: "/today?lang=en", ready: ".today-calendar svg" },
