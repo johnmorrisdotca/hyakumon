@@ -166,7 +166,7 @@ export default {
   "signin.local": "Vorerst bleiben Ihr Wappenbuch und Ihre Likes nur in diesem Browser gespeichert.",
 
   // ---- directory
-  "finder.search": "Suche: Name, Lesung, Romaji",
+  "finder.search": "Suche: Name, Art, Lesung, Romaji",
   "finder.searchLabel": "Wappen suchen",
   "finder.view": "Ansicht",
   "finder.sign": "Tafel",

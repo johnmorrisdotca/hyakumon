@@ -166,7 +166,7 @@ export default {
   "signin.local": "目前，您的纹册与喜欢的家纹只保存在此浏览器中。",
 
   // ---- directory
-  "finder.search": "搜索：名称、读音、罗马字",
+  "finder.search": "搜索：名称、种类、读音、罗马字",
   "finder.searchLabel": "搜索家纹",
   "finder.view": "查看方式",
   "finder.sign": "指示牌",

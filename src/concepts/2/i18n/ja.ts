@@ -166,7 +166,7 @@ export default {
   "signin.local": "いまのところ、紋帳といいねはこのブラウザの中だけに保存されます。",
 
   // ---- directory
-  "finder.search": "名前・読み・ローマ字",
+  "finder.search": "名前・種類・読み・ローマ字",
   "finder.searchLabel": "紋をさがす",
   "finder.view": "表示",
   "finder.sign": "案内板",

@@ -166,7 +166,7 @@ export default {
   "signin.local": "Por ahora, el libro de emblemas y los me gusta se guardan solo en este navegador.",
 
   // ---- directory
-  "finder.search": "Buscar: nombre, lectura, romaji",
+  "finder.search": "Buscar: nombre, tipo, lectura, romaji",
   "finder.searchLabel": "Buscar emblemas",
   "finder.view": "Vista",
   "finder.sign": "Letrero",
