@@ -1,12 +1,12 @@
 // The parts under the gallery: the crest package, the catalogue, settings, likes, the directory and the camera.
 // Everything runs in the browser. Nothing is fetched and no remote image is used: the only requests are
 // module imports of the package's own files from the CDN, so the page also works inside a sandboxed frame.
-import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.19.0/dist/animate.js";
-import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.19.0/dist/load.js";
+import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.20.0/dist/animate.js";
+import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.20.0/dist/load.js";
 import catalogue from "./catalogue.js";
 import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { isRecord, prefs, readStored } from "./store.js";
-import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.19.0/dist/animate.js";
+import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.20.0/dist/animate.js";
 import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
 import type { NameKind } from "./i18n/index.js";
 import { findCrests, matcher, prepareSearch } from "./search.js";
@@ -14,7 +14,7 @@ import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/ruby/index.js";
 
 export { ruby };
-export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.19.0/dist/";
+export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.20.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 export const el = (html: string): HTMLElement => {

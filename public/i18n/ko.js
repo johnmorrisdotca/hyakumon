@@ -266,7 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "언어",
     "building.title": "박물관 안내도",
-    "building.search": "전시실 찾기: 번호, 가문 또는 문장 이름",
+    "building.search": "전시실 찾기: 번호, 계통 또는 문장 이름",
     "building.planView": "평면도",
     "building.modelView": "3D 모형",
     "building.loading": "3D 모형을 불러오는 중…",

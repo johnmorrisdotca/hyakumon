@@ -11,6 +11,7 @@ export interface Family extends Chapter {
   chapter: string;
   reading: string;
   base: string;
+  tags?: string[];
   crests: string[];
 }
 

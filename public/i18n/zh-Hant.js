@@ -266,7 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "語言",
     "building.title": "館內導覽圖",
-    "building.search": "尋找展室：編號、姓氏或家紋名",
+    "building.search": "尋找展室：編號、類別或家紋名",
     "building.planView": "平面圖",
     "building.modelView": "3D 模型",
     "building.loading": "正在載入 3D 模型…",

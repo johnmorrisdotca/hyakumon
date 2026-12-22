@@ -266,7 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "Langue",
     "building.title": "Plan du musée",
-    "building.search": "Trouver une salle : numéro, famille ou blason",
+    "building.search": "Trouver une salle : numéro, famille ou emblème",
     "building.planView": "Plan d’étage",
     "building.modelView": "Modèle 3D",
     "building.loading": "Chargement du modèle 3D…",
@@ -287,7 +287,7 @@ export default {
     "building.coverage": "Collection en chiffres",
     "building.onDisplay": "En exposition",
     "building.waiting": "En attente d’une salle",
-    "building.emptyFamilies": "Familles sans blason pour le moment",
+    "building.emptyFamilies": "Familles sans emblème pour le moment",
     "building.coming": "À venir",
     "building.bookCell": "Livre de 1892 · vue {frame}, {page}, rangée {row}, colonne {col} depuis la droite",
     "building.bookLeft": "page de gauche",
