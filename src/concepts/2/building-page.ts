@@ -5,7 +5,8 @@ import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
 import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
-import { languageButton, mountLanguage } from "./picker.js";
+import { mountPageSignIn, siteHeader } from "./header.js";
+import { mountLanguage } from "./picker.js";
 
 import type { Box, Floor, Point, Room } from "./building-data.js";
 import type { FloorTarget } from "./building-draw.js";
@@ -44,7 +45,10 @@ const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/di
 const root = document.createElement("main");
 root.className = "building-page";
 const languageDialog = document.querySelector<HTMLDialogElement>("#langs")!;
-document.body.replaceChildren(root, languageDialog);
+const header = document.createElement("header");
+header.className = "building-header site-header";
+document.body.replaceChildren(header, root, languageDialog);
+mountPageSignIn();
 document.documentElement.classList.add("has-building");
 const sheet = document.createElement("link");
 sheet.rel = "stylesheet";
@@ -199,10 +203,8 @@ function render() {
     `<button type="button" data-floor="${n}" aria-pressed="${n === level}" aria-label="${n}F · ${esc(t("finder.floor", { floor: n }))}">${n}F</button>`).join("");
   const drawingTitle = floor ? t("finder.floor", { floor: level }) : t("building.whole");
   document.title = `${t("building.title")} · Hyakumon`;
+  header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(translatedPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
   root.innerHTML = `
-    <header class="building-header"><a class="building-brand" href="${translatedPath("/")}"><span lang="ja">百紋</span><span class="visually-hidden">${t("chrome.toEntrance")}</span></a>
-      <a href="${esc(translatedPath(here?.path ? roomAddress(here) : "/directory"))}">${t(here?.path ? "book.backToGallery" : "chrome.directory")}</a>
-      ${languageButton()}</header>
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
     <nav class="building-views" aria-label="${t("building.title")}">
       <a data-view="plan" href="${esc(buildingAddress(false))}"${modelView ? "" : ' aria-current="page"'}>${t("building.planView")}</a>

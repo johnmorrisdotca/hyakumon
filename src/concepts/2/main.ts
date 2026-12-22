@@ -865,6 +865,9 @@ settings.on((name) => {
 
 mountSettings($("open-settings"), $("settings"), settings, { inks: INKS, papers: PAPERS });
 mountSignIn($("open-signin"), $("signin", "dialog"));
+const linkToday = () => ($("bar-today", "a").href = `/today${linkLanguage ? `?lang=${lang()}` : ""}`);
+onLang(linkToday);
+linkToday();
 mountLanguage($("langs", "dialog"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder", "dialog"), cat, {

@@ -3,7 +3,8 @@ import { esc, fillMarks, loadCatalogue, mark, pad, ruby } from "./core.js";
 import { dayPage, longDate } from "./calendar.js";
 import { lang, linkLanguage, onLang, translatePage } from "./i18n/index.js";
 import { crestPath } from "./names.js";
-import { languageButton, mountLanguage } from "./picker.js";
+import { mountPageSignIn, siteHeader } from "./header.js";
+import { mountLanguage } from "./picker.js";
 
 const DAY = 86400000;
 /** The index of the day's crest among `count`: a step co-prime with the count, so every crest comes round once before any repeats. */
@@ -19,9 +20,8 @@ const date = document.querySelector<HTMLTimeElement>(".today-calendar time")!;
 const crest = document.createElement("a");
 crest.className = "today-crest";
 document.querySelector(".today-exhibit")!.append(crest);
-const home = document.querySelector<HTMLAnchorElement>("#today-home")!;
-const directory = document.querySelector<HTMLAnchorElement>("#today-directory")!;
-document.getElementById("today-language")!.innerHTML = languageButton("tool");
+const header = document.querySelector(".site-header")!;
+mountPageSignIn();
 mountLanguage(document.querySelector<HTMLDialogElement>("#langs")!);
 
 let shown: Date;
@@ -32,8 +32,7 @@ async function render() {
   if (!id) return;
   const name = cat.name(id);
   const language = linkLanguage ? `?lang=${lang()}` : "";
-  home.href = `/${language}`;
-  directory.href = `/directory${language}`;
+  header.innerHTML = siteHeader("today");
   crest.href = crestPath(id) + language;
   crest.innerHTML = `${mark(id)}<span class="today-ja" lang="ja">${ruby(name.ja, name.reading)}</span>${name.desc ? `<span class="today-desc">${esc(name.desc)}</span>` : ""}`;
   fillMarks(crest);
