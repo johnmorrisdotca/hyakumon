@@ -30,6 +30,24 @@ test.describe("desktop", () => {
     await cafe.hover();
     await page.locator(".map-pop").waitFor({ state: "visible" });
     assert.match(await page.locator(".map-pop").textContent(), /Mon Café/);
+    const pass = (stay) => page.evaluate((stay) => {
+      const far = document.querySelector(".building-plan a.map-hit");
+      const card = document.querySelector(".map-pop");
+      far.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+      if (stay) return;
+      far.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: card }));
+      card.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse", relatedTarget: far }));
+    }, stay);
+    await pass(false);
+    await page.waitForTimeout(400);
+    assert.match(await page.locator(".map-pop").textContent(), /Mon Café/, "Crossing another room on the way to the card keeps the card");
+    await pass(true);
+    await page.waitForFunction(() => !document.querySelector(".map-pop").textContent.includes("Mon Café"));
+    await cafe.click();
+    assert.match(await page.locator(".map-pop").textContent(), /Mon Café/);
+    await pass(true);
+    await page.waitForTimeout(400);
+    assert.match(await page.locator(".map-pop").textContent(), /Mon Café/, "A clicked room keeps its card while the pointer passes over others");
     await page.keyboard.press("Escape");
     await page.locator(".map-pop").waitFor({ state: "hidden" });
     await cafe.focus();

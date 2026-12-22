@@ -335,7 +335,7 @@ root.addEventListener("click", (event) => {
   const tag = event.target.closest<HTMLElement>('.model-label[data-room]:not([data-room=""])');
   if (tag) {
     if (level && tag.dataset.room !== selected) selectRoom(tag.dataset.room ?? null);
-    if (pointerType === "touch" || pointerType === "pen") showPop(tag);
+    if (pointerType === "touch" || pointerType === "pen") showPop(tag, true);
     return;
   }
   const pin = event.target.closest<SVGElement>("[data-map-room]");
@@ -345,23 +345,32 @@ root.addEventListener("click", (event) => {
   else if (pin.dataset.mapRoom === selected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   else event.preventDefault();
   if (pin.dataset.mapRoom !== selected) selectRoom(pin.dataset.mapRoom ?? null);
-  if (touch) showPop(pin);
+  showPop(pin, true);
+  pinned = !touch;
 });
 
-let pop: HTMLElement | null, popFor: string | null, hideTimer: number | undefined;
+let pop: HTMLElement | null, popFor: string | null, hideTimer: number | undefined, swapTimer: number | undefined, pinned = false;
 let core: Promise<typeof import("./core.js")> | undefined;
 function loadMarks(scope: ParentNode) {
   if (!scope.querySelector(".mark")) return;
   core ??= import("./core.js");
   core.then(({ fillMarks }) => fillMarks(scope)).catch(() => {});
 }
-function showPop(target: HTMLElement | SVGElement) {
-  openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level);
+function showPop(target: HTMLElement | SVGElement, now = false) {
+  openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level, now);
 }
-function openPop(id: string | undefined, box: ModelAnchor, floorLevel: number) {
+// A click pins the card to its room. While another room's card is open, passing over a room waits a moment before taking the card, so the pointer can cross neighbours on its way to the card.
+function openPop(id: string | undefined, box: ModelAnchor, floorLevel: number, now = false) {
   clearTimeout(hideTimer);
+  clearTimeout(swapTimer);
   pop = root.querySelector<HTMLElement>(".map-pop");
   if (!pop || (popFor === id && !pop.hidden)) return;
+  if (!now && pinned) return;
+  if (!now && !pop.hidden) {
+    swapTimer = setTimeout(() => openPop(id, box, floorLevel, true), 250);
+    return;
+  }
+  pinned = false;
   const floor = building.floors[floorLevel - 1];
   if (!floor || !id) return;
   const room = roomsOf(floor).find((item) => item.id === id);
@@ -371,8 +380,8 @@ function openPop(id: string | undefined, box: ModelAnchor, floorLevel: number) {
   popFor = id;
   const host = pop.parentElement!.getBoundingClientRect();
   const left = Math.max(8, Math.min(host.width - pop.offsetWidth - 8, box.left + box.width / 2 - host.left - pop.offsetWidth / 2));
-  const above = box.top - host.top - pop.offsetHeight - 8;
-  const top = above > 56 ? above : Math.min(box.bottom - host.top + 8, host.height - pop.offsetHeight - 8);
+  const above = box.top - host.top - pop.offsetHeight - 2;
+  const top = above > 56 ? above : Math.min(box.bottom - host.top + 2, host.height - pop.offsetHeight - 8);
   pop.style.left = `${left}px`;
   pop.style.top = `${top}px`;
   loadMarks(pop);
@@ -382,30 +391,39 @@ function pickFromModel(id: string, floorLevel: number, box: ModelAnchor) {
 }
 function leaveModel(now?: boolean) {
   clearTimeout(hideTimer);
+  clearTimeout(swapTimer);
+  if (pinned) return;
   hideTimer = setTimeout(hidePop, now ? 0 : 220);
 }
 function hidePop() {
   clearTimeout(hideTimer);
+  clearTimeout(swapTimer);
   if (pop) pop.hidden = true;
   popFor = null;
+  pinned = false;
 }
 const near = (node: EventTarget | null) => node instanceof Element && node.closest(".map-hit, .map-pop, .model-label[data-room]:not([data-room=\"\"])");
 root.addEventListener("pointerover", (event) => {
   if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
   const hit = event.target.closest<SVGElement | HTMLElement>(".map-hit, .model-label[data-room]:not([data-room=\"\"])");
   if (hit) showPop(hit);
-  else if (event.target.closest(".map-pop")) clearTimeout(hideTimer);
+  else if (event.target.closest(".map-pop")) {
+    clearTimeout(hideTimer);
+    clearTimeout(swapTimer);
+  }
 });
 root.addEventListener("pointerout", (event) => {
-  if (event.pointerType !== "mouse" || !near(event.target) || near(event.relatedTarget)) return;
+  if (event.pointerType !== "mouse" || !near(event.target)) return;
+  clearTimeout(swapTimer);
+  if (pinned || near(event.relatedTarget)) return;
   hideTimer = setTimeout(hidePop, 220);
 });
 root.addEventListener("focusin", (event) => {
   const hit = event.target instanceof Element ? event.target.closest<SVGElement>(".map-hit") : null;
-  if (hit) showPop(hit);
+  if (hit && !pinned) showPop(hit, true);
 });
 root.addEventListener("focusout", (event) => {
-  if (near(event.target) && !near(event.relatedTarget)) hidePop();
+  if (near(event.target) && !near(event.relatedTarget) && !pinned) hidePop();
 });
 root.addEventListener("keydown", (event) => {
   if (!(event.target instanceof Element) || !["Enter", " "].includes(event.key)) return;
@@ -413,7 +431,7 @@ root.addEventListener("keydown", (event) => {
   if (!button?.dataset.mapRoom) return;
   event.preventDefault();
   selectRoom(button.dataset.mapRoom);
-  showPop(button);
+  showPop(button, true);
 });
 document.addEventListener("pointerdown", (event) => {
   if (!near(event.target)) hidePop();
