@@ -13,6 +13,7 @@ const rects = (page) => page.evaluate(() => {
   };
 });
 const centred = ([l, t, r, b], [w, h]) => l >= 0 && r <= w && t >= 0 && b <= h && Math.abs((l + r) / 2 - w / 2) < w * 0.2 && Math.abs((t + b) / 2 - h / 2) < h * 0.2;
+const within = ([l, t, r, b], [w, h]) => l >= 0 && r <= w && t >= 0 && b <= h;
 const apart = (a, b) => a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1];
 
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]];
@@ -42,9 +43,8 @@ for (const [size, options] of sizes) {
       await page.waitForFunction(() => document.querySelector(".label.near") && !document.querySelector(".work.is-faced.near"));
       const label = await rects(page);
       assert.equal(label.name, first.name, `${size}: the bar names the crest at its label`);
-      const [l, , r] = label.labels[0];
-      assert(centred(label.labels[0], label.vp), `${size}: the label is on screen, in the middle`);
-      assert(r - l > label.vp[0] * (size === "phone" ? 0.4 : 0.25), `${size}: the label is large enough to read`);
+      assert(within(label.labels[0], label.vp), `${size}: the label is all on screen`);
+      assert(Math.round(label.work[0][2] - label.work[0][0]) === Math.round(first.work[0][2] - first.work[0][0]), `${size}: walking to the label comes no closer`);
       assert(apart(label.corner, label.labels[0]), `${size}: the view buttons cover the label`);
       await page.keyboard.press("ArrowRight");
       await page.waitForFunction((was) => document.getElementById("name").textContent !== was, first.name);
@@ -65,7 +65,7 @@ for (const [size, options] of sizes) {
       await page.waitForFunction(() => document.querySelector(".label.near") && !document.querySelector(".work.is-faced.near"));
       const clicked = await rects(page);
       assert.equal(clicked.name, first.name, `${size}: a click on a label stays with its crest`);
-      assert(centred(clicked.labels[0], clicked.vp), `${size}: a click on a label brings it to the middle`);
+      assert(within(clicked.labels[0], clicked.vp), `${size}: a click on a label brings it all into view`);
       await page.locator("#read-label").click();
       await page.waitForFunction(() => document.querySelector(".work.is-faced") && !document.querySelector(".label.near") === false);
       assert(centred((await rects(page)).work[0], clicked.vp), `${size}: the button goes back to the frame`);

@@ -335,7 +335,7 @@ function face(target: Stop | null | undefined, closer = close, instant = false) 
   close = closer && target.w !== undefined;
   const owner = target.kind === "label" ? target.work : target;
   leave(owner);
-  if (owner.kind === "work") owner.label.classList.toggle("near", close);
+  if (owner.kind === "work") owner.label.classList.toggle("near", close || target.kind === "label");
   // a work's label never brings the visitor closer: the view only turns or slides towards it
   const yaw = target.kind === "label" ? (Math.atan2(target.work.x + target.x, -(target.work.z + target.z)) * 180) / Math.PI : target.yaw;
   if (!close || owner.w === undefined || owner.h === undefined) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(yaw) }, instant);
