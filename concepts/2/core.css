@@ -93,7 +93,7 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
 .chip-soon { border-style: dashed; opacity: 0.8; }
 .chip[aria-pressed="true"] { background: var(--ui-panel-fg); color: var(--ui-panel); border-color: var(--ui-panel-fg); }
 .finder-lead { margin: 0; padding: 4px 22px 10px; font-size: 12px; letter-spacing: 0.06em; opacity: 0.8; }
-.register { overflow-y: auto; padding: 0 22px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 28px; align-content: start; border-top: 1px solid var(--ui-line); }
+.register { overflow-y: auto; padding: 0 22px 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; align-content: start; border-top: 1px solid var(--ui-line); }
 .row { display: grid; grid-template-columns: 34px minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 2px; text-align: left; border-bottom: 1px solid var(--ui-line); }
 .row:hover, .row:focus-visible { background: var(--ui-hover); }
 .mark { width: 34px; height: 34px; filter: var(--ui-mark-filter, none); }
@@ -101,6 +101,8 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
 .row-en { font-size: 12.5px; line-height: 1.3; opacity: 0.85; }
 .row-n { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .register.crests .row-ja { font-size: 15px; white-space: normal; }
+@media (max-width: 900px) { .register { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .register { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
   #finder { width: 100vw; height: 100dvh; border: 0; }
   .finder-head { flex-wrap: wrap; padding: 14px 16px 8px; }
@@ -111,5 +113,5 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
   .finder-links { order: 4; margin-left: auto; }
   .chips { padding: 4px 16px 10px; }
   .finder-lead { padding: 4px 16px 10px; }
-  .register { padding: 0 16px 16px; grid-template-columns: 1fr; }
+  .register { padding: 0 16px 16px; }
 }

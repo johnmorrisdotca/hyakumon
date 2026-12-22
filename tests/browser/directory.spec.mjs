@@ -43,3 +43,18 @@ test("the sign board has three columns when wide, then two, then one, and keys s
   await page.locator("#open-finder").click();
   await page.locator("#finder[open] .row.tag.here").first().waitFor();
 });
+
+test("the sign board, the search results and a wing's list have the same number of columns at every width", async ({ page, baseURL: origin }) => {
+  const columns = (rows) => page.locator(rows).evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().left))).size);
+  for (const [width, expected] of [[1900, 3], [1440, 3], [900, 2], [390, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${origin}/directory?lang=en`);
+    await page.locator('#finder[open] [data-view="sign"]').click();
+    assert.equal(await columns(".wing:first-child .row"), expected, `sign board, ${width} wide`);
+    await page.locator(".finder-search").fill("mitsu");
+    await page.locator("#finder .register.crests").waitFor();
+    assert.equal(await columns("#finder .register .row"), expected, `search, ${width} wide`);
+    await page.locator('[data-view="list"]').click();
+    assert.equal(await columns("#finder .register .row"), expected, `wing list, ${width} wide`);
+  }
+});
