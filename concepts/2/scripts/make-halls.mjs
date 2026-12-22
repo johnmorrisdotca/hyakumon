@@ -28,8 +28,11 @@ for (const c of crests)
       leftOut.set(`${h.en}|${h.ja}`, { en: h.en, ja: h.ja });
       continue;
     }
+    // names not yet in the hall wait for the package to mark warrior houses; a house in the hall keeps what already hangs
+    const hung = previous.HOUSES.find((x) => (x.note?.ja ?? x.ja) === h.ja);
+    if (!hung) continue;
     // entries with the same kanji are one house: "Ashikaga" and "Ashikaga (granted)", "Hojo" and "Hojo (Kamakura)"
-    const house = houses.get(h.ja) ?? { en: h.en, ja: h.ja, reading: h.reading, crests: [] };
+    const house = houses.get(h.ja) ?? { en: h.en, ja: h.ja, reading: h.reading, crests: [...hung.crests] };
     if (!h.en.includes("(") || house.en.includes("(")) house.en = house.en.includes("(") && !h.en.includes("(") ? h.en : house.en.replace(/ \(granted\)$/, "");
     if (!house.crests.includes(c.id)) house.crests.push(c.id);
     houses.set(h.ja, house);
