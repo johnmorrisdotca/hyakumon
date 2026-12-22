@@ -22,8 +22,8 @@ const GROUPS = [
   ["tools", { "kazoku-ui": ["家族", "family", "かぞく"], tane: ["種", "seed", "たね"], "hako-devices": ["箱", "box", "はこ"], kinshu: null, sumilabu: null, "rest-in-pieces": null }],
 ];
 const EXHIBITS = {
-  nanori: { title: "Nanori", word: { ja: "名乗り", reading: "なのり" }, localized: true },
-  "rest-in-pieces": { title: "REST in Pieces", word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
+  nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
+  "rest-in-pieces": { word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
 };
 const NON_NPM = new Set(["itsutsu", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", sumilabu: "https://sumilabu.com" };
