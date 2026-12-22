@@ -4,6 +4,8 @@ The preview pictures (public/og/) are made apart, by concepts/2/scripts/make-og-
 import re, shutil, subprocess, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 src, out = root / "concepts" / "2", root / "public"
+# crests added since the last release get their day as the crest of the day
+subprocess.run(["node", str(root / "scripts" / "make-day-rounds.mjs")], cwd=root, check=True)
 subprocess.run(["pnpm", "typecheck"], cwd=root, check=True)
 subprocess.run(["pnpm", "build"], cwd=root, check=True)
 # a language with a gap in its words, or a string left in the code, stops the release here
