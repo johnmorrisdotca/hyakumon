@@ -1086,6 +1086,7 @@ onLang(() => {
     }
     else if (!$("splash").hidden) {
         showNumber(splashPlayer.id);
+        document.querySelector("#splash .p-no").textContent = t("grid.works", { n: thousands(cat.count) });
         if (!shuffling && $("splash-note").hasChildNodes())
             $("splash-note").innerHTML = noteName(splashPlayer.id);
     }
@@ -1096,7 +1097,7 @@ syncBookCount();
 $("splash-crest-count").textContent = thousands(cat.count);
 $("splash-gallery-count").textContent = thousands(plan.filter((r) => r.kind === "gallery").length);
 $("splash-wing-count").textContent = thousands(cat.chapters.length);
-document.querySelector("#splash .p-no").textContent = `№ 001 — ${Math.max(...Object.keys(cat.crests).map(cat.no))}`;
+document.querySelector("#splash .p-no").textContent = t("grid.works", { n: thousands(cat.count) });
 document.querySelector("#splash .p-title [lang=ja]").innerHTML = ruby(BRAND, BRAND_READING);
 $("enter").addEventListener("click", () => goTo("tomoe"));
 const showPoster = (id) => poster.open(id, { label: "chrome.toEntrance", onBack: () => goHome() });
