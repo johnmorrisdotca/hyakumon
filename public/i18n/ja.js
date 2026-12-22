@@ -48,6 +48,9 @@ export default {
     "splash.tag": "コンパスと定規で、紋が目の前で描かれます。",
     "today.title": "今日の家紋",
     "today.page": "今日",
+    "today.previous": "前の日",
+    "today.next": "次の日",
+    "today.link": "この日のリンク",
     "sky.title": "空にあるもの",
     "sky.credit": "紋ではなく、空の線画です。太陽・月・惑星は wakusei-planets、星の並びは hoshi-stars のものです。",
     "sky.fig.sun": "太陽",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "前の部屋",
     // ---- settings
     "settings.title": "描き方の設定",
+    "settings.reset": "初期設定に戻す",
     "settings.speed": "速さ",
     "settings.speed.slow": "ゆっくり",
     "settings.speed.normal": "ふつう",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "言語",
     "building.title": "館内図",
+    "building.search": "展示室を探す：番号・家名・紋の名前",
     "building.planView": "平面図",
     "building.modelView": "立体模型",
     "building.loading": "立体模型を読み込んでいます…",

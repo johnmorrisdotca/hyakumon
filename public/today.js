@@ -1,15 +1,12 @@
-// The crest of the day: one crest picked by the date, the same for everyone, beside today's calendar page. It changes at midnight, where the visitor is.
-import { esc, fillMarks, loadCatalogue, mark, pad, ruby } from "./core.js";
+// The crest of the day: one crest picked by the date, the same for everyone, beside that day's calendar page. /today changes at midnight, where the
+// visitor is; /today/2026-12-22 stays on its day.
+import { esc, fillMarks, loadCatalogue, mark, ruby } from "./core.js";
 import { dayPage, longDate } from "./calendar.js";
-import { lang, linkLanguage, onLang, translatePage } from "./i18n/index.js";
+import { addDays, DAYS_AHEAD, dayKey, FIRST_DAY, parseDay, pickFor, roundFor } from "./day.js";
+import { lang, linkLanguage, onLang, t, translatePage } from "./i18n/index.js";
 import { crestPath } from "./names.js";
-import { languageButton, mountLanguage } from "./picker.js";
-const DAY = 86400000;
-/** The index of the day's crest among `count`: a step co-prime with the count, so every crest comes round once before any repeats. */
-export const pickFor = (date, count) => {
-    const days = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY);
-    return (((days * 7919 + 13) % count) + count) % count;
-};
+import { mountPageSignIn, siteHeader } from "./header.js";
+import { mountLanguage } from "./picker.js";
 const cat = loadCatalogue();
 const ids = Object.keys(cat.crests).sort((a, b) => cat.no(a) - cat.no(b));
 const page = document.querySelector(".today-page");
@@ -17,28 +14,44 @@ const date = document.querySelector(".today-calendar time");
 const crest = document.createElement("a");
 crest.className = "today-crest";
 document.querySelector(".today-exhibit").append(crest);
-const home = document.querySelector("#today-home");
-const directory = document.querySelector("#today-directory");
-document.getElementById("today-language").innerHTML = languageButton("tool");
+const header = document.querySelector(".site-header");
+mountPageSignIn();
 mountLanguage(document.querySelector("#langs"));
+const named = /^\/today\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+const asked = named === undefined ? null : parseDay(named, new Date());
+if (named !== undefined && !asked)
+    location.replace(`/today${location.search}`);
+const days = document.querySelector(".today-days");
 let shown;
 async function render() {
-    const now = new Date();
-    shown = now;
-    const id = ids[pickFor(now, ids.length)];
+    shown = new Date();
+    const now = asked ?? shown;
+    const upTo = roundFor(now);
+    const turn = ids.filter((each) => cat.no(each) <= upTo);
+    const id = turn[pickFor(now, turn.length)];
     if (!id)
         return;
     const name = cat.name(id);
     const language = linkLanguage ? `?lang=${lang()}` : "";
-    home.href = `/${language}`;
-    directory.href = `/directory${language}`;
+    header.innerHTML = siteHeader("today");
     crest.href = crestPath(id) + language;
     crest.innerHTML = `${mark(id)}<span class="today-ja" lang="ja">${ruby(name.ja, name.reading)}</span>${name.desc ? `<span class="today-desc">${esc(name.desc)}</span>` : ""}`;
     fillMarks(crest);
     date.textContent = longDate(now);
-    date.dateTime = `${now.getFullYear()}-${pad(now.getMonth() + 1, 2)}-${pad(now.getDate(), 2)}`;
+    date.dateTime = dayKey(now);
+    if (asked) {
+        document.querySelector(".today h1").textContent = longDate(now);
+        document.title = `${longDate(now)} · Hyakumon`;
+    }
+    const link = (day, text) => `<a href="/today/${dayKey(day)}${language}">${text}</a>`;
+    days.innerHTML = [
+        dayKey(now) > FIRST_DAY ? link(addDays(now, -1), t("today.previous")) : "",
+        asked ? `<a href="/today${language}">${t("today.page")}</a>` : link(now, t("today.link")),
+        dayKey(now) < dayKey(addDays(shown, DAYS_AHEAD)) ? link(addDays(now, 1), t("today.next")) : "",
+    ].join("");
+    const at = shown;
     const svg = await dayPage(now, 240);
-    if (shown === now && svg)
+    if (shown === at && svg)
         page.innerHTML = svg;
 }
 translatePage();

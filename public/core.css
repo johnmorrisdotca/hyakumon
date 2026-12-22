@@ -32,14 +32,22 @@ rt { font-size: 0.55em; font-weight: 500; letter-spacing: 0; line-height: 1; }
 .bar .room { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .tool { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; }
 .tool .ico { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+/* with no room for the words a tool shows its icon, and keeps its name for a screen reader */
+@media (max-width: 1100px) {
+  .tool { padding: 0 9px; min-width: 36px; justify-content: center; }
+  .tool .ico { display: block; }
+  .tool .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 420px) {
+  .bar, .site-header { gap: 3px; padding-inline: 10px; }
+  .tool { min-width: 33px; padding: 0 6px; }
+}
 .lang-btn { gap: 6px; }
 .lang-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; display: block; }
+.tool.lang-btn svg { display: block; }
 @media (max-width: 720px) {
   .bar { gap: 4px; }
-  .tool { padding: 0 9px; font-size: 12px; min-width: 36px; justify-content: center; }
-  .tool .ico { display: block; }
-  .tool .lbl { display: none; }
-  .tool.lang-btn svg { display: none; }
+  .tool { font-size: 12px; }
 }
 
 /* captions under a drawing */
@@ -71,6 +79,7 @@ dialog::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 0.5)); backdrop-filte
 .signin { width: min(420px, calc(100vw - 32px)); padding: 26px 26px 22px; display: grid; gap: 10px; border: 1px solid var(--ui-line); }
 .signin h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: 0.08em; }
 .signin p { margin: 0; font-size: 14px; line-height: 1.6; }
+.set-reset:disabled { opacity: 0.35; cursor: default; }
 .btn { justify-self: start; margin-top: 8px; min-height: 40px; padding: 0 18px; border: 1px solid currentColor; font-size: 13px; letter-spacing: 0.08em; }
 
 /* the index */

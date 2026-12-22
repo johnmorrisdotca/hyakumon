@@ -5,7 +5,8 @@ import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
 import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
-import { languageButton, mountLanguage } from "./picker.js";
+import { mountPageSignIn, siteHeader } from "./header.js";
+import { mountLanguage } from "./picker.js";
 const params = new URLSearchParams(location.search);
 const exhibits = museumPlan(catalogue, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
 const byId = new Map(exhibits.map((room) => [room.key, room]));
@@ -22,6 +23,8 @@ let selected = here && hereFloor?.level === level ? here.id : null;
 let model, modelAvailable;
 let lastView;
 let moving = false;
+let marked = null, query = "";
+let finder;
 const canvas = modelView ? document.createElement("canvas") : null;
 const labelLayer = modelView ? document.createElement("div") : null;
 const layers = { glass: params.get("glass") !== "0", roof: params.get("roof") !== "0", above: params.get("above") === "1" };
@@ -36,7 +39,10 @@ const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/di
 const root = document.createElement("main");
 root.className = "building-page";
 const languageDialog = document.querySelector("#langs");
-document.body.replaceChildren(root, languageDialog);
+const header = document.createElement("header");
+header.className = "building-header site-header";
+document.body.replaceChildren(header, root, languageDialog);
+mountPageSignIn();
 document.documentElement.classList.add("has-building");
 const sheet = document.createElement("link");
 sheet.rel = "stylesheet";
@@ -200,10 +206,8 @@ function render() {
     const options = building.floors.map(({ level: n }) => `<button type="button" data-floor="${n}" aria-pressed="${n === level}" aria-label="${n}F · ${esc(t("finder.floor", { floor: n }))}">${n}F</button>`).join("");
     const drawingTitle = floor ? t("finder.floor", { floor: level }) : t("building.whole");
     document.title = `${t("building.title")} · Hyakumon`;
+    header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(translatedPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
     root.innerHTML = `
-    <header class="building-header"><a class="building-brand" href="${translatedPath("/")}"><span lang="ja">百紋</span><span class="visually-hidden">${t("chrome.toEntrance")}</span></a>
-      <a href="${esc(translatedPath(here?.path ? roomAddress(here) : "/directory"))}">${t(here?.path ? "book.backToGallery" : "chrome.directory")}</a>
-      ${languageButton()}</header>
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
     <nav class="building-views" aria-label="${t("building.title")}">
       <a data-view="plan" href="${esc(buildingAddress(false))}"${modelView ? "" : ' aria-current="page"'}>${t("building.planView")}</a>
@@ -211,11 +215,15 @@ function render() {
     </nav>
     <nav class="building-floors${modelView ? " building-model-floors" : ""}" aria-label="${t("building.floors")}">
       ${modelView ? `<button type="button" data-floor="0" aria-pressed="${level === 0}">${t("building.whole")}</button>` : ""}${options}</nav>
+    <div class="building-search">
+      <input type="search" class="finder-search" autocomplete="off" value="${esc(query)}" placeholder="${esc(t("building.search"))}" aria-label="${esc(t("building.search"))}" />
+      <div class="building-hits" aria-live="polite"></div>
+    </div>
     <div class="building-grid">
       <section class="building-drawing" aria-labelledby="building-drawing-title">
         <div class="building-drawing-head"><h2 id="building-drawing-title">${drawingTitle}</h2>${floor ? `<span>${t("building.elevation", { z: number(floor.z) })}</span>` : ""}</div>
         ${modelView ? modelDrawing() : `<div class="building-plan-scroll">${floorDrawing(floor ?? building.floors[0])}</div><div class="map-pop" hidden></div>
-        <div class="building-legend"><span><i class="legend-gallery"></i>${t("chrome.gallery")}</span><span><i class="legend-reserve"></i>${t("building.reserve")}</span><span><i class="legend-facility"></i>${t("building.facilities")}</span><span><i class="legend-core"></i>${t("building.cores")}</span><span><i class="legend-garden"></i>${t("building.garden")}</span><span><i class="legend-exit"></i>${t("building.exit")}</span><span><i class="legend-main"></i>${t("building.vestibule")}</span><span><i class="building-dot"></i>${t("finder.here")}</span></div>`}
+        <div class="building-legend">${legend()}</div>`}
       </section>
       <aside class="building-side${modelView ? " building-model-side" : ""}">
         ${floor ? `<div class="building-detail">${detail()}</div>` : ""}
@@ -265,8 +273,125 @@ function render() {
     }
     pop = null;
     popFor = null;
+    markPlan();
+    drawHits();
     loadMarks(root.querySelector(".building-detail") ?? root);
 }
+// The legend's entries are buttons: each lights up everything of its kind on the plan and dims the rest.
+const LEGEND = [
+    ["gallery", "legend-gallery", "chrome.gallery"], ["reserve", "legend-reserve", "building.reserve"], ["facility", "legend-facility", "building.facilities"],
+    ["core", "legend-core", "building.cores"], ["garden", "legend-garden", "building.garden"], ["exit", "legend-exit", "building.exit"],
+    ["main", "legend-main", "building.vestibule"], ["here", "building-dot", "finder.here"],
+];
+const legend = () => LEGEND.filter(([kind]) => kind !== "here" || here).map(([kind, swatch, words]) => `<button type="button" data-legend="${kind}" aria-pressed="${kind === marked}"><i class="${swatch}" aria-hidden="true"></i>${t(words)}</button>`).join("");
+function markPlan() {
+    const svg = root.querySelector(".building-plan");
+    if (!svg)
+        return;
+    svg.querySelector(".map-marking")?.remove();
+    if (!marked)
+        return;
+    const floor = building.floors[level - 1];
+    const rooms = (test) => roomsOf(floor).filter((room) => test(room)).map((room) => `<polygon points="${poly(room.polygon)}"/>`);
+    const around = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.6"/>`;
+    const shapes = {
+        gallery: () => rooms((room) => room.path),
+        reserve: () => rooms((room) => room.kind === "reserve"),
+        facility: () => rooms((room) => FACILITIES.includes(room.kind) && room.kind !== "vestibule" && room.kind !== "entrance"),
+        core: () => rooms((room) => room.kind === "stair" || room.kind === "lift"),
+        garden: () => rooms((room) => room.kind === "garden" || room.kind === "court"),
+        exit: () => [...svg.querySelectorAll(".map-exit rect")].map((sign) => around(Number(sign.getAttribute("x")) - 0.6, Number(sign.getAttribute("y")) - 0.6, 3.6, 3.6)),
+        main: () => [...rooms((room) => room.kind === "vestibule" || room.kind === "entrance"), ...floor.doors.filter((door) => door.kind === "entry").map((door) => around(door.at[0] - 2, door.at[1], 4, 7))],
+        here: () => (svg.querySelector(".map-here circle") ? [...svg.querySelectorAll(".map-here .ring")].map((ring) => around(Number(ring.getAttribute("cx")) - 3, Number(ring.getAttribute("cy")) - 3, 6, 6)) : []),
+    };
+    const holes = shapes[marked]().join("");
+    const [x, y, width, height] = svg.getAttribute("viewBox").split(" ");
+    const whole = `x="${x}" y="${y}" width="${width}" height="${height}"`;
+    svg.insertAdjacentHTML("beforeend", `<g class="map-marking" aria-hidden="true"><mask id="map-mask"><rect ${whole} fill="#fff"/><g fill="#000">${holes}</g></mask><rect class="map-dim" ${whole} mask="url(#map-mask)"/><g class="map-lit">${holes}</g></g>`);
+}
+function showLegend(kind) {
+    marked = kind === marked ? null : kind;
+    if (marked === "here" && hereFloor && hereFloor.level !== level) {
+        goToFloor(hereFloor.level);
+        render();
+    }
+    else {
+        for (const button of root.querySelectorAll("[data-legend]"))
+            button.setAttribute("aria-pressed", String(button.dataset.legend === marked));
+        markPlan();
+    }
+    root.querySelector(`[data-legend="${kind}"]`)?.focus({ preventScroll: true });
+    if (marked === "here")
+        root.querySelector(".map-here")?.scrollIntoView({ block: "center", inline: "center" });
+}
+function goToFloor(floor) {
+    level = floor;
+    selected = here && hereFloor?.level === level ? here.id : null;
+    if (modelView) {
+        history.replaceState(null, "", buildingAddress(true));
+        showRoom();
+    }
+    else {
+        const url = new URL(location.href);
+        url.searchParams.set("floor", String(level));
+        history.replaceState(null, "", url);
+    }
+}
+function drawHits() {
+    const list = root.querySelector(".building-hits");
+    if (!query || !finder) {
+        list.innerHTML = "";
+        return;
+    }
+    const hits = finder.planHits(exhibits, query);
+    list.innerHTML = hits.length
+        ? hits.map((hit) => {
+            const floor = building.floors.find((each) => each.rooms.some((room) => room.id === hit.room));
+            const room = floor.rooms.find((each) => each.id === hit.room);
+            const crest = hit.crest ? ` · ${catalogue.crests[hit.crest][1]}` : "";
+            return `<button type="button" data-hit="${room.id}">${esc(placeName(room))}${esc(crest)} <small>${floor.level}F</small></button>`;
+        }).join("")
+        : `<span>${t("finder.found", { n: 0 })}</span>`;
+}
+async function search() {
+    finder ??= await import("./plan-search.js");
+    drawHits();
+    await finder.prepareSearch(drawHits);
+}
+/** Goes to a room a search found: its floor, the room lit, and its card. */
+function findRoom(id) {
+    const floor = building.floors.find((each) => each.rooms.some((room) => room.id === id));
+    if (!floor)
+        return;
+    marked = null;
+    if (floor.level !== level) {
+        goToFloor(floor.level);
+        render();
+    }
+    for (const button of root.querySelectorAll("[data-legend]"))
+        button.setAttribute("aria-pressed", "false");
+    markPlan();
+    selectRoom(id);
+    const room = root.querySelector(`[data-map-room="${id}"]`);
+    if (!room)
+        return;
+    room.scrollIntoView({ block: "center", inline: "center" });
+    showPop(room, true);
+    pinned = true;
+}
+root.addEventListener("input", (event) => {
+    if (!(event.target instanceof HTMLInputElement) || event.target.type !== "search")
+        return;
+    query = event.target.value.trim();
+    search();
+});
+root.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement) || event.target.type !== "search")
+        return;
+    const first = root.querySelector("[data-hit]");
+    if (first)
+        findRoom(first.dataset.hit);
+});
 const VIEW_WORDS = ["group", "angle", "tilt", "roll", "tumble", "axis", "autoTurn", "front", "zoom", "zoomOut", "zoomIn", "fit", "centre", "pan", "panLeft", "panRight", "panUp", "panDown", "zoomLevel", "zoomReset", "more", "speed", "seconds", "minutes", "turnEvery", "secondsLong", "minutesLong", "secondLong", "minuteLong", "direction", "turnLeft", "turnRight", "slow", "medium", "fast", "gestures"];
 function viewChanged(event, bar) {
     const detail = event.detail;
@@ -324,19 +449,15 @@ root.addEventListener("click", (event) => {
     if (!(event.target instanceof Element))
         return;
     const pointerType = event instanceof PointerEvent ? event.pointerType : "";
+    const entry = event.target.closest("[data-legend]");
+    if (entry?.dataset.legend)
+        return showLegend(entry.dataset.legend);
+    const hit = event.target.closest("[data-hit]");
+    if (hit?.dataset.hit)
+        return findRoom(hit.dataset.hit);
     const tab = event.target.closest("[data-floor]");
     if (tab) {
-        level = Number(tab.dataset.floor);
-        selected = here && hereFloor?.level === level ? here.id : null;
-        if (modelView) {
-            history.replaceState(null, "", buildingAddress(true));
-            showRoom();
-        }
-        else {
-            const url = new URL(location.href);
-            url.searchParams.set("floor", String(level));
-            history.replaceState(null, "", url);
-        }
+        goToFloor(Number(tab.dataset.floor));
         render();
         root.querySelector(`[data-floor="${level}"]`)?.focus();
         return;

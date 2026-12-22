@@ -48,6 +48,9 @@ export default {
     "splash.tag": "Cent emblèmes, chacun tracé sous vos yeux au compas et à la règle.",
     "today.title": "L’emblème du jour",
     "today.page": "Aujourd’hui",
+    "today.previous": "Jour précédent",
+    "today.next": "Jour suivant",
+    "today.link": "Lien vers ce jour",
     "sky.title": "Dans le ciel",
     "sky.credit": "Dessins au trait du ciel, et non de l’emblème : le Soleil, la Lune et les planètes viennent de wakusei-planets, les figures d’étoiles de hoshi-stars.",
     "sky.fig.sun": "Le Soleil",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "Salle précédente",
     // ---- settings
     "settings.title": "Réglages du tracé",
+    "settings.reset": "Réinitialiser",
     "settings.speed": "Vitesse",
     "settings.speed.slow": "Lente",
     "settings.speed.normal": "Normale",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "Langue",
     "building.title": "Plan du musée",
+    "building.search": "Trouver une salle : numéro, famille ou blason",
     "building.planView": "Plan d’étage",
     "building.modelView": "Modèle 3D",
     "building.loading": "Chargement du modèle 3D…",

@@ -49,6 +49,9 @@ export default {
     "splash.tag": "A hundred crests, each drawn before your eyes with compass and ruler.",
     "today.title": "Crest of the day",
     "today.page": "Today",
+    "today.previous": "Previous day",
+    "today.next": "Next day",
+    "today.link": "Link to this day",
     "sky.title": "In the sky",
     "sky.credit": "Line drawings of the sky, not of the crest: the Sun, Moon and planets from wakusei-planets, the star figures from hoshi-stars.",
     "sky.fig.sun": "The Sun",
@@ -117,6 +120,7 @@ export default {
     "door.previous": "Previous room",
     // ---- settings
     "settings.title": "How crests draw",
+    "settings.reset": "Reset settings",
     "settings.speed": "Speed",
     "settings.speed.slow": "Slow",
     "settings.speed.normal": "Normal",
@@ -263,6 +267,7 @@ export default {
     // ---- the language chooser
     "lang.title": "Language",
     "building.title": "Museum plan",
+    "building.search": "Find a gallery: number, family or crest",
     "building.planView": "Floor plan",
     "building.modelView": "3D model",
     "building.loading": "Loading the 3D model…",

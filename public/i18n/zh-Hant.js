@@ -48,6 +48,9 @@ export default {
     "splash.tag": "一百枚家紋，在您眼前以圓規與直尺逐一繪成。",
     "today.title": "今日家紋",
     "today.page": "今天",
+    "today.previous": "前一天",
+    "today.next": "後一天",
+    "today.link": "此日連結",
     "sky.title": "天上的星體",
     "sky.credit": "這是天空的線描，不是家紋：太陽、月亮和行星來自 wakusei-planets，星象圖形來自 hoshi-stars。",
     "sky.fig.sun": "太陽",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "上一間展廳",
     // ---- settings
     "settings.title": "家紋的繪製方式",
+    "settings.reset": "恢復預設設定",
     "settings.speed": "速度",
     "settings.speed.slow": "慢",
     "settings.speed.normal": "正常",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "語言",
     "building.title": "館內導覽圖",
+    "building.search": "尋找展室：編號、姓氏或家紋名",
     "building.planView": "平面圖",
     "building.modelView": "3D 模型",
     "building.loading": "正在載入 3D 模型…",

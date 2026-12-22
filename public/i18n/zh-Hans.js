@@ -48,6 +48,9 @@ export default {
     "splash.tag": "一百枚家纹，在您眼前以圆规与直尺逐一绘成。",
     "today.title": "今日家纹",
     "today.page": "今天",
+    "today.previous": "前一天",
+    "today.next": "后一天",
+    "today.link": "此日链接",
     "sky.title": "天上的星体",
     "sky.credit": "这是天空的线描，不是家纹：太阳、月亮和行星来自 wakusei-planets，星象图形来自 hoshi-stars。",
     "sky.fig.sun": "太阳",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "上一间展厅",
     // ---- settings
     "settings.title": "家纹的绘制方式",
+    "settings.reset": "恢复默认设置",
     "settings.speed": "速度",
     "settings.speed.slow": "慢",
     "settings.speed.normal": "正常",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "语言",
     "building.title": "馆内导览图",
+    "building.search": "查找展室：编号、姓氏或家纹名",
     "building.planView": "平面图",
     "building.modelView": "3D 模型",
     "building.loading": "正在加载 3D 模型…",

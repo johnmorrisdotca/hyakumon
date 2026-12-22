@@ -31,6 +31,8 @@
   <span class="spacer"></span>
   <button class="tool" id="open-book" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></svg><span class="lbl" data-t="chrome.myBook">My book</span><i id="book-n"></i></button>
   <button class="tool" id="open-finder" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14"/></svg><span class="lbl" data-t="chrome.directory">Directory</span></button>
+  <a class="tool" id="room-plan" href="/building"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v6m2 0v8"/></svg><span class="lbl" data-t="building.title">Museum plan</span></a>
+  <a class="tool" id="bar-today" href="/today"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v12h-13zM3.5 8h13M7 2.5v4M13 2.5v4"/></svg><span class="lbl" data-t="today.page">Today</span></a>
   <button class="tool" id="open-settings" type="button" aria-haspopup="true"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><span class="lbl" data-t="chrome.settings">Settings</span></button>
   <button class="tool" id="open-signin" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/></svg><span class="lbl" data-t="chrome.signIn">Sign in</span></button>
   <button class="tool lang-btn" type="button" data-lang-button aria-label="EN · Language" title="Language"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3.4 4.6 3.4 7.2s-1 5-3.4 7.2c-2.4-2.2-3.4-4.6-3.4-7.2s1-5 3.4-7.2z"/></svg><span>EN</span></button>
@@ -39,7 +41,6 @@
 
 <!-- two small view controls, out of the way: the whole room as tiles, and this work full screen -->
 <div class="corner" id="corner" hidden>
-  <a id="room-plan" href="/building" data-title="building.title" title="Museum plan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v6m2 0v8"/></svg><span class="visually-hidden" data-t="building.title">Museum plan</span></a>
   <button type="button" id="open-grid" data-label="corner.grid" data-key="G" aria-label="See every crest in this room" title="See every crest in this room (G)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></svg></button>
   <button type="button" id="open-focus" data-label="corner.focus" data-key="." aria-label="Focus mode" title="Focus mode (.)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.6"/></svg></button>
   <button type="button" id="open-big" data-label="corner.full" data-key="F" aria-label="This crest, full screen" title="This crest, full screen (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>

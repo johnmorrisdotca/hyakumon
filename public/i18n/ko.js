@@ -48,6 +48,9 @@ export default {
     "splash.tag": "백 개의 문장을 컴퍼스와 자로 눈앞에서 하나씩 그려 보입니다.",
     "today.title": "오늘의 문장",
     "today.page": "오늘",
+    "today.previous": "이전 날",
+    "today.next": "다음 날",
+    "today.link": "이 날의 링크",
     "sky.title": "하늘에서",
     "sky.credit": "문장이 아니라 하늘을 선으로 그린 그림입니다. 해·달·행성은 wakusei-planets, 별자리 도형은 hoshi-stars의 것입니다.",
     "sky.fig.sun": "태양",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "이전 방",
     // ---- settings
     "settings.title": "그리기 설정",
+    "settings.reset": "기본값으로 되돌리기",
     "settings.speed": "속도",
     "settings.speed.slow": "느리게",
     "settings.speed.normal": "보통",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "언어",
     "building.title": "박물관 안내도",
+    "building.search": "전시실 찾기: 번호, 가문 또는 문장 이름",
     "building.planView": "평면도",
     "building.modelView": "3D 모형",
     "building.loading": "3D 모형을 불러오는 중…",

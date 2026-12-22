@@ -48,6 +48,9 @@ export default {
     "splash.tag": "Cien emblemas, cada uno dibujado ante sus ojos con compás y regla.",
     "today.title": "Emblema del día",
     "today.page": "Hoy",
+    "today.previous": "Día anterior",
+    "today.next": "Día siguiente",
+    "today.link": "Enlace a este día",
     "sky.title": "En el cielo",
     "sky.credit": "Dibujos de líneas del cielo, no del emblema: el Sol, la Luna y los planetas de wakusei-planets, las figuras de estrellas de hoshi-stars.",
     "sky.fig.sun": "El Sol",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "Sala anterior",
     // ---- settings
     "settings.title": "Cómo se dibujan los emblemas",
+    "settings.reset": "Restablecer",
     "settings.speed": "Velocidad",
     "settings.speed.slow": "Lenta",
     "settings.speed.normal": "Normal",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "Idioma",
     "building.title": "Plano del museo",
+    "building.search": "Buscar una sala: número, familia o emblema",
     "building.planView": "Plano",
     "building.modelView": "Modelo 3D",
     "building.loading": "Cargando el modelo 3D…",

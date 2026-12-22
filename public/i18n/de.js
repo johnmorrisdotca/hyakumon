@@ -48,6 +48,9 @@ export default {
     "splash.tag": "Hundert Wappen, jedes vor Ihren Augen mit Zirkel und Lineal gezeichnet.",
     "today.title": "Wappen des Tages",
     "today.page": "Heute",
+    "today.previous": "Vorheriger Tag",
+    "today.next": "Nächster Tag",
+    "today.link": "Link zu diesem Tag",
     "sky.title": "Am Himmel",
     "sky.credit": "Strichzeichnungen des Himmels, nicht des Wappens: Sonne, Mond und Planeten von wakusei-planets, die Sternfiguren von hoshi-stars.",
     "sky.fig.sun": "Die Sonne",
@@ -116,6 +119,7 @@ export default {
     "door.previous": "Vorheriger Raum",
     // ---- settings
     "settings.title": "So wird gezeichnet",
+    "settings.reset": "Zurücksetzen",
     "settings.speed": "Tempo",
     "settings.speed.slow": "Langsam",
     "settings.speed.normal": "Normal",
@@ -262,6 +266,7 @@ export default {
     // ---- the language chooser
     "lang.title": "Sprache",
     "building.title": "Museumsplan",
+    "building.search": "Raum suchen: Nummer, Familie oder Wappen",
     "building.planView": "Grundriss",
     "building.modelView": "3D-Modell",
     "building.loading": "3D-Modell wird geladen …",

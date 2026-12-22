@@ -187,6 +187,21 @@ export function createSettings() {
             for (const fn of listeners)
                 fn(name, value);
         },
+        isDefault() {
+            const values = this.get();
+            return Object.entries(DEFAULTS).every(([name, value]) => values[name] === (name === "captions" ? captionMode("auto") : value));
+        },
+        reset() {
+            const before = this.get();
+            for (const name of Object.keys(chosen))
+                delete chosen[name];
+            prefs.set("settings", {});
+            const after = this.get();
+            for (const name of Object.keys(DEFAULTS))
+                if (before[name] !== after[name])
+                    for (const fn of listeners)
+                        fn(name, after[name]);
+        },
         on: (fn) => listeners.add(fn),
     };
 }
@@ -318,7 +333,7 @@ const lastBeforeRubOut = (c) => {
 };
 // with `fill` off ("Outline only" in the settings) every shape is drawn as its outline
 const constructionSvg = (c, s) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false, fill: s.fill });
-const finishedSvg = (c, s) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
+const finishedSvg = (c, s) => (s.finish === "construction" && s.guides && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
 /** How long the construction lines take to fade in or out when they are shown or hidden, in milliseconds (the same in core.css). */
 const GUIDE_TOGGLE_MS = 900;
 /** How long the wait before a drawing begins is, in milliseconds. */
@@ -428,10 +443,12 @@ export class Player {
             return;
         this.skip = null;
         this.host.classList.remove("anticipate");
-        const source = { ...c, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
+        // with the guide lines hidden, only the steps that put ink on the paper are played and counted
+        const steps = s.guides ? c.steps : c.steps.filter((step) => !["centres", "guide", "mark", "fade"].includes(step.op));
+        const source = { ...c, steps, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
         const times = stepTimes(source);
         // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
-        const keep = s.finish === "construction" && lastBeforeRubOut(source) < source.steps.length - 1;
+        const keep = s.finish === "construction" && s.guides && lastBeforeRubOut(source) < source.steps.length - 1;
         const total = (keep ? times[lastBeforeRubOut(source) + 1] : undefined) ?? durationOf(source);
         this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
         this.state = "playing";
@@ -523,6 +540,18 @@ export const fillMarks = (root) => {
     for (const node of root.querySelectorAll(".mark:not(.ready)"))
         watcher ? watcher.observe(node) : fill(node);
 };
+// ---------- searching ----------
+/** The crests a search finds: by name, reading, romaji, gallery and wing, and by whatever the package knows about them. */
+export function crestHits(cat, query) {
+    const found = matcher(query);
+    const known = new Set(findCrests?.({ text: query }).map((crest) => crest.id));
+    return Object.keys(cat.crests).filter((id) => {
+        const [en, ja, reading] = cat.crests[id];
+        const f = cat.family[cat.familyOf[id]];
+        const c = cat.chapter[f.chapter];
+        return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc, `${pad(f.no)}-${pad(f.crests.indexOf(id) + 1, 2)}`, pad(cat.no(id))], [ja, reading, f.ja, f.reading, c.ja]);
+    });
+}
 export function mountSettings(button, panel, settings, { inks, papers }) {
     const rows = [
         ["speed", [[0.5, "slow"], [1, "normal"], [2, "fast"]]],
@@ -550,10 +579,12 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
                     .map(([name, list, area]) => `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg swatches" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
                     list.map((o, i) => `<button type="button" role="radio" data-value="${i}" title="${swatch(area, o.key)}" aria-label="${swatch(area, o.key)}" style="--swatch:${o.color}"></button>`).join("") +
                     `</div></div>`)
-                    .join("");
+                    .join("") +
+                `<button type="button" class="btn set-reset">${t("settings.reset")}</button>`;
         sync();
     };
     const sync = () => {
+        panel.querySelector(".set-reset").disabled = settings.isDefault();
         for (const group of panel.querySelectorAll(".seg")) {
             const name = group.dataset.name;
             if (!isSetting(name))
@@ -562,9 +593,17 @@ export function mountSettings(button, panel, settings, { inks, papers }) {
                 const value = JSON.parse(b.dataset.value ?? "null");
                 b.setAttribute("aria-checked", String(value === settings.get()[name]));
             }
+            // with no guide lines there is only one finished crest to choose
+            if (name === "finish")
+                group.parentElement.hidden = !settings.get().guides;
         }
     };
     panel.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest(".set-reset")) {
+            settings.reset();
+            sync();
+            return;
+        }
         const b = event.target instanceof Element ? event.target.closest("[role=radio]") : null;
         const name = b?.parentElement?.dataset.name;
         if (!isSetting(name) || b?.dataset.value === undefined)
@@ -682,14 +721,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
                 wings.map((h) => `<button type="button" class="chip" data-chapter="${h.id}" aria-pressed="${h.id === chapter}"><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span></button>`).join("");
         const aHall = wings.find((h) => h.id === chapter);
         if (query) {
-            const found = matcher(query);
-            const known = new Set(findCrests?.({ text: query }).map((crest) => crest.id));
-            const hits = Object.keys(cat.crests).filter((id) => {
-                const [en, ja, reading] = cat.crests[id];
-                const f = cat.family[cat.familyOf[id]];
-                const c = cat.chapter[f.chapter];
-                return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc], [ja, reading, f.ja, f.reading, c.ja]);
-            });
+            const hits = crestHits(cat, query);
             lead.textContent = t("finder.found", { n: hits.length });
             crestList(hits.slice(0, 90));
         }

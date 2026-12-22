@@ -2,7 +2,8 @@
 // The source facts in the credits are copied from the package's own NOTICE.md; nothing is added to them.
 import { esc, pad, ruby } from "./core.js";
 import { BOOK } from "./names.js";
-import { lang, t } from "./i18n/index.js";
+import { siteHeader } from "./header.js";
+import { lang, onLang, t } from "./i18n/index.js";
 import works from "./works.js";
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** A Japanese name, with its romanization after it for a reader of any other language. */
@@ -71,9 +72,11 @@ const collection = () => {
 export function mountPages(dialog) {
     let shown = null;
     const build = () => {
-        dialog.innerHTML = `<div class="page-sheet"><button type="button" class="page-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button>${shown === "works" ? collection() : credits()}</div>`;
+        dialog.innerHTML = `<header class="site-header">${siteHeader()}</header><div class="page-sheet"><button type="button" class="page-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button>${shown === "works" ? collection() : credits()}</div>`;
     };
-    dialog.addEventListener("click", (event) => (event.target === dialog || (event.target instanceof Element && event.target.closest(".page-close"))) && dialog.close());
+    dialog.addEventListener("click", (event) => (event.target === dialog || (event.target instanceof Element && event.target.closest(".page-close, [data-signin]"))) && dialog.close());
+    dialog.addEventListener("click", (event) => event.target instanceof Element && event.target.closest("[data-signin]") && document.getElementById("open-signin")?.click());
+    onLang(() => shown && dialog.open && build());
     return {
         open(name) {
             shown = name;

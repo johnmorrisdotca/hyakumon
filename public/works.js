@@ -95,7 +95,6 @@ const works = [
             },
             {
                 "name": "nanori",
-                "title": "Nanori",
                 "word": {
                     "ja": "名乗り",
                     "reading": "なのり"
@@ -611,7 +610,6 @@ const works = [
             },
             {
                 "name": "rest-in-pieces",
-                "title": "REST in Pieces",
                 "word": {
                     "ja": "レスト・イン・ピーシーズ"
                 },
