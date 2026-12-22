@@ -1,9 +1,9 @@
 # The White Room 白い展示室: second round
 
-John chose this concept. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
+This is the chosen concept. This file covers what was added to it. The first round, and the other two concepts, are in `../README.md` and `../v1/`.
 
 ```sh
-python3 -m http.server 8478 --directory /Users/john/Projects/hyakumon/concepts/2   # http://localhost:8478
+python3 -m http.server 8478 --directory concepts/2   # http://localhost:8478
 ```
 
 Addresses are paths: `/gallery/kiri`, `/gallery/kiri/gosan-no-kiri`, `/tower/7`, `/samurai/2`, `/golden`, `/golden/1`, `/book`, `/building`, `/directory`, `/credits`, `/works`, and `/mon/<no>/<id>` for one crest. Old `#room/crest` links are taken to their paths. Install the build dependencies with `pnpm install --frozen-lockfile`, then run `python3 scripts/release.py` and serve it with `node concepts/2/scripts/serve.mjs <port>`.
@@ -55,7 +55,7 @@ Favourites are a place, separate from likes: a ribbon on each work keeps it in y
 - An empty book says so and asks you to press a ribbon. An empty chapter says "nothing yet".
 - Keeping a crest shows a short line ("Kept in your crest book") and the "My book" button turns red for a moment, with the new count.
 - It opens from the top bar and from the directory sign.
-- **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is how John wants it arranged; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
+- **Why a book and not a room:** a room holds eight works and a book has no end; a book has chapters, which is how the gallery is to be arranged; you can open it from anywhere without walking; and 紋帳, the crest book, is the object crests have always been kept in.
 - **Storage:** `localStorage` key `hyakumon.book`, one array, oldest first, of `{ id, at }` (crest id, ISO time). **Sync plugs in at `book` in `core.ts`** and nowhere else: after sign-in, merge the server's list by id, and send each `toggle` as one write.
 
 ## A crest's own poster
