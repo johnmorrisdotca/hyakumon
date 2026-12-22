@@ -54,3 +54,23 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     });
   });
 }
+
+test("a dated address keeps its day and its crest, with the days either side", async ({ page, baseURL: origin }) => {
+  await page.clock.setFixedTime(new Date("2026-12-22T03:00:00Z"));
+  await page.goto(`${origin}/today?lang=en`);
+  const crest = page.locator(".today-exhibit a");
+  const first = await crest.getAttribute("href");
+  await page.getByRole("link", { name: "Link to this day" }).click();
+  await page.waitForURL(`${origin}/today/2026-12-22?lang=en`);
+  await page.clock.setFixedTime(new Date("2027-03-01T03:00:00Z"));
+  await page.reload();
+  assert.equal(await crest.getAttribute("href"), first);
+  assert.equal(await page.locator(".today-calendar time").getAttribute("datetime"), "2026-12-22");
+  await page.getByRole("link", { name: "Previous day" }).click();
+  await page.waitForURL(`${origin}/today/2026-12-21?lang=en`);
+  await page.getByRole("link", { name: "Next day" }).waitFor();
+  for (const bad of ["2027-03-09", "2026-12-02", "soon"]) {
+    await page.goto(`${origin}/today/${bad}?lang=en`);
+    await page.waitForURL(`${origin}/today?lang=en`);
+  }
+});

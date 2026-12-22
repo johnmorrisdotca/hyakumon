@@ -785,6 +785,9 @@ html.today-document, .today-document body { height: auto; min-height: 100%; over
 .today h1 { margin: 0 0 24px; }
 .today h1, .wall-text > header h2, .building-title h1 { font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: 1.1; letter-spacing: 0.04em; }
 .today-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.today-days { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.today-days a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #141414; color: inherit; font-size: 13px; text-decoration: none; }
+.today-days a:hover { background: #141414; color: #fbfaf7; }
 .today-calendar, .today-exhibit { margin: 0; padding: 18px 16px; border: 1px solid var(--ui-line); display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
 .today-page { width: min(100%, 188px); }
 .today-page svg { display: block; width: 100%; height: auto; }

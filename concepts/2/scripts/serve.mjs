@@ -14,7 +14,7 @@ const REWRITES = [/^\/mon\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|samurai|go
 export function serve(dir, port) {
   const server = createServer(async (request, response) => {
     const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const pathname = /^\/today\/?$/.test(url) ? "/today-page" : url;
+    const pathname = /^\/today(\/[^/]+)?\/?$/.test(url) ? "/today-page" : url;
     const file = path.join(dir, path.normalize(pathname));
     const tries = file.startsWith(dir) ? [file, file + ".html", path.join(file, "index.html"), ...(REWRITES.some((pattern) => pattern.test(url)) ? [path.join(dir, "index.html")] : [])] : [];
     for (const candidate of tries) {
