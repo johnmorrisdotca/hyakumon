@@ -47,6 +47,18 @@ test.describe("desktop", () => {
     }
   });
 
+  test("a drag selects no text on the stage", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    await page.locator(".building-stage").scrollIntoViewIfNeeded();
+    const label = await page.locator(".model-label:not([hidden])").first().boundingBox();
+    await page.mouse.move(label.x + label.width / 2, label.y + label.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(label.x + 300, label.y - 150, { steps: 4 });
+    await page.mouse.up();
+    assert.equal(await page.evaluate(() => getSelection().toString()), "");
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
