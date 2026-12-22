@@ -9,7 +9,7 @@ import { isRecord, prefs, readStored } from "./store.js";
 import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.19.0/dist/animate.js";
 import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
 import type { NameKind } from "./i18n/index.js";
-import { matcher, prepareSearch } from "./search.js";
+import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/ruby/index.js";
 
@@ -745,9 +745,12 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
     const aHall = wings.find((h) => h.id === chapter);
     if (query) {
       const found = matcher(query);
+      const known = new Set(findCrests?.({ text: query }).map((crest) => crest.id));
       const hits = Object.keys(cat.crests).filter((id) => {
         const [en, ja, reading] = cat.crests[id]!;
-        return found([id, en, ja, reading, cat.family[cat.familyOf[id]!]!.en, cat.name(id).desc], [ja, reading]);
+        const f = cat.family[cat.familyOf[id]!]!;
+        const c = cat.chapter[f.chapter]!;
+        return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc], [ja, reading, f.ja, f.reading, c.ja]);
       });
       lead.textContent = t("finder.found", { n: hits.length });
       crestList(hits.slice(0, 90));

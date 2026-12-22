@@ -58,3 +58,14 @@ test("the sign board, the search results and a wing's list have the same number 
     assert.equal(await columns("#finder .register .row"), expected, `wing list, ${width} wide`);
   }
 });
+
+test("search also finds a crest by its gallery, its wing and what the package knows about it", async ({ page, baseURL: origin }) => {
+  await page.goto(`${origin}/directory?lang=en`);
+  await page.locator("#finder[open] .row").first().waitFor();
+  for (const [query, at] of [["葵", /hollyhock/i], ["植物紋", /hollyhock/i], ["tree", /./]]) {
+    await page.locator(".finder-search").fill(query);
+    await page.locator("#finder .register.crests .row", { hasText: at }).first().waitFor();
+  }
+  await page.locator(".finder-search").fill("zzqxv");
+  await page.locator(".finder-lead", { hasText: /^0 / }).waitFor();
+});
