@@ -349,7 +349,7 @@ function leave(keep?: Work | DoorStop) {
   faced.label.classList.remove("near");
   if (faced.player.state === "playing") faced.player.still();
   faced = null;
-  shown = settings.get().finish === "construction";
+  shown = settings.get().finish === "construction" && settings.get().guides;
   $("show-construction").setAttribute("aria-pressed", String(shown));
   $("name").innerHTML = "";
   $("name").hidden = true;
@@ -453,7 +453,7 @@ function act(name: string | undefined) {
     if (work) return face(aim === work.labelStop ? work : work.labelStop, true);
     return;
   }
-  if (name === "again") { shown = settings.get().finish === "construction"; $("show-construction").setAttribute("aria-pressed", String(shown)); return faced?.player.play(); }
+  if (name === "again") { shown = settings.get().finish === "construction" && settings.get().guides; $("show-construction").setAttribute("aria-pressed", String(shown)); return faced?.player.play(); }
   if (name === "construction") return toggleConstruction();
   if (name === "grid") return openGrid();
   if (name === "big") return openBig();
@@ -703,12 +703,13 @@ $("strip").addEventListener("click", (event) => {
 // the construction: the finished crest with every guide still on the paper, shown or hidden by the button in the strip, or C.
 const showConstruction = (on: boolean) => faced?.player.showConstruction(on);
 function toggleConstruction() {
-  if (!faced) return;
+  if (!faced || !settings.get().guides) return;
   shown = !shown;
   $("show-construction").setAttribute("aria-pressed", String(shown));
   showConstruction(shown);
 }
 $("show-construction").addEventListener("click", toggleConstruction);
+$("show-construction").hidden = !settings.get().guides;
 // a double click on the work in front draws it again (the view holds the pointer, so the work is found under it)
 $("view").addEventListener("dblclick", (event) => faced && document.elementFromPoint(event.clientX, event.clientY)?.closest(".work") === faced.node && act("again"));
 $("again").addEventListener("click", () => act("again"));
@@ -839,8 +840,13 @@ addEventListener("resize", () => aim && !gridOpen && face(aim, close, true));
 settings.on((name) => {
   applyLook();
   if (name === "captions" && settings.get().captions === "off") $("caption").hidden = true;
+  if (name === "guides") {
+    shown = settings.get().finish === "construction" && settings.get().guides;
+    $("show-construction").setAttribute("aria-pressed", String(shown));
+    $("show-construction").hidden = !settings.get().guides;
+  }
   if (name === "finish") {
-    shown = settings.get().finish === "construction";
+    shown = settings.get().finish === "construction" && settings.get().guides;
     $("show-construction").setAttribute("aria-pressed", String(shown));
     if (faced && faced.player.state !== "playing") faced.player.still();
     return;

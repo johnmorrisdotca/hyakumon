@@ -342,7 +342,7 @@ const lastBeforeRubOut = (c: Construction) => {
 };
 // with `fill` off ("Outline only" in the settings) every shape is drawn as its outline
 const constructionSvg = (c: Construction, s: PlayerSettings) => stepSvg(c, lastBeforeRubOut(c), { guides: true, compassArm: false, widths: false, fill: s.fill });
-const finishedSvg = (c: Construction, s: PlayerSettings) => (s.finish === "construction" && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
+const finishedSvg = (c: Construction, s: PlayerSettings) => (s.finish === "construction" && s.guides && c.steps?.length ? constructionSvg(c, s) : staticSvg(c, { ...s.still, fill: s.fill }));
 
 /** How long the construction lines take to fade in or out when they are shown or hidden, in milliseconds (the same in core.css). */
 const GUIDE_TOGGLE_MS = 900;
@@ -470,10 +470,12 @@ export class Player {
     if (token !== this.token) return;
     this.skip = null;
     this.host.classList.remove("anticipate");
-    const source = { ...c, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
+    // with the guide lines hidden, only the steps that put ink on the paper are played and counted
+    const steps = s.guides ? c.steps : c.steps.filter((step) => !["centres", "guide", "mark", "fade"].includes(step.op));
+    const source = { ...c, steps, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
     const times = stepTimes(source);
     // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
-    const keep = s.finish === "construction" && lastBeforeRubOut(source) < source.steps.length - 1;
+    const keep = s.finish === "construction" && s.guides && lastBeforeRubOut(source) < source.steps.length - 1;
     const total = (keep ? times[lastBeforeRubOut(source) + 1] : undefined) ?? durationOf(source);
     this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
     this.state = "playing";
@@ -610,6 +612,8 @@ export function mountSettings(button: HTMLElement, panel: HTMLElement, settings:
         const value: unknown = JSON.parse(b.dataset.value ?? "null");
         b.setAttribute("aria-checked", String(value === settings.get()[name]));
       }
+      // with no guide lines there is only one finished crest to choose
+      if (name === "finish") group.parentElement!.hidden = !settings.get().guides;
     }
   };
   panel.addEventListener("click", (event) => {
