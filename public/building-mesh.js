@@ -212,6 +212,29 @@ export function roomMesh(floor) {
     }
     return new Float32Array(vertices);
 }
+/** Which of these screen points (x, y, depth) lie behind a triangle of the meshes, more than `near` closer to the viewer. */
+export function covered(points, meshes, project, near) {
+    const hidden = points.map(() => false);
+    for (const vertices of meshes)
+        for (let i = 0; i < vertices.length; i += 18) {
+            const [ax, ay, ad] = project([vertices[i], vertices[i + 1], vertices[i + 2]]);
+            const [bx, by, bd] = project([vertices[i + 6], vertices[i + 7], vertices[i + 8]]);
+            const [cx, cy, cd] = project([vertices[i + 12], vertices[i + 13], vertices[i + 14]]);
+            const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+            if (!area)
+                continue;
+            const left = Math.min(ax, bx, cx), right = Math.max(ax, bx, cx), top = Math.min(ay, by, cy), bottom = Math.max(ay, by, cy);
+            for (let j = 0; j < points.length; j++) {
+                const [x, y, depth] = points[j];
+                if (hidden[j] || x < left || x > right || y < top || y > bottom)
+                    continue;
+                const s = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / area, t = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / area;
+                if (s >= 0 && t >= 0 && s + t <= 1 && s * ad + t * bd + (1 - s - t) * cd < depth - near)
+                    hidden[j] = true;
+            }
+        }
+    return hidden;
+}
 /** An accent line round the slab edge of the floor that is cut to. */
 export function edgeMesh(floor) {
     const vertices = [];

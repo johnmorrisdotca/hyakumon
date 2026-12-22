@@ -251,7 +251,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .finder-head h2 { display: grid; line-height: 1.1; }
 .finder-head h2 b { font-size: 22px; font-weight: 800; letter-spacing: 0.08em; }
 .views { display: flex; border: 1px solid #141414; }
-.views button { padding: 6px 12px; font-size: 12px; display: grid; justify-items: center; line-height: 1.2; }
+.views button { min-height: 38px; align-content: center; padding: 0 12px; font-size: 12px; display: grid; justify-items: center; line-height: 1.2; }
 .views button[aria-pressed="true"] { background: #141414; color: #fbfaf7; }
 .legend { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: inline-block; }
@@ -262,16 +262,18 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .wing > header b[lang="ja"] { font-family: var(--ui-font-ja); font-size: 38px; }
 .wing > header .nm { font-size: 16px; font-weight: 700; }
 .wing > header small { font-size: 10.5px; letter-spacing: 0.1em; color: var(--red); font-weight: 700; }
-.wing-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 0 14px; align-content: start; }
-.row.tag { display: grid; grid-template-columns: 30px auto 1fr; gap: 7px; align-items: baseline; min-height: 0; padding: 4px 2px; border-bottom: 1px solid var(--ui-line); font-size: 11px; cursor: pointer; }
-.row.tag i { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: rgb(20 20 20 / 0.55); font-variant-numeric: tabular-nums; }
-.row.tag [lang="ja"] { font-family: var(--ui-font-ja); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.row.tag.floor-tag { grid-template-columns: 37px auto minmax(0, 1fr) auto; gap: 4px; }
+.wing-rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; align-content: start; }
+.row.tag { display: grid; grid-template-columns: 36px auto 1fr; gap: 8px; align-items: baseline; min-height: 0; padding: 6px 2px; border-bottom: 1px solid var(--ui-line); font-size: 13px; cursor: pointer; }
+.row.tag i { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: rgb(20 20 20 / 0.55); font-variant-numeric: tabular-nums; }
+.row.tag [lang="ja"] { font-family: var(--ui-font-ja); font-size: 17px; font-weight: 600; white-space: nowrap; }
+.row.tag.floor-tag { grid-template-columns: 44px auto minmax(0, 1fr) auto; gap: 4px; }
 .row.tag .tag-floor { grid-column: 4; white-space: nowrap; }
 .row.tag .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(20 20 20 / 0.75); }
 .row.tag.here { background: #141414; color: #fbfaf7; padding-inline: 6px; margin-inline: -6px; }
 .row.tag.here i { color: #ff6a5c; }
 .row.tag.here .desc { color: #fbfaf7; }
+@media (max-width: 900px) { .wing-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .wing-rooms { grid-template-columns: minmax(0, 1fr); } }
 .row { cursor: pointer; user-select: none; -webkit-user-select: none; }
 .row-n i { font-style: normal; font-weight: 700; color: var(--red); }
 
@@ -320,7 +322,6 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
   .register.board { margin: 0 16px; }
   .wing { grid-template-columns: 1fr; gap: 8px; }
   .wing > header b { font-size: 34px; }
-  .wing-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #book { width: 100vw; height: 100dvh; }
   .book { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 6px; overflow: hidden; }
   .page.left { padding: 16px 16px 8px; grid-template-rows: auto auto; border-right: 0; border-bottom: 1px solid rgb(0 0 0 / 0.25); background: #fbfaf7; }
@@ -722,7 +723,7 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 .langs-grid button { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 4px; text-align: left; font-size: 26px; font-weight: 700; line-height: 1.15; border-bottom: 1px solid var(--ui-line); }
 .langs-grid button::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: transparent; }
 .langs-grid button[aria-checked="true"]::before { background: var(--red); }
-.langs-grid hata-flag { flex: none; height: 18px; box-shadow: 0 0 0 1px var(--ui-line); }
+.langs-grid hata-flag { flex: none; width: 24px; height: 18px; box-shadow: 0 0 0 1px var(--ui-line); }
 .langs-grid button:hover, .langs-grid button:focus-visible { background: #141414; color: #fbfaf7; outline: 0; }
 @keyframes lang-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes lang-sheet { from { transform: translateY(100%); } }
@@ -735,9 +736,8 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
 
-.finder-links { display: flex; gap: 14px; align-items: baseline; }
-.finder-links a { color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
-@media (max-width: 720px) { .finder-links { display: grid; gap: 6px; } }
+.finder-links { display: flex; gap: 14px; align-items: center; }
+.finder-links a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
 
 /* ---------- small panels over a view: a house's map, a crest name's kanji, the sky behind a crest ---------- */
 #info { border: 1px solid #141414; box-shadow: 10px 10px 0 rgb(20 20 20 / 0.9); max-height: 100dvh; overflow: auto; width: min(880px, 100vw); background: #fbfaf7; color: #141414; }

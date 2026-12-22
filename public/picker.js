@@ -12,10 +12,13 @@ export function mountLanguage(dialog) {
         dialog.innerHTML = `<div class="langs">
       <header><h2>${t("lang.title")}</h2><button type="button" class="langs-close" aria-label="${t("chrome.close")}" title="${t("chrome.close")}">×</button></header>
       <div class="langs-grid" role="radiogroup" aria-label="${t("lang.title")}">${languages()
-            .map((l) => `<button type="button" role="radio" lang="${l.code}" data-code="${l.code}" aria-checked="${l.code === lang()}" aria-label="${esc(l.name)}"><hata-flag code="${l.flag}" shape="4:3" aria-hidden="true"></hata-flag><span>${ruby(l.name, lang() === "en" ? l.reading : null)}</span></button>`)
+            .map((l) => `<button type="button" role="radio" lang="${l.code}" data-code="${l.code}" aria-checked="${l.code === lang()}" aria-label="${esc(l.name)}"><hata-flag code="${l.flag}" shape="4:3" loading="eager" aria-hidden="true"></hata-flag><span>${ruby(l.name, lang() === "en" ? l.reading : null)}</span></button>`)
             .join("")}</div>
     </div>`;
     };
+    const flagsReady = () => import(FLAGS)
+        .then(() => Promise.all([...dialog.querySelectorAll("hata-flag")].map((flag) => flag.ready)))
+        .catch(() => { });
     const refresh = () => {
         const short = shortName();
         const name = controlName();
@@ -27,11 +30,12 @@ export function mountLanguage(dialog) {
                 label.textContent = short;
         }
     };
-    document.addEventListener("click", (event) => {
+    document.addEventListener("click", async (event) => {
         if (!(event.target instanceof Element) || !event.target.closest("[data-lang-button]") || dialog.open)
             return;
-        import(FLAGS);
-        build();
+        await Promise.race([flagsReady(), new Promise((done) => setTimeout(done, 3000))]);
+        if (dialog.open)
+            return;
         dialog.showModal();
         dialog.querySelector("[aria-checked=true]")?.focus();
     });
@@ -46,7 +50,12 @@ export function mountLanguage(dialog) {
         dialog.close();
         await setLang(choice.dataset.code, { remember: true });
     });
-    onLang(refresh);
+    onLang(() => {
+        refresh();
+        build();
+    });
     refresh();
+    build();
+    flagsReady();
     return { refresh };
 }

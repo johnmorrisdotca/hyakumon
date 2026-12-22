@@ -1,5 +1,5 @@
 // The 3D model: native WebGL, one mesh per layer of each storey. The view (turn, tilt, zoom, move) arrives from the view controls; this draws it.
-import { ACCENT, bounds, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, siteMesh, surface } from "./building-mesh.js";
+import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, siteMesh, surface } from "./building-mesh.js";
 export { floorMesh };
 const CLEAR = [244, 240, 228];
 const rad = (degrees) => (degrees * Math.PI) / 180;
@@ -19,13 +19,14 @@ export function mountModel(canvas, building, availability, host = {}) {
     let entries = [], labeller = null;
     let view = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
     let layers = { glass: true, roof: true, above: false };
+    let site = world;
     const layer = host.labels;
     const pool = [];
     function buffer(vertices) {
         const handle = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, handle);
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-        return { handle, count: vertices.length / 6 };
+        return { handle, count: vertices.length / 6, vertices };
     }
     function prepare() {
         const program = gl.createProgram();
@@ -69,7 +70,8 @@ export function mountModel(canvas, building, availability, host = {}) {
         for (const attribute of positions)
             gl.enableVertexAttribArray(attribute);
         const uniforms = ["centre", "right", "up", "depth", "shift", "alpha"].map((name) => gl.getUniformLocation(program, name));
-        const site = siteMesh(building);
+        const ground = siteMesh(building);
+        site = ground.site;
         const stages = floors.map((floor) => {
             const { vertices, openCount } = floorMesh(floor, true);
             const { glass, frame: bars } = glassMesh(floor);
@@ -78,7 +80,7 @@ export function mountModel(canvas, building, availability, host = {}) {
                 rooms: buffer(roomMesh(floor)), edge: buffer(edgeMesh(floor)),
             };
         });
-        model = { stages, positions, uniforms, ground: buffer(site.opaque), shadow: buffer(site.shadow), pin: buffer(new Float32Array(0)) };
+        model = { stages, positions, uniforms, ground: buffer(ground.opaque), shadow: buffer(ground.shadow), pin: buffer(new Float32Array(0)) };
         availability(true);
         markRoom();
         requestDraw();
@@ -98,7 +100,7 @@ export function mountModel(canvas, building, availability, host = {}) {
     function camera() {
         const w = canvas.clientWidth, h = canvas.clientHeight, aspect = w / h;
         const azimuth = base.azimuth - rad(view.yaw);
-        const tilt = Math.min(1.54, Math.max(0.13, base.tilt + rad(view.tilt)));
+        const tilt = Math.min(1.54, Math.max(0.13, base.tilt - rad(view.tilt)));
         const scale = Math.max(size[0] / aspect, size[1]) / view.zoom;
         const sx = Math.sin(azimuth), sy = Math.cos(azimuth), rise = Math.sin(tilt), run = Math.cos(tilt);
         const depth = Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1).z + floors.at(-1).height) * 1.6;
@@ -231,8 +233,13 @@ export function mountModel(canvas, building, availability, host = {}) {
             return entry.tier === 1 ? view.zoom >= 1.2 : view.zoom >= 2;
         });
         const placed = [];
-        const ordered = wanted.map((entry) => ({ entry, at: project(entry.point, cam) }))
-            .filter(({ at }) => at[0] > 0 && at[0] < cam.w && at[1] > 0 && at[1] < cam.h)
+        const onStage = wanted.map((entry) => ({ entry, at: project(entry.point, cam) }))
+            .filter(({ at }) => at[0] > 0 && at[0] < cam.w && at[1] > 0 && at[1] < cam.h);
+        const meshes = model.stages.slice(0, level || floors.length).flatMap((stage, i) => [stage.solid, ...(layers.roof && i + 1 !== level ? [stage.roof] : [])]);
+        const near = 0.3 / Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1).z + floors.at(-1).height) / 1.6;
+        // Three points across each pill, so that a column or a post in front of the middle does not hide it.
+        const hidden = covered(onStage.flatMap(({ at }) => [-16, 0, 16].map((aside) => [at[0] + aside, at[1], at[2]])), meshes.map((mesh) => mesh.vertices), (point) => project(point, cam), near);
+        const ordered = onStage.filter((_, i) => !(hidden[i * 3] && hidden[i * 3 + 1] && hidden[i * 3 + 2]))
             .sort((a, b) => a.entry.tier - b.entry.tier || a.at[2] - b.at[2]);
         let used = 0;
         for (const { entry, at } of ordered) {
@@ -318,6 +325,14 @@ export function mountModel(canvas, building, availability, host = {}) {
         const loose = floor ? 1.3 : 1.34;
         size = [Math.max((u - x) * 0.58, (v - y) * 0.20, room ? 13 : 24) * loose, Math.max((v - y) * 0.44, (u - x) * 0.28, room ? 11 : 20) * loose];
         base = { azimuth: -0.43, tilt: floor ? 0.98 : 0.66 };
+        if (floor && !room) {
+            const sx = Math.sin(base.azimuth), sy = Math.cos(base.azimuth), rise = Math.sin(base.tilt), run = Math.cos(base.tilt);
+            for (const [px, py] of floor.outline.flat())
+                for (const pz of [0, floor.height]) {
+                    const dx = px - centre[0], dy = py - centre[1];
+                    size = [Math.max(size[0], Math.abs(dx * sy - dy * sx) * 1.06), Math.max(size[1], Math.abs(pz * run - (dx * sx + dy * sy) * rise) * 1.06)];
+                }
+        }
     }
     frameFloor();
     prepare();
@@ -332,6 +347,18 @@ export function mountModel(canvas, building, availability, host = {}) {
         view(detail) {
             view = { yaw: detail.yaw ?? 0, tilt: detail.tilt ?? 0, zoom: detail.zoom ?? 1, panX: detail.panX ?? 0, panY: detail.panY ?? 0 };
             requestDraw();
+        },
+        /** The pan that keeps the middle of the stage over the site, when the view has been moved past it. */
+        held() {
+            if (!canvas.clientWidth || !canvas.clientHeight)
+                return null;
+            const cam = camera(), [x, y, u, v] = site;
+            const [px, py] = unproject(cam.w / 2, cam.h / 2, 0, cam);
+            const cx = Math.min(u, Math.max(x, px)), cy = Math.min(v, Math.max(y, py));
+            if (Math.abs(cx - px) < 0.01 && Math.abs(cy - py) < 0.01)
+                return null;
+            const at = project([cx, cy, 0], cam);
+            return { panX: view.panX - (at[0] - cam.w / 2), panY: view.panY - (at[1] - cam.h / 2) };
         },
         layers(next) {
             layers = { ...layers, ...next };

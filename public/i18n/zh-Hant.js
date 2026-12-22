@@ -264,8 +264,9 @@ export default {
     "building.title": "館內導覽圖",
     "building.planView": "平面圖",
     "building.modelView": "3D 模型",
+    "building.loading": "正在載入 3D 模型…",
     "building.whole": "整棟建築",
-    "building.modelHelp": "拖曳或按方向鍵旋轉。按住滑鼠中鍵或右鍵，或按住 Ctrl 或 Command 拖曳，可以移動檢視。捲動或用雙指縮放。",
+    "building.modelHelp": "拖曳或按方向鍵旋轉。按住滑鼠中鍵或右鍵，或按住 Ctrl 或 Command 拖曳，可以移動檢視。用雙指縮放，或按住 Ctrl 或 Command 捲動來縮放。",
     "building.modelUnavailable": "無法顯示 3D 模型。請使用平面圖參觀博物館。",
     "building.floors": "選擇樓層",
     "building.totals": "共 {n} 層 · 總樓地板面積 {area} m²",
@@ -367,5 +368,5 @@ export default {
     "view.slow": "慢",
     "view.medium": "中",
     "view.fast": "快",
-    "view.gestures": "旋轉：拖曳。傾斜：上下拖曳。移動：按住滑鼠中鍵或右鍵拖曳，按住 Ctrl 或 Command 拖曳，按住空白鍵拖曳，或用兩根手指。縮放：滾輪、雙指捏合，或按住 Ctrl 或 Command 再用滾輪。按鍵：方向鍵旋轉，加號和減號縮放，Home 鍵回到符合視窗。",
+    "view.gestures": "旋轉：拖曳。傾斜：上下拖曳。移動：按住滑鼠中鍵或右鍵拖曳，按住 Ctrl 或 Command 拖曳，按住空白鍵拖曳，或用兩根手指。縮放：雙指捏合，或按住 Ctrl 或 Command 再用滾輪。按鍵：方向鍵旋轉，加號和減號縮放，Home 鍵回到符合視窗。",
 };

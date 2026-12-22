@@ -264,8 +264,9 @@ export default {
     "building.title": "Plano del museo",
     "building.planView": "Plano",
     "building.modelView": "Modelo 3D",
+    "building.loading": "Cargando el modelo 3D…",
     "building.whole": "Edificio completo",
-    "building.modelHelp": "Arrastra o usa las flechas para girar. Para mover la vista, mantén pulsado el botón central o el derecho, o Ctrl o Comando, y arrastra. Usa la rueda o pellizca para acercar o alejar.",
+    "building.modelHelp": "Arrastra o usa las flechas para girar. Para mover la vista, mantén pulsado el botón central o el derecho, o Ctrl o Comando, y arrastra. Pellizca, o mantén pulsado Ctrl o Comando y usa la rueda, para acercar o alejar.",
     "building.modelUnavailable": "El modelo 3D no está disponible. Explora el museo con el plano.",
     "building.floors": "Elige una planta",
     "building.totals": "{n} plantas · {area} m² de superficie bruta",
@@ -367,5 +368,5 @@ export default {
     "view.slow": "Lento",
     "view.medium": "Medio",
     "view.fast": "Rápido",
-    "view.gestures": "Girar: arrastrar. Inclinar: arrastrar hacia arriba o abajo. Mover: botón central o derecho y arrastrar, Ctrl o Comando y arrastrar, Espacio y arrastrar, o dos dedos. Zoom: rueda, pellizco, o Ctrl o Comando con la rueda. Teclas: las flechas giran, más y menos hacen zoom, Inicio vuelve a Ajustar.",
+    "view.gestures": "Girar: arrastrar. Inclinar: arrastrar hacia arriba o abajo. Mover: botón central o derecho y arrastrar, Ctrl o Comando y arrastrar, Espacio y arrastrar, o dos dedos. Zoom: pellizco, o Ctrl o Comando con la rueda. Teclas: las flechas giran, más y menos hacen zoom, Inicio vuelve a Ajustar.",
 };

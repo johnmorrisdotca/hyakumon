@@ -6,7 +6,7 @@ import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-
 import catalogue from "./catalogue.js";
 import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { isRecord, prefs, readStored } from "./store.js";
-import { matcher, prepareSearch } from "./search.js";
+import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/ruby/index.js";
 export { ruby };
@@ -605,7 +605,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
     <header class="finder-head">
       <h2><b></b></h2>
       <form class="finder-form" role="search" action="/search">
-        <input type="search" class="finder-search" name="q" />
+        <input type="search" class="finder-search" name="q" autocomplete="off" />
         <button type="submit" class="btn"></button>
       </form>
       <div class="views" role="group">
@@ -683,9 +683,12 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
         const aHall = wings.find((h) => h.id === chapter);
         if (query) {
             const found = matcher(query);
+            const known = new Set(findCrests?.({ text: query }).map((crest) => crest.id));
             const hits = Object.keys(cat.crests).filter((id) => {
                 const [en, ja, reading] = cat.crests[id];
-                return found([id, en, ja, reading, cat.family[cat.familyOf[id]].en, cat.name(id).desc], [ja, reading]);
+                const f = cat.family[cat.familyOf[id]];
+                const c = cat.chapter[f.chapter];
+                return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc], [ja, reading, f.ja, f.reading, c.ja]);
             });
             lead.textContent = t("finder.found", { n: hits.length });
             crestList(hits.slice(0, 90));

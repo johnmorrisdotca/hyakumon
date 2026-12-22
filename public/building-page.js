@@ -21,6 +21,7 @@ let level = building.floors.find((floor) => floor.level === Number(params.get("f
 let selected = here && hereFloor?.level === level ? here.id : null;
 let model, modelAvailable;
 let lastView;
+let moving = false;
 const canvas = modelView ? document.createElement("canvas") : null;
 const labelLayer = modelView ? document.createElement("div") : null;
 const layers = { glass: params.get("glass") !== "0", roof: params.get("roof") !== "0", above: params.get("above") === "1" };
@@ -40,7 +41,8 @@ document.documentElement.classList.add("has-building");
 const sheet = document.createElement("link");
 sheet.rel = "stylesheet";
 sheet.href = "/building.css";
-sheet.addEventListener("load", () => document.documentElement.classList.remove("pending"), { once: true });
+for (const settled of ["load", "error"])
+    sheet.addEventListener(settled, () => document.documentElement.classList.remove("pending"), { once: true });
 document.head.append(sheet);
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 const poly = (ring) => ring.map((p) => p.join(",")).join(" ");
@@ -173,13 +175,14 @@ function detail() {
     ${choice.path ? `<a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
 }
 function modelDrawing() {
-    return `<div class="building-stage"></div><div class="map-pop" hidden></div>
+    return `<div class="building-stage${moving ? " moving" : ""}"><p class="building-loading" role="status">${t("building.loading")}</p></div><div class="map-pop" hidden></div>
     <p class="building-no-model" hidden role="status">${t("building.modelUnavailable")}</p>
     <div class="building-model-tools" hidden>
       <div class="building-layers" role="group" aria-label="${esc(t("building.layers"))}">
         <span>${t("building.layers")}</span>
         ${layerNames.map((name) => `<button type="button" data-layer="${name}" aria-pressed="${layers[name]}"${name === "above" && !level ? " disabled" : ""}>${t(`building.layer.${name}`)}</button>`).join("")}
       </div>
+      <div class="building-layers"><button type="button" data-move aria-pressed="${moving}">${t("view.pan")}</button></div>
       <kazoku-view-controls layout="compact" controls="basic" immersive free-pan zoom-min="0.35" zoom-max="12" tilt-max="60" lang="${lang() === "ja" ? "ja" : "en"}" aria-describedby="building-model-help"></kazoku-view-controls>
       <span id="building-model-help">${t("building.modelHelp")}</span>
     </div>`;
@@ -188,6 +191,7 @@ function updateModelAvailability() {
     if (!canvas)
         return;
     canvas.hidden = modelAvailable !== true;
+    root.querySelector(".building-loading").hidden = modelAvailable !== undefined;
     root.querySelector(".building-model-tools").hidden = modelAvailable !== true;
     root.querySelector(".building-no-model").hidden = modelAvailable !== false;
 }
@@ -236,6 +240,11 @@ function render() {
         canvas.setAttribute("aria-describedby", "building-model-help");
         const stage = root.querySelector(".building-stage");
         stage.append(canvas, labelLayer);
+        // A plain wheel scrolls the page; with Ctrl, Command, Alt or Shift it is meant for the model.
+        stage.addEventListener("wheel", (event) => {
+            if (event instanceof WheelEvent && !(event.ctrlKey || event.metaKey || event.altKey || event.shiftKey))
+                event.stopPropagation();
+        }, { capture: true, passive: true });
         updateModelAvailability();
         const bar = root.querySelector("kazoku-view-controls");
         bar.view = canvas;
@@ -250,6 +259,9 @@ function render() {
         }
         if (lastView && bar.set)
             bar.set(lastView);
+        bar.toggleAttribute("flat", moving);
+        // The model holds the view over the site itself; the bar's own limit, a share of the view, would stop short of it.
+        bar.freePan = 100;
     }
     pop = null;
     popFor = null;
@@ -260,6 +272,9 @@ function viewChanged(event, bar) {
     const detail = event.detail;
     lastView = { yaw: detail.yaw, tilt: detail.tilt, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
     model?.view(detail);
+    const held = model?.held();
+    if (held)
+        bar.set(held);
     if (["play", "pause", "auto"].includes(detail.reason) || detail.final) {
         const next = detail.turning ? (bar.getAttribute("direction") === "left" ? "left" : "right") : "";
         if (next !== spin) {
@@ -326,6 +341,14 @@ root.addEventListener("click", (event) => {
         root.querySelector(`[data-floor="${level}"]`)?.focus();
         return;
     }
+    const move = event.target.closest("[data-move]");
+    if (move) {
+        moving = !moving;
+        move.setAttribute("aria-pressed", String(moving));
+        root.querySelector(".building-stage").classList.toggle("moving", moving);
+        root.querySelector("kazoku-view-controls").toggleAttribute("flat", moving);
+        return;
+    }
     const toggle = event.target.closest("[data-layer]");
     if (toggle) {
         const name = layerNames.find((name) => name === toggle.dataset.layer);
@@ -342,7 +365,7 @@ root.addEventListener("click", (event) => {
         if (level && tag.dataset.room !== selected)
             selectRoom(tag.dataset.room ?? null);
         if (pointerType === "touch" || pointerType === "pen")
-            showPop(tag);
+            showPop(tag, true);
         return;
     }
     const pin = event.target.closest("[data-map-room]");
@@ -357,10 +380,10 @@ root.addEventListener("click", (event) => {
         event.preventDefault();
     if (pin.dataset.mapRoom !== selected)
         selectRoom(pin.dataset.mapRoom ?? null);
-    if (touch)
-        showPop(pin);
+    showPop(pin, true);
+    pinned = !touch;
 });
-let pop, popFor, hideTimer;
+let pop, popFor, hideTimer, swapTimer, pinned = false;
 let core;
 function loadMarks(scope) {
     if (!scope.querySelector(".mark"))
@@ -368,14 +391,23 @@ function loadMarks(scope) {
     core ??= import("./core.js");
     core.then(({ fillMarks }) => fillMarks(scope)).catch(() => { });
 }
-function showPop(target) {
-    openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level);
+function showPop(target, now = false) {
+    openPop(target.dataset.mapRoom ?? target.dataset.room, target.getBoundingClientRect(), Number(target.dataset.level) || level, now);
 }
-function openPop(id, box, floorLevel) {
+// A click pins the card to its room. While another room's card is open, passing over a room waits a moment before taking the card, so the pointer can cross neighbours on its way to the card.
+function openPop(id, box, floorLevel, now = false) {
     clearTimeout(hideTimer);
+    clearTimeout(swapTimer);
     pop = root.querySelector(".map-pop");
     if (!pop || (popFor === id && !pop.hidden))
         return;
+    if (!now && pinned)
+        return;
+    if (!now && !pop.hidden) {
+        swapTimer = setTimeout(() => openPop(id, box, floorLevel, true), 250);
+        return;
+    }
+    pinned = false;
     const floor = building.floors[floorLevel - 1];
     if (!floor || !id)
         return;
@@ -387,8 +419,8 @@ function openPop(id, box, floorLevel) {
     popFor = id;
     const host = pop.parentElement.getBoundingClientRect();
     const left = Math.max(8, Math.min(host.width - pop.offsetWidth - 8, box.left + box.width / 2 - host.left - pop.offsetWidth / 2));
-    const above = box.top - host.top - pop.offsetHeight - 8;
-    const top = above > 56 ? above : Math.min(box.bottom - host.top + 8, host.height - pop.offsetHeight - 8);
+    const above = box.top - host.top - pop.offsetHeight - 2;
+    const top = above > 56 ? above : Math.min(box.bottom - host.top + 2, host.height - pop.offsetHeight - 8);
     pop.style.left = `${left}px`;
     pop.style.top = `${top}px`;
     loadMarks(pop);
@@ -398,13 +430,18 @@ function pickFromModel(id, floorLevel, box) {
 }
 function leaveModel(now) {
     clearTimeout(hideTimer);
+    clearTimeout(swapTimer);
+    if (pinned)
+        return;
     hideTimer = setTimeout(hidePop, now ? 0 : 220);
 }
 function hidePop() {
     clearTimeout(hideTimer);
+    clearTimeout(swapTimer);
     if (pop)
         pop.hidden = true;
     popFor = null;
+    pinned = false;
 }
 const near = (node) => node instanceof Element && node.closest(".map-hit, .map-pop, .model-label[data-room]:not([data-room=\"\"])");
 root.addEventListener("pointerover", (event) => {
@@ -413,21 +450,26 @@ root.addEventListener("pointerover", (event) => {
     const hit = event.target.closest(".map-hit, .model-label[data-room]:not([data-room=\"\"])");
     if (hit)
         showPop(hit);
-    else if (event.target.closest(".map-pop"))
+    else if (event.target.closest(".map-pop")) {
         clearTimeout(hideTimer);
+        clearTimeout(swapTimer);
+    }
 });
 root.addEventListener("pointerout", (event) => {
-    if (event.pointerType !== "mouse" || !near(event.target) || near(event.relatedTarget))
+    if (event.pointerType !== "mouse" || !near(event.target))
+        return;
+    clearTimeout(swapTimer);
+    if (pinned || near(event.relatedTarget))
         return;
     hideTimer = setTimeout(hidePop, 220);
 });
 root.addEventListener("focusin", (event) => {
     const hit = event.target instanceof Element ? event.target.closest(".map-hit") : null;
-    if (hit)
-        showPop(hit);
+    if (hit && !pinned)
+        showPop(hit, true);
 });
 root.addEventListener("focusout", (event) => {
-    if (near(event.target) && !near(event.relatedTarget))
+    if (near(event.target) && !near(event.relatedTarget) && !pinned)
         hidePop();
 });
 root.addEventListener("keydown", (event) => {
@@ -438,7 +480,7 @@ root.addEventListener("keydown", (event) => {
         return;
     event.preventDefault();
     selectRoom(button.dataset.mapRoom);
-    showPop(button);
+    showPop(button, true);
 });
 document.addEventListener("pointerdown", (event) => {
     if (!near(event.target))
@@ -454,16 +496,22 @@ root.addEventListener("change", (event) => {
     selectRoom(event.target.value);
     document.getElementById("map-room")?.focus();
 });
-if (modelView)
-    await import(KAZOKU).catch(() => { });
+const viewer = canvas ? import("./building-model.js").catch(() => null) : null;
+if (modelView) {
+    const controls = import(KAZOKU).catch(() => { });
+    render();
+    await controls;
+}
 render();
 if (canvas) {
     const availability = (available) => {
         modelAvailable = available;
         updateModelAvailability();
     };
-    import("./building-model.js").then(({ mountModel }) => {
-        model = mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
+    viewer.then((module) => {
+        if (!module)
+            return availability(false);
+        model = module.mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
         if (!model)
             return;
         model.layers(layers);
@@ -483,4 +531,3 @@ onLang(() => {
     render();
     picker.refresh();
 });
-document.documentElement.classList.remove("pending");
