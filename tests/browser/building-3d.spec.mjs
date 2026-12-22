@@ -25,6 +25,28 @@ async function distinct(page, png) {
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
+  test("a drag moves the near side of the model the way the pointer goes", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    const near = page.locator(".model-label", { hasText: "041 Pine" });
+    await near.waitFor();
+    const canvas = stage(page);
+    await canvas.scrollIntoViewIfNeeded();
+    const start = await near.boundingBox();
+    const box = await canvas.boundingBox();
+    for (const [dx, dy] of [[90, 0], [0, 90]]) {
+      await page.mouse.move(box.x + 40, box.y + 40);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 40 + dx, box.y + 40 + dy, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(async () => {
+        const now = await near.boundingBox();
+        return dx ? now.x - start.x : now.y - start.y;
+      }).toBeGreaterThan(5);
+      await page.locator("kazoku-view-controls").evaluate((bar) => bar.set({ yaw: 0, tilt: 0 }));
+      await expect.poll(async () => Math.round((await near.boundingBox()).y)).toBe(Math.round(start.y));
+    }
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();

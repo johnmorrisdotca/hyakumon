@@ -130,7 +130,7 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
   function camera() {
     const w = canvas.clientWidth, h = canvas.clientHeight, aspect = w / h;
     const azimuth = base.azimuth - rad(view.yaw);
-    const tilt = Math.min(1.54, Math.max(0.13, base.tilt + rad(view.tilt)));
+    const tilt = Math.min(1.54, Math.max(0.13, base.tilt - rad(view.tilt)));
     const scale = Math.max(size[0] / aspect, size[1]) / view.zoom;
     const sx = Math.sin(azimuth), sy = Math.cos(azimuth), rise = Math.sin(tilt), run = Math.cos(tilt);
     const depth = Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1)!.z + floors.at(-1)!.height) * 1.6;
