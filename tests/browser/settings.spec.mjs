@@ -22,6 +22,13 @@ test("with guide lines hidden only the steps that draw are played and counted, a
   await page.locator('#settings [data-name="finish"]').waitFor();
 });
 
+test("with guide lines hidden no centre dot or compass arm is drawn", async ({ page, baseURL: origin }) => {
+  await keep(page, { guides: false, pen: true });
+  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=en`);
+  await page.locator(".work.is-faced svg style").waitFor({ state: "attached" });
+  assert.equal(await page.locator(".work.is-faced svg circle").count(), 0);
+});
+
 test("reset puts every setting back, and is off when there is nothing to put back", async ({ page, baseURL: origin }) => {
   await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=en`);
   await page.locator("#open-settings").click();

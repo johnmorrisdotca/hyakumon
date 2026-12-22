@@ -488,7 +488,7 @@ export class Player {
     // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
     const keep = s.finish === "construction" && s.guides && lastBeforeRubOut(source) < source.steps.length - 1;
     const total = (keep ? times[lastBeforeRubOut(source) + 1] : undefined) ?? durationOf(source);
-    this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
+    this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, ...(s.guides ? {} : { centres: false, compassArm: false, widths: false }), fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
     this.state = "playing";
     const began = performance.now();
     let last = -2;
