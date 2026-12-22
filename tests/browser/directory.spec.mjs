@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "./fixtures.mjs";
+import { expect, test } from "./fixtures.mjs";
 
 test("the language box opens with its flags drawn at their own size", async ({ page, baseURL: origin }) => {
   await page.goto(`${origin}/directory?lang=en`);
@@ -50,12 +50,12 @@ test("the sign board, the search results and a wing's list have the same number 
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`${origin}/directory?lang=en`);
     await page.locator('#finder[open] [data-view="sign"]').click();
-    assert.equal(await columns(".wing:first-child .row"), expected, `sign board, ${width} wide`);
+    await expect.poll(() => columns(".wing:first-child .row"), `sign board, ${width} wide`).toBe(expected);
     await page.locator(".finder-search").fill("mitsu");
     await page.locator("#finder .register.crests").waitFor();
-    assert.equal(await columns("#finder .register .row"), expected, `search, ${width} wide`);
+    await expect.poll(() => columns("#finder .register .row"), `search, ${width} wide`).toBe(expected);
     await page.locator('[data-view="list"]').click();
-    assert.equal(await columns("#finder .register .row"), expected, `wing list, ${width} wide`);
+    await expect.poll(() => columns("#finder .register .row"), `wing list, ${width} wide`).toBe(expected);
   }
 });
 
