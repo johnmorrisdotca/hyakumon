@@ -332,15 +332,24 @@ function buildRoom(next: RoomView, id: string | null, closer?: boolean) {
 function face(target: Stop | null | undefined, closer = close, instant = false) {
   if (!target) return;
   aim = target;
-  close = (closer || target.kind === "label") && target.w !== undefined;
+  close = closer && target.w !== undefined;
   const owner = target.kind === "label" ? target.work : target;
   leave(owner);
   if (owner.kind === "work") owner.label.classList.toggle("near", close);
-  if (!close || target.w === undefined || target.h === undefined) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(target.yaw) }, instant);
+  // a work's label never brings the visitor closer: the view only turns or slides towards it
+  const yaw = target.kind === "label" ? (Math.atan2(target.work.x + target.x, -(target.work.z + target.z)) * 180) / Math.PI : target.yaw;
+  if (!close || owner.w === undefined || owner.h === undefined) return camera.go({ x: 0, y: 0, z: 0, pitch: 0, yaw: near(yaw) }, instant);
   const top = small() ? 150 : 70, bottom = small() ? 160 : 130;
   const space = Math.max(200, camera.h - top - bottom);
-  const distance = Math.min(HALF * 2 - 160, Math.max((target.h * 1.12 * camera.p) / space, (target.w * camera.p) / (camera.w * 0.84)));
-  camera.go({ x: target.x + target.wall.nx * distance, z: target.z + target.wall.nz * distance, y: (target.cy ?? WORK_Y) - ((top + space / 2 - camera.h / 2) * distance) / camera.p, pitch: 0, yaw: near(target.wall.yaw) }, instant);
+  const distance = Math.min(HALF * 2 - 160, Math.max((owner.h * 1.12 * camera.p) / space, (owner.w * camera.p) / (camera.w * 0.84)));
+  // slid along the wall until the label is in view: for a work only when the window can hold its frame too
+  let slide = 0;
+  if (owner.kind === "work") {
+    const scale = camera.p / distance, half = camera.w / 2 - 12;
+    const over = Math.max(0, (Math.hypot(owner.labelStop.x - owner.x, owner.labelStop.z - owner.z) + LABEL / 2) * scale - half);
+    if (target.kind === "label" || over <= half - (owner.w / 2) * scale) slide = over / scale;
+  }
+  camera.go({ x: owner.x + owner.wall.nx * distance + owner.wall.tx * slide, z: owner.z + owner.wall.nz * distance + owner.wall.tz * slide, y: (owner.cy ?? WORK_Y) - ((top + space / 2 - camera.h / 2) * distance) / camera.p, pitch: 0, yaw: near(owner.wall.yaw) }, instant);
 }
 
 function leave(keep?: Work | DoorStop) {
@@ -445,12 +454,12 @@ function act(name: string | undefined) {
     return face(target, close || small());
   }
   if (name === "nextRoom" || name === "previousRoom") return through(null, name === "nextRoom" ? 1 : -1);
-  if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : face(aim.kind === "label" ? aim.work : aim, !close || aim.kind === "label");
+  if (name === "enter" && aim) return aim.kind === "door" ? through(aim) : aim.kind === "label" ? face(aim.work) : face(aim, !close);
   if (name === "up") return openGrid();
   if (name === "back" && aim && close) return face(aim.kind === "label" ? aim.work : aim, false);
   if (name === "label") {
     const work = current();
-    if (work) return face(aim === work.labelStop ? work : work.labelStop, true);
+    if (work) return face(aim === work.labelStop ? work : work.labelStop);
     return;
   }
   if (name === "again") { shown = settings.get().finish === "construction" && settings.get().guides; $("show-construction").setAttribute("aria-pressed", String(shown)); return faced?.player.play(); }
@@ -788,7 +797,7 @@ const release = (event: PointerEvent) => {
   const label = hit.closest?.(".label");
   if (label) {
     const owner = works.find((w) => w.label === label);
-    if (owner) return face(aim === owner.labelStop ? owner : owner.labelStop, true);
+    if (owner) return face(aim === owner.labelStop ? owner : owner.labelStop);
     return;
   }
   const node = hit.closest<HTMLElement>(".work");
@@ -797,7 +806,7 @@ const release = (event: PointerEvent) => {
     if (!work) return;
     // a click on a work that is drawing finishes it; it never starts it over (a double click, R or ↻ does)
     if (work === faced && (work.player.hurry() || work.player.finish())) return;
-    return work === faced && close ? undefined : face(work, true);
+    return work === aim && close ? undefined : face(work, true);
   }
   const sign = hit.closest?.(".sign[data-door]");
   if (sign) return face(doors.find((d) => d.sign === sign), true);
