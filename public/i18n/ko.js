@@ -159,7 +159,7 @@ export default {
     "signin.soon": "로그인은 준비 중입니다.",
     "signin.local": "지금은 문장첩과 좋아요가 이 브라우저에만 저장됩니다.",
     // ---- directory
-    "finder.search": "검색: 이름, 읽는 법, 로마자",
+    "finder.search": "검색: 이름, 종류, 읽는 법, 로마자",
     "finder.searchLabel": "문장 검색",
     "finder.view": "보기",
     "finder.sign": "안내판",

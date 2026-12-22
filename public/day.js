@@ -1,10 +1,8 @@
+import ROUNDS from "./data/day-rounds.js";
 // Which day a page shows and which crest belongs to it. A dated address must show the same crest for good.
 const DAY = 86400000;
 export const FIRST_DAY = "2026-12-03";
 export const DAYS_AHEAD = 7;
-// Each round says from which day the crests up to which number take their turn. When a release adds crests, add a round that starts more than
-// DAYS_AHEAD days from then; never change a round that has begun.
-const ROUNDS = [{ from: FIRST_DAY, upTo: 1249 }];
 export const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 export const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 /** The day an address names, or null when it is not a date, is before the site's first day, or is more than DAYS_AHEAD days away. */

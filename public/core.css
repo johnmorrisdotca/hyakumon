@@ -60,10 +60,10 @@ rt { font-size: 0.55em; font-weight: 500; letter-spacing: 0; line-height: 1; }
 /* settings popover */
 .settings { position: fixed; z-index: 30; top: 62px; right: 16px; width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 84px); overflow: auto; padding: 16px 18px 14px; background: var(--ui-panel); color: var(--ui-panel-fg); border: 1px solid var(--ui-line); box-shadow: 0 18px 50px rgb(0 0 0 / 0.28); }
 .settings h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; }
-.set-row { display: grid; grid-template-columns: 1fr; gap: 5px; padding: 7px 0; border-top: 1px solid var(--ui-line); }
+.set-row { display: grid; grid-template-columns: 1fr; gap: 5px; padding: 5px 0; border-top: 1px solid var(--ui-line); }
 .set-name { font-size: 12px; letter-spacing: 0.04em; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; }
-.seg button { flex: 1 1 auto; min-height: 34px; padding: 3px 8px; font-size: 12px; line-height: 1.2; border: 1px solid var(--ui-line); display: grid; justify-items: center; align-content: center; }
+.seg button { flex: 1 1 auto; min-height: 40px; padding: 3px 8px; font-size: 12px; line-height: 1.2; border: 1px solid var(--ui-line); display: grid; justify-items: center; align-content: center; }
 .seg button[aria-checked="true"] { background: var(--ui-panel-fg); color: var(--ui-panel); border-color: var(--ui-panel-fg); }
 .swatches button { flex: 0 0 34px; width: 34px; height: 34px; min-height: 0; border-radius: 50%; background: var(--swatch) !important; border: 1px solid var(--ui-line); }
 .swatches button[aria-checked="true"] { outline: 2px solid var(--ui-accent); outline-offset: 2px; }

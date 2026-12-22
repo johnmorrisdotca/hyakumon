@@ -34,8 +34,28 @@ if (canvas && labelLayer) {
     canvas.id = "building-canvas";
     labelLayer.className = "model-labels";
     labelLayer.setAttribute("aria-hidden", "true");
+    // The labels lie over the canvas, so a drag that starts on one is handed to the canvas; a press that stays put is still a click on the label.
+    labelLayer.addEventListener("pointerdown", (down) => {
+        const done = () => {
+            for (const type of ["pointermove", "pointerup", "pointercancel"])
+                removeEventListener(type, watch);
+        };
+        const watch = (event) => {
+            if (event.pointerId !== down.pointerId)
+                return;
+            if (event.type !== "pointermove")
+                return done();
+            if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) <= 8)
+                return;
+            done();
+            canvas.dispatchEvent(new PointerEvent("pointerdown", down));
+            canvas.dispatchEvent(new PointerEvent("pointermove", event));
+        };
+        for (const type of ["pointermove", "pointerup", "pointercancel"])
+            addEventListener(type, watch);
+    });
 }
-const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/view-controls/define.js";
+const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.9.0/dist/view-controls/define.js";
 const root = document.createElement("main");
 root.className = "building-page";
 const languageDialog = document.querySelector("#langs");
@@ -397,6 +417,9 @@ function viewChanged(event, bar) {
     const detail = event.detail;
     lastView = { yaw: detail.yaw, tilt: detail.tilt, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
     model?.view(detail);
+    // A finger on a label scrolls or turns as it would on the model under it.
+    if (labelLayer && canvas)
+        labelLayer.style.touchAction = canvas.style.touchAction;
     const held = model?.held();
     if (held)
         bar.set(held);

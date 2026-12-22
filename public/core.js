@@ -8,7 +8,7 @@ import { describe as describeName, lang, languages, linkLanguage, number, onLang
 import { isRecord, prefs, readStored } from "./store.js";
 import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
-import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.3.0/dist/ruby/index.js";
+import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.9.0/dist/ruby/index.js";
 export { ruby };
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.20.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -205,6 +205,18 @@ export function createSettings() {
         on: (fn) => listeners.add(fn),
     };
 }
+export const INKS = [
+    { key: "black", color: "#141414" },
+    { key: "red", color: "#d3281d" },
+    { key: "cobalt", color: "#1d47a8" },
+    { key: "grey", color: "#6b6964" },
+];
+export const PAPERS = [
+    { key: "white", color: "#fbfaf7" },
+    { key: "cream", color: "#f3ecd9" },
+    { key: "paleGrey", color: "#e7e6e2" },
+    { key: "palePink", color: "#f6e3dc" },
+];
 // ---------- likes ----------
 // A like is a public bump, for later. A visitor's own likes are kept in this browser. There is no count yet, and none is invented.
 // WHEN THERE IS A BACKEND, these two functions are the only places that change:
@@ -292,6 +304,11 @@ export const book = {
             fn(id, kept);
     },
 };
+// A page brought back by Back must not write an old list over what another page has kept or taken out since.
+addEventListener("pageshow", (event) => {
+    if (event.persisted && entries.map((e) => e.id).join() !== (readStored(BOOK_KEY) ?? []).map((e) => e.id).join())
+        location.reload();
+});
 const RIBBON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17l-5-4.2-5 4.2z"/></svg>`;
 /** A ribbon bookmark: keep this crest in your book. */
 export function keepButton(id) {
@@ -450,7 +467,7 @@ export class Player {
         // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
         const keep = s.finish === "construction" && s.guides && lastBeforeRubOut(source) < source.steps.length - 1;
         const total = (keep ? times[lastBeforeRubOut(source) + 1] : undefined) ?? durationOf(source);
-        this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
+        this.host.innerHTML = animatedSvg(source, { speed: s.speed, guides: s.guides, ...(s.guides ? {} : { centres: false, compassArm: false, widths: false }), fill: s.fill, inkDraw: s.pen, id: "hk" + ++drawings, ...s.options });
         this.state = "playing";
         const began = performance.now();
         let last = -2;
