@@ -31,8 +31,10 @@ for (const c of crests)
     // names not yet in the hall wait for the package to mark warrior houses; a house in the hall keeps what already hangs
     const hung = previous.HOUSES.find((x) => (x.note?.ja ?? x.ja) === h.ja);
     if (!hung) continue;
+    // a crest stays only while its record still names the house, by id or by name
+    const named = (id) => byId.get(id).families?.some((f) => (hung.id && f.house === hung.id) || f.ja === (hung.note?.ja ?? hung.ja));
     // entries with the same kanji are one house: "Ashikaga" and "Ashikaga (granted)", "Hojo" and "Hojo (Kamakura)"
-    const house = houses.get(h.ja) ?? { en: h.en, ja: h.ja, reading: h.reading, crests: [...hung.crests] };
+    const house = houses.get(h.ja) ?? { id: hung.id, en: h.en, ja: h.ja, reading: h.reading, crests: hung.crests.filter(named) };
     if (!h.en.includes("(") || house.en.includes("(")) house.en = house.en.includes("(") && !h.en.includes("(") ? h.en : house.en.replace(/ \(granted\)$/, "");
     if (!house.crests.includes(c.id)) house.crests.push(c.id);
     houses.set(h.ja, house);

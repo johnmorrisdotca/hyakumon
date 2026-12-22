@@ -34,6 +34,7 @@ export interface CatalogueData {
 }
 
 export interface House extends Name {
+  id?: string;
   reading: string;
   crests: string[];
   note?: Name & { reading: string };

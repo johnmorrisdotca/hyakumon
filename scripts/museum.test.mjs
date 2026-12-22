@@ -1,3 +1,4 @@
+import { manifest } from "@johnmorrisdotca/kamon-crests/manifest";
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import catalogue from "../src/concepts/2/catalogue.ts";
@@ -26,6 +27,14 @@ test("keeps each Samurai house together in one bay", () => {
     const bays = samurai.filter((bay) => bay.works.some((work) => work.house === house));
     assert.equal(bays.length, 1);
     assert.deepEqual(bays[0].works.filter((w) => w.house === house).map((w) => w.id), house.crests);
+  }
+});
+
+test("hangs no crest in a house its record does not name", () => {
+  for (const house of HOUSES) {
+    const ja = house.note?.ja ?? house.ja;
+    const unnamed = house.crests.filter((id) => !manifest(id).families?.some((f) => (house.id && f.house === house.id) || f.ja === ja));
+    assert.deepEqual(unnamed, [], ja);
   }
 });
 
