@@ -1,7 +1,7 @@
 // The languages the site will have, with no browser in it, so the checks can read it too.
 export const DEFAULT = "en";
 /** Every language the site will have. Only the `enabled` ones are offered; a language is turned on by adding its file and setting `enabled`.
-    `short` is what the small control shows, `crests` says that `crests.<code>.js` (the crests', families' and houses' descriptive names) exists. */
+    `short` is what the small control shows, `crests` says that the package's `i18n/<code>` (crests, families, chapters) and `crests.<code>.js` (houses) exist. */
 export const LANGUAGES = [
   { code: "en", flag: "GB", name: "English", english: "English", short: "EN", dir: "ltr", enabled: true, crests: false },
   { code: "ja", flag: "JP", name: "日本語", reading: "にほんご", english: "Japanese", short: "JA", dir: "ltr", enabled: true, crests: false },

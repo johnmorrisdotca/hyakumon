@@ -50,8 +50,11 @@ const load = async (code) => {
         dictionaries[code] = isRecord(words) ? words : en;
     }
     if (known(code)?.crests && !tables[code]) {
-        const { default: names } = await import(`./crests.${code}.js`).catch(() => ({ default: {} }));
-        tables[code] = isRecord(names) ? names : {};
+        const [names, { default: houses }] = await Promise.all([
+            import(/* @vite-ignore */ `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.21.0/dist/i18n/${code}.js`).catch(() => ({})),
+            import(/* @vite-ignore */ `./crests.${code}.js`).catch(() => ({ default: {} })),
+        ]);
+        tables[code] = { crests: names.CREST_NAMES, families: names.MOTIF_FAMILY_NAMES, chapters: names.CHAPTER_NAMES, houses: houses.houses };
     }
 };
 const applyToPage = () => {

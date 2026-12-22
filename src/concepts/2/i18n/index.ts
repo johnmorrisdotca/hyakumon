@@ -59,7 +59,7 @@ export const numeral = (n: number) => (current === "ja" ? KANJI[n] || String(n) 
 export const number = (n: number | string) => Number(n).toLocaleString(current === "pseudo" ? "en" : current);
 
 /** The descriptive name of something the catalogue names: a crest, a family, a chapter or a house. `base` is the catalogue's own { en, ja };
-    other languages read `crests.<code>.js`, kind by kind and id by id, and say the English where it has nothing yet. */
+    other languages read the package's `i18n/<code>` (houses: `crests.<code>.js`), kind by kind and id by id, and say the English where they have nothing. */
 export type NameKind = "crests" | "families" | "chapters" | "houses";
 export const describe = (kind: NameKind, id: string, base: Name) => {
   if (current === "ja") return base.ja;
@@ -74,8 +74,11 @@ const load = async (code: LanguageCode) => {
     dictionaries[code] = isRecord(words) ? words : en;
   }
   if (known(code)?.crests && !tables[code]) {
-    const { default: names }: { default: unknown } = await import(`./crests.${code}.js`).catch(() => ({ default: {} }));
-    tables[code] = isRecord(names) ? names : {};
+    const [names, { default: houses }] = await Promise.all([
+      import(/* @vite-ignore */ `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.21.0/dist/i18n/${code}.js`).catch(() => ({})),
+      import(/* @vite-ignore */ `./crests.${code}.js`).catch(() => ({ default: {} })),
+    ]);
+    tables[code] = { crests: names.CREST_NAMES, families: names.MOTIF_FAMILY_NAMES, chapters: names.CHAPTER_NAMES, houses: houses.houses };
   }
 };
 
