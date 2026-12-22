@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "./fixtures.mjs";
+import catalogue from "../../src/concepts/2/catalogue.ts";
 import { empty } from "../../src/concepts/2/data/book-families.ts";
+
+const crests = Object.values(catalogue.crests);
 
 async function checkPlan(page) {
   await page.goto("/building?lang=en");
   await page.locator(".building-plan").waitFor();
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
   assert.equal(await page.locator(".building-floors button").count(), 10);
-  assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,248", "0", "142", String(empty.length)]);
+  assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), [crests.length.toLocaleString("en-US"), "0", String(crests.filter((crest) => crest[7] === "variant").length), String(empty.length)]);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
