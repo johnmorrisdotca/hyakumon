@@ -10,3 +10,8 @@ test("the language box opens with its flags drawn at their own size", async ({ p
   await page.locator("#langs[open]").waitFor();
   assert.deepEqual(await sizes(), Array(8).fill([24, 18, true]));
 });
+
+test("the browser is told not to offer past entries in the search field", async ({ page, baseURL: origin }) => {
+  await page.goto(`${origin}/directory?lang=en`);
+  assert.equal(await page.locator(".finder-search").getAttribute("autocomplete"), "off");
+});

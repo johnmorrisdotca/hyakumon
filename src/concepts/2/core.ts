@@ -669,7 +669,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
     <header class="finder-head">
       <h2><b></b></h2>
       <form class="finder-form" role="search" action="/search">
-        <input type="search" class="finder-search" name="q" />
+        <input type="search" class="finder-search" name="q" autocomplete="off" />
         <button type="submit" class="btn"></button>
       </form>
       <div class="views" role="group">
