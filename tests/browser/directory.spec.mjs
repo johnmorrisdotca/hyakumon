@@ -69,3 +69,19 @@ test("search also finds a crest by its gallery, its wing and what the package kn
   await page.locator(".finder-search").fill("zzqxv");
   await page.locator(".finder-lead", { hasText: /^0 / }).waitFor();
 });
+
+test("the way back to another language can be read from any language", async ({ page, baseURL: origin }) => {
+  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=zh-TW`);
+  const button = page.locator("#bar [data-lang-button]");
+  await button.waitFor();
+  assert.equal(await button.locator("span").textContent(), "ZH-TW");
+  assert.equal(await button.locator("svg").isVisible(), true);
+  assert.match(await button.getAttribute("aria-label"), /Language/);
+  await button.click();
+  await page.locator("#langs[open]").waitFor();
+  assert.match(await page.locator("#langs h2").textContent(), /Language/);
+  const names = await page.locator("#langs [role=radio]").allInnerTexts();
+  for (const english of ["English", "Japanese", "Chinese (Simplified)", "Chinese (Traditional)", "German", "French", "Spanish", "Korean"]) {
+    assert.ok(names.some((name) => name.includes(english)), english);
+  }
+});
