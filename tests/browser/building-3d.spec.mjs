@@ -59,6 +59,22 @@ test.describe("desktop", () => {
     assert.equal(await page.evaluate(() => getSelection().toString()), "");
   });
 
+  test("a drag that starts on a label turns the model, and a click on one still picks its room", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    const label = page.locator(".model-label", { hasText: "041 Pine" });
+    await label.waitFor();
+    await stage(page).scrollIntoViewIfNeeded();
+    const start = await label.boundingBox();
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(start.x + start.width / 2 + 120, start.y + start.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(async () => (await label.boundingBox()).x - start.x).toBeGreaterThan(5);
+    assert.doesNotMatch(page.url(), /room=/);
+    await label.click();
+    await page.waitForURL(/room=/);
+  });
+
   test("the model says it is loading until it can draw", async ({ page, baseURL: origin }) => {
     let arrive;
     const held = new Promise((done) => { arrive = done; });
