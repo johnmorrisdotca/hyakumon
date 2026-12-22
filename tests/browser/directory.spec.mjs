@@ -26,3 +26,20 @@ test("the directory's top bar is one height", async ({ page, baseURL: origin }) 
     assert.equal(new Set(boxes.map(([top]) => top)).size, rows, `${width} wide`);
   }
 });
+
+test("the sign board has three columns when wide, then two, then one, and keys still reach a room", async ({ page, baseURL: origin }) => {
+  for (const [width, columns] of [[1440, 3], [800, 2], [390, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${origin}/directory?lang=en`);
+    await page.locator("#finder[open] .board").waitFor();
+    const lefts = await page.locator(".wing:first-child .row.tag").evaluateAll((rows) => new Set(rows.map((row) => Math.round(row.getBoundingClientRect().left))).size);
+    assert.equal(lefts, columns, `${width} wide`);
+  }
+  await page.locator(".wing:first-child .row.tag").first().focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.locator("#finder[open]").waitFor({ state: "hidden" });
+  await page.waitForURL(/\/gallery\//);
+  await page.locator("#open-finder").click();
+  await page.locator("#finder[open] .row.tag.here").first().waitFor();
+});
