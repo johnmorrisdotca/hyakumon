@@ -122,6 +122,7 @@ export default {
 
   // ---- settings
   "settings.title": "How crests draw",
+  "settings.reset": "Reset settings",
   "settings.speed": "Speed",
   "settings.speed.slow": "Slow",
   "settings.speed.normal": "Normal",

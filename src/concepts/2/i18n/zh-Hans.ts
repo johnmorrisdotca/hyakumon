@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "家纹的绘制方式",
+  "settings.reset": "恢复默认设置",
   "settings.speed": "速度",
   "settings.speed.slow": "慢",
   "settings.speed.normal": "正常",

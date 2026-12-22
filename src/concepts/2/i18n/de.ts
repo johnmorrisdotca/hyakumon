@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "So wird gezeichnet",
+  "settings.reset": "Zurücksetzen",
   "settings.speed": "Tempo",
   "settings.speed.slow": "Langsam",
   "settings.speed.normal": "Normal",

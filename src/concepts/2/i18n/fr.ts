@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "Réglages du tracé",
+  "settings.reset": "Réinitialiser",
   "settings.speed": "Vitesse",
   "settings.speed.slow": "Lente",
   "settings.speed.normal": "Normale",

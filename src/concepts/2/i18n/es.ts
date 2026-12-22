@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "Cómo se dibujan los emblemas",
+  "settings.reset": "Restablecer",
   "settings.speed": "Velocidad",
   "settings.speed.slow": "Lenta",
   "settings.speed.normal": "Normal",

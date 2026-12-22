@@ -21,3 +21,17 @@ test("with guide lines hidden only the steps that draw are played and counted, a
   await page.locator("#show-construction").waitFor();
   await page.locator('#settings [data-name="finish"]').waitFor();
 });
+
+test("reset puts every setting back, and is off when there is nothing to put back", async ({ page, baseURL: origin }) => {
+  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=en`);
+  await page.locator("#open-settings").click();
+  const reset = page.locator("#settings .set-reset");
+  assert.equal(await reset.isDisabled(), true);
+  await page.locator('#settings [data-name="guides"] button').nth(1).click();
+  await page.locator('#settings [data-name="paper"] button').nth(1).click();
+  await reset.click();
+  assert.equal(await reset.isDisabled(), true);
+  assert.equal(await page.locator('#settings [data-name="guides"] button').first().getAttribute("aria-checked"), "true");
+  await page.locator("#show-construction").waitFor();
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("hyakumon.prefs")).settings), {});
+});

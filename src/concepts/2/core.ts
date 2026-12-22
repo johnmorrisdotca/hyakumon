@@ -199,6 +199,17 @@ export function createSettings() {
       prefs.set("settings", { ...chosen });
       for (const fn of listeners) fn(name, value);
     },
+    isDefault() {
+      const values = this.get();
+      return Object.entries(DEFAULTS).every(([name, value]) => values[name as Setting] === (name === "captions" ? captionMode("auto") : value));
+    },
+    reset() {
+      const before = this.get();
+      for (const name of Object.keys(chosen)) delete chosen[name];
+      prefs.set("settings", {});
+      const after = this.get();
+      for (const name of Object.keys(DEFAULTS) as Setting[]) if (before[name] !== after[name]) for (const fn of listeners) fn(name, after[name]);
+    },
     on: (fn: SettingListener) => listeners.add(fn),
   };
 }
@@ -601,10 +612,12 @@ export function mountSettings(button: HTMLElement, panel: HTMLElement, settings:
             list.map((o, i) => `<button type="button" role="radio" data-value="${i}" title="${swatch(area, o.key)}" aria-label="${swatch(area, o.key)}" style="--swatch:${o.color}"></button>`).join("") +
             `</div></div>`,
         )
-        .join("");
+        .join("") +
+      `<button type="button" class="btn set-reset">${t("settings.reset")}</button>`;
     sync();
   };
   const sync = () => {
+    panel.querySelector<HTMLButtonElement>(".set-reset")!.disabled = settings.isDefault();
     for (const group of panel.querySelectorAll<HTMLElement>(".seg")) {
       const name = group.dataset.name;
       if (!isSetting(name)) continue;
@@ -617,6 +630,11 @@ export function mountSettings(button: HTMLElement, panel: HTMLElement, settings:
     }
   };
   panel.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".set-reset")) {
+      settings.reset();
+      sync();
+      return;
+    }
     const b = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[role=radio]") : null;
     const name = b?.parentElement?.dataset.name;
     if (!isSetting(name) || b?.dataset.value === undefined) return;

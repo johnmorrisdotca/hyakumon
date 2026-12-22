@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "그리기 설정",
+  "settings.reset": "기본값으로 되돌리기",
   "settings.speed": "속도",
   "settings.speed.slow": "느리게",
   "settings.speed.normal": "보통",

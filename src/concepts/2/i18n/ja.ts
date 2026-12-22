@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "描き方の設定",
+  "settings.reset": "初期設定に戻す",
   "settings.speed": "速さ",
   "settings.speed.slow": "ゆっくり",
   "settings.speed.normal": "ふつう",

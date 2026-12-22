@@ -121,6 +121,7 @@ export default {
 
   // ---- settings
   "settings.title": "家紋的繪製方式",
+  "settings.reset": "恢復預設設定",
   "settings.speed": "速度",
   "settings.speed.slow": "慢",
   "settings.speed.normal": "正常",
