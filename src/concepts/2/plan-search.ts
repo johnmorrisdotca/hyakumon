@@ -16,10 +16,9 @@ export interface PlanHit {
 export function planHits(rooms: ExhibitPlan[], query: string, limit = 8): PlanHit[] {
   const galleries = rooms.filter((room) => room.kind === "gallery");
   const hits = new Map<string, PlanHit>();
-  const [, number, part] = /^0*(\d+)(?:[·.\-](\d+))?$/.exec(query) ?? [];
-  if (number) {
-    for (const room of galleries) if (room.number === Number(number) && (!part || room.part + 1 === Number(part))) hits.set(room.key, { room: room.key });
-  } else {
+  const [, number, part] = /^0*(\d+)(?:[·.\-\u2013](\d+))?$/.exec(query) ?? [];
+  if (number) for (const room of galleries) if (room.number === Number(number) && (!part || room.part + 1 === Number(part))) hits.set(room.key, { room: room.key });
+  if (!hits.size) {
     const found = matcher(query);
     for (const { key, family } of galleries) if (found([family.id, family.ja, family.reading], [family.ja, family.reading])) hits.set(key, { room: key });
     for (const { key, family } of galleries) if (found([family.en, cat.familyDesc(family)], [])) hits.set(key, { room: key });
