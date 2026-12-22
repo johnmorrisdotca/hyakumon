@@ -7,7 +7,7 @@ async function checkPlan(page) {
   await page.locator(".building-plan").waitFor();
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
   assert.equal(await page.locator(".building-floors button").count(), 10);
-  assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,112", "0", "128", String(empty.length)]);
+  assert.deepEqual(await page.locator(".building-coverage dd").allTextContents(), ["1,193", "0", "142", String(empty.length)]);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
