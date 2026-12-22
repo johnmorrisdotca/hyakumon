@@ -67,7 +67,7 @@ for (const [size, options] of sizes) {
       assert.equal(clicked.name, first.name, `${size}: a click on a label stays with its crest`);
       assert(within(clicked.labels[0], clicked.vp), `${size}: a click on a label brings it all into view`);
       await page.locator("#read-label").click();
-      await page.waitForFunction(() => document.querySelector(".work.is-faced") && !document.querySelector(".label.near") === false);
+      await page.waitForFunction(() => document.querySelector(".work.is-faced") && !document.querySelector(".label.near"));
       assert(centred((await rects(page)).work[0], clicked.vp), `${size}: the button goes back to the frame`);
     });
   });
