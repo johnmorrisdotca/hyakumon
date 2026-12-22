@@ -1,4 +1,4 @@
-html.has-building, .has-building body { height: auto; min-height: 100%; overflow: auto; }
+html.has-building, .has-building body { height: auto; min-height: 100%; overflow: visible; overscroll-behavior: auto; }
 .has-building body { background: #f4f2eb; }
 .building-page { width: min(100% - 64px, 1320px); margin: auto; padding-bottom: 40px; }
 .building-header { min-height: 68px; display: flex; align-items: center; gap: 22px; border-bottom: 1px solid #b8b4ab; font-size: 13px; font-weight: 700; }
@@ -140,7 +140,7 @@ a.map-hit { cursor: pointer; }
 .building-empty-families small { grid-column: 1 / -1; }
 .building-coming { font-size: 12px; font-weight: 750; }
 @media (max-width: 790px) {
-  .building-grid { grid-template-columns: 1fr; gap: 12px; }
+  .building-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .building-page { width: calc(100% - 28px); }
   .building-header { min-height: 55px; gap: 15px; }
   .building-title { display: block; margin: 23px 0 15px; }

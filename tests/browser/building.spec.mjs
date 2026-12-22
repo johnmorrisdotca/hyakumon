@@ -14,6 +14,13 @@ async function checkPlan(page) {
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
+  test("the wheel scrolls the page to the bottom of the plan", async ({ page }) => {
+    await checkPlan(page);
+    await page.locator(".building-drawing-head").hover();
+    await page.mouse.wheel(0, 5000);
+    await page.waitForFunction(() => document.querySelector(".building-plan").getBoundingClientRect().bottom <= innerHeight);
+  });
+
   test("the plan links to exhibits, shows all floors and supports the tower walk", async ({ page, baseURL: origin }) => {
     await checkPlan(page);
     await page.getByRole("button", { name: "10F · Floor 10", exact: true }).click();
