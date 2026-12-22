@@ -7,7 +7,7 @@ afterEach(() => vi.unstubAllGlobals());
 test("reads the pinned manifest and recovers motif families and chapters from the adjacent module", async () => {
   const path = fileURLToPath(new URL("../../node_modules/@johnmorrisdotca/kamon-crests/dist/manifest.json", import.meta.url));
   const manifest = await readManifest(path);
-  expect(manifest.version).toBe("1.20.0");
+  expect(manifest.version).toBe("1.21.0");
   expect(manifest.crests).toEqual(expect.arrayContaining([expect.objectContaining({ id: "ura-yamabuki", family: "yamabuki" })]));
   expect(manifest.families).toEqual(expect.arrayContaining([expect.objectContaining({ id: "yamabuki", chapter: "plants" })]));
   expect(manifest.chapters).toEqual(expect.arrayContaining([expect.objectContaining({ id: "plants" })]));
