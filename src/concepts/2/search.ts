@@ -21,10 +21,14 @@ export function prepareSearch(then?: () => void) {
 
 const fold = (s: string) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-\u2013\u30fb\u00b7'\u2019]+/g, "");
 
+const words = (s: string) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'\u2019]/g, "").split(/[^\p{L}\p{N}]+/u);
+
 /** A test for one crest's strings: `fields` are the strings to look in, `kanaFields` the Japanese ones (name and reading). */
 export function matcher(query: string) {
   const q = fold(query);
   const kana = toKana?.(query.toLowerCase().replace(/[\s-]+/g, "")) ?? null;
   const k = kana ? fold(kana) : /^[\u3041-\u309f\u30a0-\u30ff]+$/.test(q) ? q : null;
-  return (fields: string[], kanaFields: string[]) => fields.some((s) => fold(s).includes(q)) || (k !== null && kanaFields.some((s) => fold(s).includes(k)));
+  // A query in Latin letters starts at the start of a word, so "kiri" is not found across the space in "Rock iris".
+  const holds = /^\d*[a-z][a-z\d]*$/.test(q) ? (s: string) => words(s).some((_, i, all) => all.slice(i).join("").startsWith(q)) : (s: string) => fold(s).includes(q);
+  return (fields: string[], kanaFields: string[]) => fields.some(holds) || (k !== null && kanaFields.some((s) => fold(s).includes(k)));
 }
