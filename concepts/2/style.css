@@ -361,7 +361,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .crest-poster .p-figures dt[lang="ja"] { font-family: var(--ui-font-ja); }
 .crest-poster .p-note { bottom: 104px; pointer-events: none; }
 .p-tools { position: absolute; right: 40px; bottom: 34px; display: flex; gap: 8px; align-items: stretch; }
-.p-tools button { min-height: 46px; padding: 0 16px; border: 1px solid #141414; background: #f1eee7; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 8px; }
+.p-tools button { min-height: 40px; padding: 0 16px; border: 1px solid #141414; background: #f1eee7; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 8px; }
 .p-tools .p-back { background: #141414; color: #fbfaf7; }
 .p-tools .p-back b { font-size: 20px; font-weight: 400; }
 .p-tools button:hover { background: var(--red); color: #fff; border-color: var(--red); }
@@ -415,7 +415,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 
 .crest-poster .p-figures { max-width: calc(100vw - 800px); overflow: hidden; }
 @media (max-width: 1100px) and (min-width: 721px) { .crest-poster .p-figures { max-width: calc(100vw - 480px); } }
-@media (max-width: 720px) { .crest-poster .p-figures { max-width: none; } .p-tools .p-again { flex: 0 0 46px; } }
+@media (max-width: 720px) { .crest-poster .p-figures { max-width: none; } .p-tools .p-again { flex: 0 0 40px; } }
 
 @media (min-width: 721px) {
   .p-tools { top: 74px; bottom: auto; }
