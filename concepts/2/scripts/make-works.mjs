@@ -25,7 +25,7 @@ const EXHIBITS = {
   nanori: { title: "Nanori", word: { ja: "名乗り", reading: "なのり" }, localized: true },
   "rest-in-pieces": { title: "REST in Pieces", word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
 };
-const NON_NPM = new Set(["itsutsu", "kinshu", "sumilabu"]);
+const NON_NPM = new Set(["itsutsu", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", sumilabu: "https://sumilabu.com" };
 
 const placed = new Set();

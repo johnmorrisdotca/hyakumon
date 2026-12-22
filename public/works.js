@@ -596,9 +596,8 @@ const works = [
                 "description": "",
                 "demo": "",
                 "site": "",
-                "npm": "",
-                "github": "https://github.com/johnmorrisdotca/kinshu",
-                "nonNpm": true
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kinshu",
+                "github": "https://github.com/johnmorrisdotca/kinshu"
             },
             {
                 "name": "sumilabu",
