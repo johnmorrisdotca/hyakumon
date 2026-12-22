@@ -1,7 +1,7 @@
 // The directory's search: a name matches as it is written, in katakana or hiragana, or as romaji of any kind (Hepburn, Kunrei, macrons).
 // The kana folding is nanori's; the romaji reader is one small file of @johnmorrisdotca/jisho, and the crests' motifs and other names are searched
 // by the search of @johnmorrisdotca/kamon-crests. Both are fetched the first time the search box is used.
-import { toHiragana } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/nanori@0.2.0/dist/kana.js";
+import { toHiragana } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/nanori@0.3.0/dist/kana.js";
 let toKana: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/romaji.js").romajiToKana | null = null;
 export let findCrests: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.20.0/dist/search.js").findCrests | null = null;
 let pending: Promise<unknown> | null = null;
