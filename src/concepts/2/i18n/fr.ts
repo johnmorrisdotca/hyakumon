@@ -280,6 +280,7 @@ export default {
   "lang.title": "Langue",
 
   "building.title": "Plan du musée",
+  "building.search": "Trouver une salle : numéro, famille ou blason",
   "building.planView": "Plan d’étage",
   "building.modelView": "Modèle 3D",
   "building.loading": "Chargement du modèle 3D…",

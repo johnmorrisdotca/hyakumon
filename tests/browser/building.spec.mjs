@@ -95,7 +95,7 @@ test.describe("phone", () => {
       assert.equal(await page.locator(".building-title h1").textContent(), title);
       const overflowing = await page.evaluate(async () => {
         await document.fonts.ready;
-        const labels = document.querySelectorAll(".building-title > *, .building-drawing-head > *, .building-legend span, .building-side h2, .building-coverage dt");
+        const labels = document.querySelectorAll(".building-title > *, .building-drawing-head > *, .building-legend button, .building-side h2, .building-coverage dt");
         return [document.documentElement, ...labels]
           .filter((element) => element.scrollWidth > element.clientWidth)
           .map((element) => element === document.documentElement ? "page" : element.textContent);

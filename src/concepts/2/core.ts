@@ -576,6 +576,20 @@ export const fillMarks = (root: ParentNode) => {
   for (const node of root.querySelectorAll(".mark:not(.ready)")) watcher ? watcher.observe(node) : fill(node);
 };
 
+// ---------- searching ----------
+
+/** The crests a search finds: by name, reading, romaji, gallery and wing, and by whatever the package knows about them. */
+export function crestHits(cat: Catalogue, query: string) {
+  const found = matcher(query);
+  const known = new Set(findCrests?.({ text: query }).map((crest) => crest.id));
+  return Object.keys(cat.crests).filter((id) => {
+    const [en, ja, reading] = cat.crests[id]!;
+    const f = cat.family[cat.familyOf[id]!]!;
+    const c = cat.chapter[f.chapter]!;
+    return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc], [ja, reading, f.ja, f.reading, c.ja]);
+  });
+}
+
 // ---------- the settings popover ----------
 
 interface Swatch { key: string; color: string }
@@ -766,14 +780,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
         wings.map((h) => `<button type="button" class="chip" data-chapter="${h.id}" aria-pressed="${h.id === chapter}"><b lang="ja">${h.mark}</b><span class="nm">${h.name}</span></button>`).join("");
     const aHall = wings.find((h) => h.id === chapter);
     if (query) {
-      const found = matcher(query);
-      const known = new Set(findCrests?.({ text: query }).map((crest) => crest.id));
-      const hits = Object.keys(cat.crests).filter((id) => {
-        const [en, ja, reading] = cat.crests[id]!;
-        const f = cat.family[cat.familyOf[id]!]!;
-        const c = cat.chapter[f.chapter]!;
-        return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc], [ja, reading, f.ja, f.reading, c.ja]);
-      });
+      const hits = crestHits(cat, query);
       lead.textContent = t("finder.found", { n: hits.length });
       crestList(hits.slice(0, 90));
     } else if (view === "sign") {
