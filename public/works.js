@@ -4,6 +4,7 @@ const works = [
         "works": [
             {
                 "name": "kamon-crests",
+                "title": "Kamon Crests",
                 "word": {
                     "ja": "家紋",
                     "en": "family crests",
@@ -17,6 +18,7 @@ const works = [
             },
             {
                 "name": "jisho",
+                "title": "Jisho",
                 "word": {
                     "ja": "辞書",
                     "en": "dictionary",
@@ -30,6 +32,7 @@ const works = [
             },
             {
                 "name": "bushu",
+                "title": "Bushu",
                 "word": {
                     "ja": "部首",
                     "en": "kanji radicals",
@@ -43,6 +46,7 @@ const works = [
             },
             {
                 "name": "kotoba",
+                "title": "Kotoba",
                 "word": {
                     "ja": "言葉",
                     "en": "words",
@@ -56,6 +60,7 @@ const works = [
             },
             {
                 "name": "kumimoji",
+                "title": "Kumimoji",
                 "word": {
                     "ja": "組み文字",
                     "en": "letters put together",
@@ -69,6 +74,7 @@ const works = [
             },
             {
                 "name": "hikidashi",
+                "title": "Hikidashi",
                 "word": {
                     "ja": "引き出し",
                     "en": "a drawer",
@@ -82,6 +88,7 @@ const works = [
             },
             {
                 "name": "koyomi-calendars",
+                "title": "Koyomi Calendars",
                 "word": {
                     "ja": "暦",
                     "en": "calendar",
@@ -95,6 +102,7 @@ const works = [
             },
             {
                 "name": "nanori",
+                "title": "Nanori",
                 "word": {
                     "ja": "名乗り",
                     "reading": "なのり"
@@ -112,6 +120,7 @@ const works = [
         "works": [
             {
                 "name": "chikyu-earth",
+                "title": "Chikyu Earth",
                 "word": {
                     "ja": "地球",
                     "en": "the Earth",
@@ -125,6 +134,7 @@ const works = [
             },
             {
                 "name": "wakusei-planets",
+                "title": "Wakusei Planets",
                 "word": {
                     "ja": "惑星",
                     "en": "planets",
@@ -138,6 +148,7 @@ const works = [
             },
             {
                 "name": "hoshi-stars",
+                "title": "Hoshi Stars",
                 "word": {
                     "ja": "星",
                     "en": "stars",
@@ -151,6 +162,7 @@ const works = [
             },
             {
                 "name": "uchusen-rockets",
+                "title": "Uchusen Rockets",
                 "word": {
                     "ja": "宇宙船",
                     "en": "spaceship",
@@ -169,6 +181,7 @@ const works = [
         "works": [
             {
                 "name": "chizu",
+                "title": "Chizu",
                 "word": {
                     "ja": "地図",
                     "en": "map",
@@ -182,6 +195,7 @@ const works = [
             },
             {
                 "name": "kuni",
+                "title": "Kuni",
                 "word": {
                     "ja": "国",
                     "en": "country",
@@ -195,6 +209,7 @@ const works = [
             },
             {
                 "name": "hata",
+                "title": "Hata",
                 "word": {
                     "ja": "旗",
                     "en": "flag",
@@ -208,6 +223,7 @@ const works = [
             },
             {
                 "name": "address-plus",
+                "title": "Address Plus",
                 "word": null,
                 "description": "Parse, validate, format and compare US, Canadian and Japanese addresses in TypeScript. A drop-in for parse-address, with postal code to region lookups and a demo in the browser.",
                 "demo": "https://johnmorrisdotca.github.io/address-plus/",
@@ -222,6 +238,7 @@ const works = [
         "works": [
             {
                 "name": "kyogijo-stadiums",
+                "title": "Kyogijo Stadiums",
                 "word": {
                     "ja": "競技場",
                     "en": "stadium",
@@ -235,6 +252,7 @@ const works = [
             },
             {
                 "name": "senshu-jerseys",
+                "title": "Senshu Jerseys",
                 "word": {
                     "ja": "選手",
                     "en": "athlete",
@@ -248,6 +266,7 @@ const works = [
             },
             {
                 "name": "dougu-sports",
+                "title": "Dougu Sports",
                 "word": {
                     "ja": "道具",
                     "en": "gear",
@@ -261,6 +280,7 @@ const works = [
             },
             {
                 "name": "meigen-sports",
+                "title": "Meigen Sports",
                 "word": {
                     "ja": "名言",
                     "en": "famous words",
@@ -274,6 +294,7 @@ const works = [
             },
             {
                 "name": "taisen-brackets",
+                "title": "Taisen Brackets",
                 "word": {
                     "ja": "対戦",
                     "en": "a match",
@@ -292,6 +313,7 @@ const works = [
         "works": [
             {
                 "name": "itsutsu",
+                "title": "Itsutsu",
                 "word": {
                     "ja": "五つ",
                     "en": "five",
@@ -306,6 +328,7 @@ const works = [
             },
             {
                 "name": "narabe",
+                "title": "Narabe",
                 "word": {
                     "ja": "並べ",
                     "en": "line them up",
@@ -319,6 +342,7 @@ const works = [
             },
             {
                 "name": "toranpu",
+                "title": "Toranpu",
                 "word": {
                     "ja": "トランプ",
                     "en": "playing cards"
@@ -331,6 +355,7 @@ const works = [
             },
             {
                 "name": "fuda-cards",
+                "title": "Fuda Cards",
                 "word": {
                     "ja": "札",
                     "en": "cards",
@@ -344,6 +369,7 @@ const works = [
             },
             {
                 "name": "hitotsu",
+                "title": "Hitotsu",
                 "word": {
                     "ja": "一つ",
                     "en": "one",
@@ -357,6 +383,7 @@ const works = [
             },
             {
                 "name": "domino",
+                "title": "Domino",
                 "word": {
                     "ja": "ドミノ",
                     "en": "dominoes"
@@ -369,6 +396,7 @@ const works = [
             },
             {
                 "name": "jarajara",
+                "title": "Jarajara",
                 "word": {
                     "ja": "ジャラジャラ",
                     "en": "the clatter of tiles"
@@ -381,6 +409,7 @@ const works = [
             },
             {
                 "name": "sugoroku",
+                "title": "Sugoroku",
                 "word": {
                     "ja": "双六",
                     "en": "backgammon",
@@ -394,6 +423,7 @@ const works = [
             },
             {
                 "name": "gunjin",
+                "title": "Gunjin",
                 "word": {
                     "ja": "軍人",
                     "en": "soldier",
@@ -407,6 +437,7 @@ const works = [
             },
             {
                 "name": "tenka",
+                "title": "Tenka",
                 "word": {
                     "ja": "天下",
                     "en": "the whole realm",
@@ -420,6 +451,7 @@ const works = [
             },
             {
                 "name": "korokoro",
+                "title": "Korokoro",
                 "word": {
                     "ja": "コロコロ",
                     "en": "rolling"
@@ -432,6 +464,7 @@ const works = [
             },
             {
                 "name": "kazu",
+                "title": "Kazu",
                 "word": {
                     "ja": "数",
                     "en": "numbers",
@@ -445,6 +478,7 @@ const works = [
             },
             {
                 "name": "meikyuu",
+                "title": "Meikyuu",
                 "word": {
                     "ja": "迷宮",
                     "en": "maze",
@@ -458,6 +492,7 @@ const works = [
             },
             {
                 "name": "suido",
+                "title": "Suido",
                 "word": {
                     "ja": "水道",
                     "en": "water pipes",
@@ -471,6 +506,7 @@ const works = [
             },
             {
                 "name": "tsunagi",
+                "title": "Tsunagi",
                 "word": {
                     "ja": "繋ぎ",
                     "en": "joining",
@@ -484,6 +520,7 @@ const works = [
             },
             {
                 "name": "tobiishi",
+                "title": "Tobiishi",
                 "word": {
                     "ja": "飛び石",
                     "en": "stepping stones",
@@ -497,6 +534,7 @@ const works = [
             },
             {
                 "name": "jirai",
+                "title": "Jirai",
                 "word": {
                     "ja": "地雷",
                     "en": "land mine",
@@ -510,6 +548,7 @@ const works = [
             },
             {
                 "name": "kyuubu",
+                "title": "Kyuubu",
                 "word": {
                     "ja": "キューブ",
                     "en": "cube"
@@ -522,6 +561,7 @@ const works = [
             },
             {
                 "name": "houseki",
+                "title": "Houseki",
                 "word": {
                     "ja": "宝石",
                     "en": "gems",
@@ -535,6 +575,7 @@ const works = [
             },
             {
                 "name": "karakuri",
+                "title": "Karakuri",
                 "word": {
                     "ja": "からくり",
                     "en": "contraptions"
@@ -552,6 +593,7 @@ const works = [
         "works": [
             {
                 "name": "kazoku-ui",
+                "title": "Kazoku UI",
                 "word": {
                     "ja": "家族",
                     "en": "family",
@@ -565,6 +607,7 @@ const works = [
             },
             {
                 "name": "tane",
+                "title": "Tane",
                 "word": {
                     "ja": "種",
                     "en": "seed",
@@ -578,6 +621,7 @@ const works = [
             },
             {
                 "name": "hako-devices",
+                "title": "Hako Devices",
                 "word": {
                     "ja": "箱",
                     "en": "box",
@@ -591,6 +635,7 @@ const works = [
             },
             {
                 "name": "kinshu",
+                "title": "Kinshu",
                 "word": null,
                 "description": "",
                 "demo": "",
@@ -600,6 +645,7 @@ const works = [
             },
             {
                 "name": "sumilabu",
+                "title": "SumiLabu",
                 "word": null,
                 "description": "SumiLabu monorepo: firmware + telemetry dashboard",
                 "demo": "",
@@ -610,6 +656,7 @@ const works = [
             },
             {
                 "name": "rest-in-pieces",
+                "title": "REST in Pieces",
                 "word": {
                     "ja": "レスト・イン・ピーシーズ"
                 },
