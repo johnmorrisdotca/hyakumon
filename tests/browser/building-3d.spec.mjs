@@ -153,6 +153,81 @@ test.describe("desktop", () => {
     await cafe.waitFor();
   });
 
+  test("floors above the chosen one are all drawn, and plainly", async ({ page, baseURL: origin }) => {
+    // Pixels of the stage that are clearly not what they were without the floors above.
+    const changed = async (before, after) => page.evaluate(async (pngs) => {
+      const [a, b] = await Promise.all(pngs.map(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height).data;
+      }));
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 45) count++;
+      return count;
+    }, [before.toString("base64"), after.toString("base64")]);
+    for (const [floor, peel, expected] of [[8, "", "9 10"], [8, "&glass=0&roof=0", "9 10"], [2, "", "3 4 5 6 7 8 9 10"]]) {
+      const shots = [];
+      for (const above of ["", "&above=1"]) {
+        await page.goto(`${origin}/building?view=3d&floor=${floor}&lang=en${peel}${above}`);
+        await page.locator(".model-label").first().waitFor();
+        assert.equal(await stage(page).getAttribute("data-above"), above ? expected : "");
+        shots.push(await capture(page));
+      }
+      const count = await changed(...shots);
+      assert(count > 4000, `Floor ${floor}${peel}: ${count} pixels show the floors above`);
+    }
+  });
+
+  test("a change of floor eases across, and is instant when motion is reduced", async ({ page, baseURL: origin }) => {
+    const choose = (floor) => page.evaluate(async (n) => {
+      const canvas = document.querySelector(".building-stage canvas");
+      const started = performance.now();
+      document.querySelector(`.building-floors [data-floor="${n}"]`).click();
+      await new Promise((done) => requestAnimationFrame(done));
+      const first = { moving: canvas.dataset.moving === "true", cut: Number(canvas.dataset.cut) };
+      while (canvas.dataset.moving) await new Promise((done) => requestAnimationFrame(done));
+      return { first, took: performance.now() - started, cut: Number(canvas.dataset.cut) };
+    }, floor);
+    await page.goto(`${origin}/building?view=3d&floor=2&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    const instant = await choose(4);
+    assert.deepEqual(instant.first, { moving: false, cut: 4 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const eased = await choose(9);
+    assert(eased.first.moving && eased.first.cut < 9, "Not there on the next frame");
+    assert.equal(eased.cut, 9);
+    assert(eased.took < 1000, `Arrived in ${eased.took} ms`);
+  });
+
+  test("the model turns when played, about each axis, and goes on turning across a floor change", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=5&above=1&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    const bar = page.locator("kazoku-view-controls");
+    const press = (name) => bar.locator(`[data-b="${name}"]`).click();
+    await bar.locator('[data-b="more"]').click();
+    for (const [axis, key] of [["angle", "yaw"], ["tilt", "tilt"], ["roll", "roll"]]) {
+      await press(`axis-${axis}`);
+      const still = await capture(page);
+      await press("play");
+      await expect.poll(() => bar.evaluate((node, name) => Math.abs(node.state[name]), key)).toBeGreaterThan(8);
+      await press("play");
+      assert(!still.equals(await capture(page)), `Playing turns the model's ${axis}`);
+      await press("front");
+      await bar.locator("#yaw").fill("25");
+      assert.equal(await bar.evaluate((node, name) => Math.round(node.state[name]), key), 25);
+      assert(!still.equals(await capture(page)), `The slider turns the model's ${axis}`);
+      await press("front");
+    }
+    await press("play");
+    await page.getByRole("button", { name: "7F · Floor 7", exact: true }).click();
+    assert.deepEqual(await bar.evaluate((node) => [node.state.turning, node.getAttribute("axis")]), [true, "roll"]);
+    const then = await capture(page);
+    await expect.poll(async () => then.equals(await capture(page))).toBe(false);
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
