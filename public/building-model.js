@@ -1,11 +1,13 @@
 // The 3D model: native WebGL, one mesh per layer of each storey. The view (turn, tilt, zoom, move) arrives from the view controls; this draws it.
-import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, siteMesh, surface } from "./building-mesh.js";
+import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, shellMesh, siteMesh, surface } from "./building-mesh.js";
 export { floorMesh };
 const CLEAR = [244, 240, 228];
+/** The floors above are drawn this strongly: against the site and sky, and, more lightly, where they lie over the floor that is cut to. */
+const GHOST = { clear: { face: 0.38, line: 0.9 }, over: { face: 0.12, line: 0.4 } };
 const rad = (degrees) => (degrees * Math.PI) / 180;
 const inside = (x, y, [a, b, c, d]) => x >= a && x <= c && y >= b && y <= d;
 export function mountModel(canvas, building, availability, host = {}) {
-    const context = canvas.getContext("webgl", { alpha: false, powerPreference: "low-power" });
+    const context = canvas.getContext("webgl", { alpha: false, stencil: true, powerPreference: "low-power" });
     if (!context) {
         availability(false);
         return;
@@ -75,9 +77,10 @@ export function mountModel(canvas, building, availability, host = {}) {
         const stages = floors.map((floor) => {
             const { vertices, openCount } = floorMesh(floor, true);
             const { glass, frame: bars } = glassMesh(floor);
+            const shell = shellMesh(floor);
             return {
                 solid: buffer(vertices.subarray(0, openCount * 6)), roof: buffer(roofMesh(floor)), glass: buffer(glass), bars: buffer(bars),
-                rooms: buffer(roomMesh(floor)), edge: buffer(edgeMesh(floor)),
+                rooms: buffer(roomMesh(floor)), edge: buffer(edgeMesh(floor)), slab: buffer(shell.slab), lines: buffer(shell.lines),
             };
         });
         model = { stages, positions, uniforms, ground: buffer(ground.opaque), shadow: buffer(ground.shadow), pin: buffer(new Float32Array(0)) };
@@ -138,7 +141,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         gl.viewport(0, 0, width, height);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
         const cam = camera();
         const { positions } = model;
         const [origin = null, right = null, up = null, distance = null, shift = null, alpha = null] = model.uniforms;
@@ -159,30 +162,66 @@ export function mountModel(canvas, building, availability, host = {}) {
         paint(model.ground);
         paint(model.shadow);
         const shown = model.stages.slice(0, level || floors.length);
+        // The floor that is cut to is marked, so that what stands above it can be drawn more lightly there.
+        gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
         shown.forEach((stage, i) => {
+            const last = i + 1 === level;
+            if (last) {
+                gl.enable(gl.STENCIL_TEST);
+                gl.stencilFunc(gl.ALWAYS, 1, 0xff);
+            }
             paint(stage.solid);
             paint(stage.rooms);
             if (layers.glass)
                 paint(stage.bars);
-            if (layers.roof && i + 1 !== level)
+            if (layers.roof && !last)
                 paint(stage.roof);
-            if (i + 1 === level)
+            if (last)
                 paint(stage.edge);
         });
         paint(model.pin);
+        gl.disable(gl.STENCIL_TEST);
         gl.enable(gl.BLEND);
         gl.depthMask(false);
         gl.uniform1f(alpha, 0.3);
         if (layers.glass)
             for (const stage of shown)
                 paint(stage.glass);
-        if (layers.above && level) {
-            gl.uniform1f(alpha, 0.1);
-            for (const stage of model.stages.slice(level))
-                paint(stage.glass);
-        }
         gl.depthMask(true);
+        paintAbove(paint, alpha);
         placeLabels(cam);
+    }
+    // The floors above the chosen one, as pale shells. Each pixel takes only the nearest face, so that many floors do not add up to a solid block.
+    function paintAbove(paint, alpha) {
+        const above = layers.above && level ? model.stages.slice(level) : [];
+        canvas.dataset.above = above.map((_, i) => level + i + 1).join(" ");
+        if (!above.length)
+            return;
+        const each = (meshes) => {
+            for (const stage of above)
+                for (const mesh of meshes(stage))
+                    paint(mesh);
+        };
+        const faces = (stage) => [stage.slab, ...(layers.glass ? [stage.glass, stage.bars] : []), ...(layers.roof ? [stage.roof] : [])];
+        gl.enable(gl.STENCIL_TEST);
+        gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        gl.depthFunc(gl.LEQUAL);
+        for (const [part, meshes] of [["line", (stage) => [stage.lines]], ["face", faces]]) {
+            if (part === "face") {
+                gl.disable(gl.BLEND);
+                gl.colorMask(false, false, false, false);
+                each(meshes);
+                gl.colorMask(true, true, true, true);
+                gl.enable(gl.BLEND);
+            }
+            for (const [mark, strength] of [[0, GHOST.clear], [1, GHOST.over]]) {
+                gl.stencilFunc(gl.EQUAL, mark, 0xff);
+                gl.uniform1f(alpha, strength[part]);
+                each(meshes);
+            }
+        }
+        gl.depthFunc(gl.LESS);
+        gl.disable(gl.STENCIL_TEST);
     }
     function requestDraw() {
         if (frame == null)

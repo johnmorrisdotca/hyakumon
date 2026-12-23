@@ -7,6 +7,8 @@ export const GLASS = [176, 206, 218];
 export const FRAME = [74, 82, 88];
 export const LAWN = [178, 205, 132];
 export const BASE = [236, 232, 220];
+const SHELL = [96, 122, 142];
+const SHELL_EDGE = [70, 94, 114];
 const ROOM = {
     gallery: [205, 216, 190], tower: [232, 211, 163], samurai: [232, 211, 163], pavilion: [232, 211, 163], hall: [232, 211, 163],
     reserve: [228, 224, 210], toilets: [196, 216, 226], accessible: [172, 200, 232], shop: [236, 212, 196], cafe: [236, 212, 196],
@@ -248,6 +250,24 @@ export function edgeMesh(floor) {
             box(along ? rectangle(across - 0.3, lo, across + 0.3, hi) : rectangle(lo, across - 0.3, hi, across + 0.3), floor.z - 0.28, top + 0.25, ACCENT);
         }
     return new Float32Array(vertices);
+}
+/** A storey drawn as a shell, for the floors above the cut: its slab, and lines round the slab, the head of the walls and up every corner. */
+export function shellMesh(floor) {
+    const slab = [], lines = [];
+    const { z, height } = floor;
+    surface(slab).plate([...floor.outline, ...floor.slabOpenings.map((ring) => [...ring].reverse())], z - floor.slab, z, SHELL);
+    const { box } = surface(lines);
+    for (const ring of floor.outline)
+        for (const [a, b] of edges(ring)) {
+            const along = a[0] === b[0] ? 1 : 0;
+            const lo = Math.min(a[along], b[along]) - 0.12, hi = Math.max(a[along], b[along]) + 0.12;
+            const across = a[along === 0 ? 1 : 0];
+            const rail = along ? rectangle(across - 0.12, lo, across + 0.12, hi) : rectangle(lo, across - 0.12, hi, across + 0.12);
+            box(rail, z - floor.slab, z, SHELL_EDGE);
+            box(rail, z + height - floor.slab - 0.2, z + height - floor.slab, SHELL_EDGE);
+            box(rectangle(a[0] - 0.14, a[1] - 0.14, a[0] + 0.14, a[1] + 0.14), z, z + height - floor.slab, SHELL_EDGE);
+        }
+    return { slab: new Float32Array(slab), lines: new Float32Array(lines) };
 }
 function random(seed) {
     let a = seed;

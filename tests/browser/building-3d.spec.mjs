@@ -153,6 +153,34 @@ test.describe("desktop", () => {
     await cafe.waitFor();
   });
 
+  test("floors above the chosen one are all drawn, and plainly", async ({ page, baseURL: origin }) => {
+    // Pixels of the stage that are clearly not what they were without the floors above.
+    const changed = async (before, after) => page.evaluate(async (pngs) => {
+      const [a, b] = await Promise.all(pngs.map(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height).data;
+      }));
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 45) count++;
+      return count;
+    }, [before.toString("base64"), after.toString("base64")]);
+    for (const [floor, peel, expected] of [[8, "", "9 10"], [8, "&glass=0&roof=0", "9 10"], [2, "", "3 4 5 6 7 8 9 10"]]) {
+      const shots = [];
+      for (const above of ["", "&above=1"]) {
+        await page.goto(`${origin}/building?view=3d&floor=${floor}&lang=en${peel}${above}`);
+        await page.locator(".model-label").first().waitFor();
+        assert.equal(await stage(page).getAttribute("data-above"), above ? expected : "");
+        shots.push(await capture(page));
+      }
+      const count = await changed(...shots);
+      assert(count > 4000, `Floor ${floor}${peel}: ${count} pixels show the floors above`);
+    }
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
