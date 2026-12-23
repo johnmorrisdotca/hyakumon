@@ -27,7 +27,7 @@ export function mountModel(canvas, building, availability, host = {}) {
     let tween = null;
     let model = null, frame = null;
     let entries = [], labeller = null;
-    let view = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
+    let view = { yaw: 0, tilt: 0, roll: 0, zoom: 1, panX: 0, panY: 0 };
     let layers = { glass: true, roof: true, above: false };
     let site = world;
     const layer = host.labels;
@@ -122,10 +122,13 @@ export function mountModel(canvas, building, availability, host = {}) {
         const scale = Math.max(size[0] / aspect, size[1]) / view.zoom;
         const sx = Math.sin(azimuth), sy = Math.cos(azimuth), rise = Math.sin(tilt), run = Math.cos(tilt);
         const depth = Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1).z + floors.at(-1).height) * 1.6;
+        // Roll turns the picture about the line of sight, anticlockwise for a positive angle.
+        const cos = Math.cos(rad(view.roll)), sin = Math.sin(rad(view.roll));
+        const across = [sy, -sx, 0], upward = [-sx * rise, -sy * rise, run];
         return {
             w, h,
-            right: [sy / (scale * aspect), -sx / (scale * aspect), 0],
-            up: [-sx * rise / scale, -sy * rise / scale, run / scale],
+            right: [0, 1, 2].map((i) => (across[i] * cos - upward[i] * sin) / (scale * aspect)),
+            up: [0, 1, 2].map((i) => (across[i] * sin + upward[i] * cos) / scale),
             depth: [-sx * run / depth, -sy * run / depth, -rise / depth],
             shift: [view.panX / (w / 2), -view.panY / (h / 2)],
         };
@@ -138,10 +141,10 @@ export function mountModel(canvas, building, availability, host = {}) {
     }
     function unproject(px, py, z, cam) {
         const nx = (px / cam.w) * 2 - 1 - cam.shift[0], ny = 1 - (py / cam.h) * 2 - cam.shift[1];
-        const rhs = ny - cam.up[2] * (z - centre[2]);
+        const lhs = nx - cam.right[2] * (z - centre[2]), rhs = ny - cam.up[2] * (z - centre[2]);
         const [a, b] = cam.right, [c, d] = cam.up;
         const det = a * d - b * c;
-        return [centre[0] + (nx * d - b * rhs) / det, centre[1] + (a * rhs - c * nx) / det];
+        return [centre[0] + (lhs * d - b * rhs) / det, centre[1] + (a * rhs - c * lhs) / det];
     }
     /** The top storey standing at this cut, how much of it stands, and the height the picture is sliced at. */
     function storeys(at) {
@@ -457,7 +460,7 @@ export function mountModel(canvas, building, availability, host = {}) {
             requestDraw();
         },
         view(detail) {
-            view = { yaw: detail.yaw ?? 0, tilt: detail.tilt ?? 0, zoom: detail.zoom ?? 1, panX: detail.panX ?? 0, panY: detail.panY ?? 0 };
+            view = { yaw: detail.yaw ?? 0, tilt: detail.tilt ?? 0, roll: detail.roll ?? 0, zoom: detail.zoom ?? 1, panX: detail.panX ?? 0, panY: detail.panY ?? 0 };
             requestDraw();
         },
         /** The pan that keeps the middle of the stage over the site, when the view has been moved past it. */

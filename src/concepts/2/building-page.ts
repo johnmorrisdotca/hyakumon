@@ -220,6 +220,9 @@ function render() {
     `<button type="button" data-floor="${n}" aria-pressed="${n === level}" aria-label="${n}F · ${esc(t("finder.floor", { floor: n }))}">${n}F</button>`).join("");
   const drawingTitle = floor ? t("finder.floor", { floor: level }) : t("building.whole");
   document.title = `${t("building.title")} · Hyakumon`;
+  // The controls are drawn anew with the page: what the visitor chose on them, and a turn under way, carry over to the new ones.
+  const before = root.querySelector<ViewControlsElement>("kazoku-view-controls");
+  const turning = before?.state?.turning;
   header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(translatedPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
   root.innerHTML = `
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
@@ -269,6 +272,10 @@ function render() {
     updateModelAvailability();
     const bar = root.querySelector<ViewControlsElement>("kazoku-view-controls")!;
     bar.view = canvas;
+    for (const name of ["axis", "pace", "direction", "tilt-direction", "roll-direction"]) {
+      const chosen = before?.getAttribute(name);
+      if (chosen) bar.setAttribute(name, chosen);
+    }
     bar.words = Object.fromEntries(VIEW_WORDS.map((key) => [key, t(`view.${key}`)]));
     bar.addEventListener("kazoku-viewchange", (event) => {
       if (event instanceof CustomEvent) viewChanged(event, bar);
@@ -278,6 +285,7 @@ function render() {
       bar.setAttribute("autoplay", "");
     }
     if (lastView && bar.set) bar.set(lastView);
+    if (turning) bar.play();
     bar.toggleAttribute("flat", moving);
     // The model holds the view over the site itself; the bar's own limit, a share of the view, would stop short of it.
     bar.freePan = 100;
@@ -404,7 +412,7 @@ const VIEW_WORDS = ["group", "angle", "tilt", "roll", "tumble", "axis", "autoTur
 
 function viewChanged(event: CustomEvent<ViewChangeDetail>, bar: ViewControlsElement) {
   const detail = event.detail;
-  lastView = { yaw: detail.yaw, tilt: detail.tilt, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
+  lastView = { yaw: detail.yaw, tilt: detail.tilt, roll: detail.roll, zoom: detail.zoom, panX: detail.panX, panY: detail.panY };
   model?.view(detail);
   // A finger on a label scrolls or turns as it would on the model under it.
   if (labelLayer && canvas) labelLayer.style.touchAction = canvas.style.touchAction;

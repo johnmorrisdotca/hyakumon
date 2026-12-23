@@ -202,6 +202,32 @@ test.describe("desktop", () => {
     assert(eased.took < 1000, `Arrived in ${eased.took} ms`);
   });
 
+  test("the model turns when played, about each axis, and goes on turning across a floor change", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=5&above=1&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    const bar = page.locator("kazoku-view-controls");
+    const press = (name) => bar.locator(`[data-b="${name}"]`).click();
+    await bar.locator('[data-b="more"]').click();
+    for (const [axis, key] of [["angle", "yaw"], ["tilt", "tilt"], ["roll", "roll"]]) {
+      await press(`axis-${axis}`);
+      const still = await capture(page);
+      await press("play");
+      await expect.poll(() => bar.evaluate((node, name) => Math.abs(node.state[name]), key)).toBeGreaterThan(8);
+      await press("play");
+      assert(!still.equals(await capture(page)), `Playing turns the model's ${axis}`);
+      await press("front");
+      await bar.locator("#yaw").fill("25");
+      assert.equal(await bar.evaluate((node, name) => Math.round(node.state[name]), key), 25);
+      assert(!still.equals(await capture(page)), `The slider turns the model's ${axis}`);
+      await press("front");
+    }
+    await press("play");
+    await page.getByRole("button", { name: "7F · Floor 7", exact: true }).click();
+    assert.deepEqual(await bar.evaluate((node) => [node.state.turning, node.getAttribute("axis")]), [true, "roll"]);
+    const then = await capture(page);
+    await expect.poll(async () => then.equals(await capture(page))).toBe(false);
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
