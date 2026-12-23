@@ -39,9 +39,9 @@ async function checkWorks() {
     if (work.npm !== npmBase + name) problems.push(`${name} needs its published npm link`);
 
     const homepage = published.get(name)?.homepage;
-    const [, owner, repo] = new URL(work.github).pathname.split("/");
-    const pages = /^https:\/\/[^/]+\.github\.io\//.test(homepage ?? "") ? homepage : `https://${owner}.github.io/${repo}/`;
-    demos.push({ work, url: work.demo || pages });
+    const [, owner, repo] = work.github ? new URL(work.github).pathname.split("/") : [];
+    const pages = /^https:\/\/[^/]+\.github\.io\//.test(homepage ?? "") ? homepage : owner && `https://${owner}.github.io/${repo}/`;
+    if (work.demo || pages) demos.push({ work, url: work.demo || pages });
   }
   for (const name of published.keys()) {
     if (!names.has(name)) problems.push(`${name} is published but missing from the catalogue`);

@@ -41,12 +41,12 @@ const EXHIBITS = {
 };
 // Works whose repository is not in the public list: private, or under another account.
 const UNLISTED = {
-  sumilabu: { url: "https://github.com/johnmorrisdotca/sumilabu", description: "SumiLabu monorepo: firmware + telemetry dashboard" },
+  sumilabu: { url: "", description: "Firmware for small displays and a telemetry dashboard." }, // private: no GitHub link
   "rest-in-pieces": { url: "https://github.com/spxis/rest-in-pieces" },
 };
 // Used in place of the repository's own description.
 const DESCRIPTIONS = {
-  "koyomi-calendars": "Calendar pages as SVG: a day as an icon in 18 original designs, light and dark, or a whole month as a poster or desk pad.",
+  "koyomi-calendars": "Calendar pages as SVG: a day as an icon in many original designs, light and dark, or a whole month as a poster or desk pad.",
   "hoshi-stars": "A sky chart and star data: the stars you can see without a telescope, the 88 constellations and the Messier objects.",
   itsutsu: "Board games on one engine, from Gomoku and Othello to Go and checkers, with puzzles beside them.",
   "meigen-sports": "Source-verified sports quotations and dated events in sports history, as typed data you can read offline.",

@@ -63,7 +63,7 @@ const exhibit = (w: Work) => {
   <h4>${esc(w.title ?? w.name)}</h4>
   ${w.word ? `<p class="word"><span lang="ja">${ruby(w.word.ja, w.word.reading)}</span>${gloss ? `<span>${esc(gloss)}</span>` : ""}</p>` : ""}
   ${w.localized ? `<p class="about">${esc(t(`works.${w.name}.summary`))}</p>` : w.description ? `<p class="about" lang="en">${esc(w.description)}</p>` : ""}
-  <p class="links">${w.site ? link(w.site, t("works.site")) : ""}${w.demo && w.demo !== w.site ? link(w.demo, t("works.demo")) : ""}${w.npm ? link(w.npm, "npm") : ""}${link(w.github, "GitHub")}</p>
+  <p class="links">${w.site ? link(w.site, t("works.site")) : ""}${w.demo && w.demo !== w.site ? link(w.demo, t("works.demo")) : ""}${w.npm ? link(w.npm, "npm") : ""}${w.github ? link(w.github, "GitHub") : ""}</p>
 </li>`;
 };
 const collection = () => {

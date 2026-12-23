@@ -96,7 +96,7 @@ const works: { id: string; works: Work[] }[] = [
      "en": "calendar",
      "reading": "こよみ"
     },
-    "description": "Calendar pages as SVG: a day as an icon in 18 original designs, light and dark, or a whole month as a poster or desk pad.",
+    "description": "Calendar pages as SVG: a day as an icon in many original designs, light and dark, or a whole month as a poster or desk pad.",
     "demo": "https://johnmorrisdotca.github.io/koyomi-calendars/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/koyomi-calendars",
@@ -669,11 +669,11 @@ const works: { id: string; works: Work[] }[] = [
     "name": "sumilabu",
     "title": "SumiLabu",
     "word": null,
-    "description": "SumiLabu monorepo: firmware + telemetry dashboard",
+    "description": "Firmware for small displays and a telemetry dashboard.",
     "demo": "",
     "site": "https://sumilabu.com",
     "npm": "",
-    "github": "https://github.com/johnmorrisdotca/sumilabu",
+    "github": "",
     "nonNpm": true
    },
    {

@@ -94,7 +94,7 @@ const works = [
                     "en": "calendar",
                     "reading": "こよみ"
                 },
-                "description": "",
+                "description": "Calendar pages as SVG: a day as an icon in many original designs, light and dark, or a whole month as a poster or desk pad.",
                 "demo": "https://johnmorrisdotca.github.io/koyomi-calendars/",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/koyomi-calendars",
@@ -174,7 +174,7 @@ const works = [
                     "en": "stars",
                     "reading": "ほし"
                 },
-                "description": "",
+                "description": "A sky chart and star data: the stars you can see without a telescope, the 88 constellations and the Messier objects.",
                 "demo": "https://johnmorrisdotca.github.io/hoshi-stars/",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/hoshi-stars",
@@ -306,7 +306,7 @@ const works = [
                     "en": "famous words",
                     "reading": "めいげん"
                 },
-                "description": "",
+                "description": "Source-verified sports quotations and dated events in sports history, as typed data you can read offline.",
                 "demo": "https://johnmorrisdotca.github.io/meigen-sports/",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/meigen-sports",
@@ -339,7 +339,7 @@ const works = [
                     "en": "five",
                     "reading": "いつつ"
                 },
-                "description": "",
+                "description": "Board games on one engine, from Gomoku and Othello to Go and checkers, with puzzles beside them.",
                 "demo": "",
                 "site": "https://itsutsu.com",
                 "npm": "",
@@ -381,7 +381,7 @@ const works = [
                     "en": "cards",
                     "reading": "ふだ"
                 },
-                "description": "",
+                "description": "Collectible card frames for the web, with true thickness, stacks, wear and a binder, as two web components.",
                 "demo": "https://johnmorrisdotca.github.io/fuda-cards/",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/fuda-cards",
@@ -647,7 +647,7 @@ const works = [
                     "en": "box",
                     "reading": "はこ"
                 },
-                "description": "",
+                "description": "Line drawings and 3D views of computers, to drop into a page and assemble from parts.",
                 "demo": "https://johnmorrisdotca.github.io/hako-devices/",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/hako-devices",
@@ -657,7 +657,7 @@ const works = [
                 "name": "kinshu",
                 "title": "Kinshu",
                 "word": null,
-                "description": "",
+                "description": "Currency identity, minor units, cash breakdowns and the places where each currency is legal tender.",
                 "demo": "",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kinshu",
@@ -667,11 +667,11 @@ const works = [
                 "name": "sumilabu",
                 "title": "SumiLabu",
                 "word": null,
-                "description": "SumiLabu monorepo: firmware + telemetry dashboard",
+                "description": "Firmware for small displays and a telemetry dashboard.",
                 "demo": "",
                 "site": "https://sumilabu.com",
                 "npm": "",
-                "github": "https://github.com/johnmorrisdotca/sumilabu",
+                "github": "",
                 "nonNpm": true
             },
             {
