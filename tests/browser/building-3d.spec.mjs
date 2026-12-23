@@ -91,7 +91,7 @@ test.describe("desktop", () => {
   });
 
   test("the model can be moved to every part of the site and the wheel scrolls the page", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=10&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=10&roof=0&lang=en`);
     await page.locator(".model-label").first().waitFor();
     const canvas = stage(page);
     await canvas.scrollIntoViewIfNeeded();
@@ -123,7 +123,7 @@ test.describe("desktop", () => {
 
   test("a floor's first view holds the whole floor", async ({ page, baseURL: origin }) => {
     for (const floor of [1, 2, 4, 10]) {
-      await page.goto(`${origin}/building?view=3d&floor=${floor}&lang=en`);
+      await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0&lang=en`);
       await page.locator(".model-label").first().waitFor();
       const png = await capture(page);
       const cut = await page.evaluate(async (data) => {
@@ -150,6 +150,8 @@ test.describe("desktop", () => {
     await page.locator(".model-label", { hasText: "Tower of Complexity" }).waitFor();
     assert.equal(await cafe.count(), 0, "The café is under the upper floors");
     await page.getByRole("button", { name: "1F · Floor 1", exact: true }).click();
+    // The café is under a roof of its own on 1F: the roof comes off to look in.
+    await page.getByRole("button", { name: "Roof", exact: true }).click();
     await cafe.waitFor();
   });
 
@@ -243,7 +245,8 @@ test.describe("desktop", () => {
       const written = await state();
       assert.equal(written.room ?? "", room);
       await page.goto(page.url());
-      if (written.view === "model") await page.locator(".model-label").first().waitFor();
+      // A roofed room has no label to wait for: the canvas says when it has drawn.
+      if (written.view === "model") await page.locator(".building-stage canvas[data-cut]").waitFor();
       assert.deepEqual(await state(), written, page.url());
     };
     const floor = (n) => page.locator(`.building-floors [data-floor="${n}"]`).click();
@@ -270,6 +273,34 @@ test.describe("desktop", () => {
     await reopens("accessible");
     await floor(3);
     await reopens("");
+  });
+
+  test("the roof over the chosen floor is drawn, and hides the rooms under it", async ({ page, baseURL: origin }) => {
+    const shown = () => page.locator(".model-label:not([hidden])").allTextContents();
+    // The colour of the model just under where a room's label sits.
+    const colour = async (at) => page.evaluate(async ({ data, x, y }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+      context.drawImage(image, 0, 0);
+      return [...context.getImageData(x, y, 1, 1).data].slice(0, 3).join(" ");
+    }, { data: (await capture(page)).toString("base64"), ...at });
+    // A wing's top floor keeps the rooms of the tower, which goes on above it.
+    for (const [floor, room, open] of [[10, "10F", null], [5, "016·5 Paulownia", "5F"]]) {
+      await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0&lang=en`);
+      const label = page.locator(".model-label", { hasText: room });
+      await label.waitFor();
+      const [box, frame] = [await label.boundingBox(), await stage(page).boundingBox()];
+      const at = { x: Math.round(box.x - frame.x + box.width / 2), y: Math.round(box.y - frame.y + box.height + 5) };
+      const bare = await colour(at);
+      await page.locator('[data-layer="roof"]').click();
+      await expect.poll(shown).not.toContain(room);
+      assert.notEqual(await colour(at), bare, `Floor ${floor} is roofed`);
+      if (open) assert((await shown()).includes(open), "Rooms with a floor above them keep their labels");
+      await page.locator('[data-layer="roof"]').click();
+      await expect.poll(shown).toContain(room);
+    }
   });
 
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {

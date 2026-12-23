@@ -2,6 +2,7 @@
 import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, shellMesh, siteMesh, surface } from "./building-mesh.js";
 export { floorMesh };
 const CLEAR = [244, 240, 228];
+/** How long the picture takes to ease from one floor or room to the next, in milliseconds. */
 const DURATION = 900;
 const WHOLE_SLAB = [-1000, 1000];
 /** The floors above are drawn this strongly: against the site and sky, and, more lightly, where they lie over the floor that is cut to. */
@@ -47,11 +48,12 @@ export function mountModel(canvas, building, availability, host = {}) {
         attribute vec3 point, paint;
         uniform vec3 centre, right, up, depth;
         uniform vec2 shift;
+        uniform float lift;
         varying vec3 colour;
         varying float height;
         void main() {
-          height = point.z;
-          vec3 p = point - centre;
+          height = point.z + lift;
+          vec3 p = vec3(point.xy, height) - centre;
           gl_Position = vec4(dot(p, right) + shift.x, dot(p, up) + shift.y, dot(p, depth), 1.0);
           colour = paint;
         }`],
@@ -86,7 +88,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         const positions = ["point", "paint"].map((name) => gl.getAttribLocation(program, name));
         for (const attribute of positions)
             gl.enableVertexAttribArray(attribute);
-        const uniforms = ["centre", "right", "up", "depth", "shift", "alpha", "slice"].map((name) => gl.getUniformLocation(program, name));
+        const uniforms = ["centre", "right", "up", "depth", "shift", "alpha", "slice", "lift"].map((name) => gl.getUniformLocation(program, name));
         const ground = siteMesh(building);
         site = ground.site;
         const stages = floors.map((floor) => {
@@ -187,7 +189,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
         const cam = camera();
         const { positions } = model;
-        const [origin = null, right = null, up = null, distance = null, shift = null, alpha = null, slice = null] = model.uniforms;
+        const [origin = null, right = null, up = null, distance = null, shift = null, alpha = null, slice = null, lift = null] = model.uniforms;
         gl.uniform3fv(origin, centre);
         gl.uniform3fv(right, cam.right);
         gl.uniform3fv(up, cam.up);
@@ -195,6 +197,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         gl.uniform2fv(shift, cam.shift);
         gl.uniform1f(alpha, 1);
         gl.uniform2fv(slice, WHOLE_SLAB);
+        gl.uniform1f(lift, 0);
         function paint(mesh) {
             if (!mesh.count)
                 return;
@@ -220,8 +223,19 @@ export function mountModel(canvas, building, availability, host = {}) {
             paint(stage.rooms);
             if (layers.glass)
                 paint(stage.bars);
-            if (layers.roof && !last)
+            if (layers.roof) {
+                // While a storey is still rising or sinking its roof rides on the walls, so that it arrives with them.
+                const riding = last && limit < WHOLE_SLAB[1];
+                if (riding) {
+                    gl.uniform1f(lift, limit - floors[i].z - floors[i].height);
+                    gl.uniform2fv(slice, WHOLE_SLAB);
+                }
                 paint(stage.roof);
+                if (riding) {
+                    gl.uniform1f(lift, 0);
+                    gl.uniform2fv(slice, [WHOLE_SLAB[0], limit]);
+                }
+            }
             if (last)
                 paint(stage.edge);
         });
@@ -318,8 +332,9 @@ export function mountModel(canvas, building, availability, host = {}) {
             return;
         const peeled = !layers.roof;
         const wanted = entries.filter((entry) => {
+            // Under the roof of the floor that is cut to, a room is out of sight, even where the roof's edge would let a corner of its label past.
             if (level)
-                return entry.level === level && !entry.wing;
+                return entry.level === level && !entry.wing && !(entry.exposed && !peeled);
             if (entry.wing)
                 return !peeled;
             if (entry.tier === 0)
@@ -331,7 +346,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         const placed = [];
         const onStage = wanted.map((entry) => ({ entry, at: project(entry.point, cam) }))
             .filter(({ at }) => at[0] > 0 && at[0] < cam.w && at[1] > 0 && at[1] < cam.h);
-        const meshes = model.stages.slice(0, level || floors.length).flatMap((stage, i) => [stage.solid, ...(layers.roof && i + 1 !== level ? [stage.roof] : [])]);
+        const meshes = model.stages.slice(0, level || floors.length).flatMap((stage) => [stage.solid, ...(layers.roof ? [stage.roof] : [])]);
         const near = 0.3 / Math.hypot(world[2] - world[0], world[3] - world[1], floors.at(-1).z + floors.at(-1).height) / 1.6;
         // Three points across each pill, so that a column or a post in front of the middle does not hide it.
         const hidden = covered(onStage.flatMap(({ at }) => [-16, 0, 16].map((aside) => [at[0] + aside, at[1], at[2]])), meshes.map((mesh) => mesh.vertices), (point) => project(point, cam), near);
