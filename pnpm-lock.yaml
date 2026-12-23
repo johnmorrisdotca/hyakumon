@@ -30,8 +30,8 @@ importers:
         specifier: 1.26.0
         version: 1.26.0
       '@johnmorrisdotca/kazoku-ui':
-        specifier: 1.10.1
-        version: 1.10.1(typescript@5.9.3)
+        specifier: 1.10.2
+        version: 1.10.2(typescript@5.9.3)
       '@johnmorrisdotca/koyomi-calendars':
         specifier: 0.5.0
         version: 0.5.0
@@ -218,8 +218,8 @@ packages:
     resolution: {integrity: sha512-h4ur4T4MtGwKhcatVLxc9jEFEzVEVOJY4G+sqtmzWPkiXGe81KRDhtrBY/KsZxgXDMDTb50s+u4bJmHLTVgDcw==}
     engines: {node: '>=24'}
 
-  '@johnmorrisdotca/kazoku-ui@1.10.1':
-    resolution: {integrity: sha512-MRfI0C+yYnCuIdk37Dv3VEa5wabVXyi922Ngg7YpzwSbi+Hy6cJXMhoO4w3/ifq/WXF2V2lm0kWmcyedxGdmpw==}
+  '@johnmorrisdotca/kazoku-ui@1.10.2':
+    resolution: {integrity: sha512-7WbttAl9iqmTKCgjIjlK+Jun4xY61FFuVphleFZuwhP3tKqUKWqbvx4OMWIZa9j+PPkShPl0GG81+8XXCMEg8A==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -897,7 +897,7 @@ snapshots:
 
   '@johnmorrisdotca/hoshi-stars@1.4.0(typescript@5.9.3)':
     dependencies:
-      '@johnmorrisdotca/kazoku-ui': 1.10.1(typescript@5.9.3)
+      '@johnmorrisdotca/kazoku-ui': 1.10.2(typescript@5.9.3)
     transitivePeerDependencies:
       - esbuild
       - marked
@@ -910,7 +910,7 @@ snapshots:
 
   '@johnmorrisdotca/kamon-crests@1.26.0': {}
 
-  '@johnmorrisdotca/kazoku-ui@1.10.1(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@1.10.2(typescript@5.9.3)':
     optionalDependencies:
       typescript: 5.9.3
 
@@ -922,7 +922,7 @@ snapshots:
 
   '@johnmorrisdotca/wakusei-planets@1.5.0(typescript@5.9.3)':
     dependencies:
-      '@johnmorrisdotca/kazoku-ui': 1.10.1(typescript@5.9.3)
+      '@johnmorrisdotca/kazoku-ui': 1.10.2(typescript@5.9.3)
     transitivePeerDependencies:
       - esbuild
       - marked
