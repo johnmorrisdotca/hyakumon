@@ -166,8 +166,9 @@ export default {
   "signin.local": "Pour l’instant, votre carnet et vos « J’aime » sont conservés uniquement dans ce navigateur.",
 
   // ---- directory
-  "finder.search": "Rechercher : nom, type, lecture, romaji",
+  "finder.search": "Nom, type, lecture, romaji",
   "finder.searchLabel": "Rechercher des emblèmes",
+  "finder.go": "Rechercher",
   "finder.view": "Affichage",
   "finder.sign": "Panneau",
   "finder.list": "Liste",

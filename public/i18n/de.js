@@ -159,8 +159,9 @@ export default {
     "signin.soon": "Die Anmeldung folgt in Kürze.",
     "signin.local": "Vorerst bleiben Ihr Wappenbuch und Ihre Likes nur in diesem Browser gespeichert.",
     // ---- directory
-    "finder.search": "Suche: Name, Art, Lesung, Romaji",
+    "finder.search": "Name, Art, Lesung, Romaji",
     "finder.searchLabel": "Wappen suchen",
+    "finder.go": "Suchen",
     "finder.view": "Ansicht",
     "finder.sign": "Tafel",
     "finder.list": "Liste",

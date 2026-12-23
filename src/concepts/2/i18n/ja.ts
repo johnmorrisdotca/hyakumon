@@ -168,6 +168,7 @@ export default {
   // ---- directory
   "finder.search": "名前・種類・読み・ローマ字",
   "finder.searchLabel": "紋をさがす",
+  "finder.go": "さがす",
   "finder.view": "表示",
   "finder.sign": "案内板",
   "finder.list": "一覧",

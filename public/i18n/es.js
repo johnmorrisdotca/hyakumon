@@ -159,8 +159,9 @@ export default {
     "signin.soon": "El inicio de sesión estará disponible pronto.",
     "signin.local": "Por ahora, el libro de emblemas y los me gusta se guardan solo en este navegador.",
     // ---- directory
-    "finder.search": "Buscar: nombre, tipo, lectura, romaji",
+    "finder.search": "Nombre, tipo, lectura, romaji",
     "finder.searchLabel": "Buscar emblemas",
+    "finder.go": "Buscar",
     "finder.view": "Vista",
     "finder.sign": "Letrero",
     "finder.list": "Lista",

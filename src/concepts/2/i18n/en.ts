@@ -167,8 +167,9 @@ export default {
   "signin.local": "For now, your crest book and your likes are kept in this browser only.",
 
   // ---- directory
-  "finder.search": "Search: name, kind, reading, romaji",
+  "finder.search": "Name, kind, reading, romaji",
   "finder.searchLabel": "Search crests",
+  "finder.go": "Search",
   "finder.view": "View",
   "finder.sign": "Sign",
   "finder.list": "List",

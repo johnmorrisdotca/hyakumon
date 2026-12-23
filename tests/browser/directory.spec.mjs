@@ -85,3 +85,19 @@ test("the way back to another language can be read from any language", async ({ 
     assert.ok(names.some((name) => name.includes(english)), english);
   }
 });
+
+test("the search hint fits its field on a phone in every language", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const lang of ["en", "ja", "zh-Hans", "zh-Hant", "de", "fr", "es", "ko"]) {
+    await page.goto(`/directory?lang=${lang}`);
+    const field = page.locator(".finder-search");
+    await expect(field).toBeVisible();
+    const spare = await field.evaluate((input) => {
+      const style = getComputedStyle(input);
+      const pen = document.createElement("canvas").getContext("2d");
+      pen.font = style.font;
+      return input.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight) - pen.measureText(input.placeholder).width;
+    });
+    expect(spare, lang).toBeGreaterThan(0);
+  }
+});

@@ -685,7 +685,9 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
         dialog.querySelector("h2 b").textContent = t("chrome.directory");
         search.placeholder = t("finder.search");
         search.setAttribute("aria-label", t("finder.searchLabel"));
-        form.querySelector("button").textContent = t("finder.searchLabel");
+        const go = form.querySelector("button");
+        go.innerHTML = `<span class="wide">${esc(t("finder.searchLabel"))}</span><span class="narrow">${esc(t("finder.go"))}</span>`;
+        go.setAttribute("aria-label", t("finder.searchLabel"));
         const views = dialog.querySelector(".views");
         views.setAttribute("aria-label", t("finder.view"));
         views.querySelector("[data-view=sign]").textContent = t("finder.sign");

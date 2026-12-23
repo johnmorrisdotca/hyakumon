@@ -159,8 +159,9 @@ export default {
     "signin.soon": "登入功能即將推出。",
     "signin.local": "目前，您的紋冊與喜歡的家紋只儲存在此瀏覽器中。",
     // ---- directory
-    "finder.search": "搜尋：名稱、種類、讀音、羅馬字",
+    "finder.search": "名稱、種類、讀音、羅馬字",
     "finder.searchLabel": "搜尋家紋",
+    "finder.go": "搜尋",
     "finder.view": "檢視方式",
     "finder.sign": "指示牌",
     "finder.list": "清單",
