@@ -11,8 +11,8 @@ import { mountLanguage } from "./picker.js";
 import type { Box, Floor, Point, Room } from "./building-data.js";
 import type { FloorTarget } from "./building-draw.js";
 import type { LabelItem, ModelAnchor, mountModel } from "./building-model.js";
-import type { ViewChangeDetail, ViewControlsElement } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.11.0/dist/view-controls/element.js";
-import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.11.0/dist/view-controls/index.js";
+import type { ViewChangeDetail, ViewControlsElement } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/element.js";
+import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/index.js";
 
 const params = new URLSearchParams(location.search);
 const exhibits = museumPlan(catalogue, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
@@ -59,7 +59,7 @@ if (canvas && labelLayer) {
     for (const type of ["pointermove", "pointerup", "pointercancel"] as const) addEventListener(type, watch);
   });
 }
-const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.11.0/dist/view-controls/define.js";
+const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/define.js";
 
 const root = document.createElement("main");
 root.className = "building-page";
@@ -649,7 +649,11 @@ if (modelView) {
   render();
   await controls;
 }
+// Drawing the page again once the controls have loaded must not take the focus from a field already in use.
+const FIELDS = ":is(a, button, input, select):not(kazoku-view-controls *)";
+const inUse = [...root.querySelectorAll<HTMLElement>(FIELDS)].findIndex((field) => field === document.activeElement);
 render();
+if (inUse >= 0) root.querySelectorAll<HTMLElement>(FIELDS)[inUse]?.focus({ preventScroll: true });
 if (canvas) {
   const availability = (available: boolean) => {
     modelAvailable = available;

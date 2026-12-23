@@ -57,7 +57,7 @@ if (canvas && labelLayer) {
             addEventListener(type, watch);
     });
 }
-const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.11.0/dist/view-controls/define.js";
+const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/define.js";
 const root = document.createElement("main");
 root.className = "building-page";
 const languageDialog = document.querySelector("#langs");
@@ -701,7 +701,12 @@ if (modelView) {
     render();
     await controls;
 }
+// Drawing the page again once the controls have loaded must not take the focus from a field already in use.
+const FIELDS = ":is(a, button, input, select):not(kazoku-view-controls *)";
+const inUse = [...root.querySelectorAll(FIELDS)].findIndex((field) => field === document.activeElement);
 render();
+if (inUse >= 0)
+    root.querySelectorAll(FIELDS)[inUse]?.focus({ preventScroll: true });
 if (canvas) {
     const availability = (available) => {
         modelAvailable = available;
