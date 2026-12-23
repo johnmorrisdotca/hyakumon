@@ -1,8 +1,8 @@
 // The parts under the gallery: the crest package, the catalogue, settings, likes, the directory and the camera.
 // Everything runs in the browser. Nothing is fetched and no remote image is used: the only requests are
 // module imports of the package's own files from the CDN, so the page also works inside a sandboxed frame.
-import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.26.0/dist/animate.js";
-import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.26.0/dist/load.js";
+import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption, withoutGuides } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.27.0/dist/animate.js";
+import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.27.0/dist/load.js";
 import catalogue from "./catalogue.js";
 import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
 import { isRecord, prefs, readStored } from "./store.js";
@@ -10,7 +10,7 @@ import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.3/dist/ruby/index.js";
 export { ruby };
-export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.26.0/dist/";
+export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.27.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 export const el = (html) => {
     const t = document.createElement("template");
@@ -461,8 +461,7 @@ export class Player {
         this.skip = null;
         this.host.classList.remove("anticipate");
         // with the guide lines hidden, only the steps that put ink on the paper are played and counted
-        const steps = s.guides ? c.steps : c.steps.filter((step) => !["centres", "guide", "mark", "fade"].includes(step.op));
-        const source = { ...c, steps, rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
+        const source = { ...(s.guides ? c : withoutGuides(c)), rubOutSeconds: GUIDE_FADE_SECONDS, ...(s.pen ? { inkDraw: true } : {}) };
         const times = stepTimes(source);
         // "with construction": the drawing stops where the rub-out would begin, and the guides stay on the paper
         const keep = s.finish === "construction" && s.guides && lastBeforeRubOut(source) < source.steps.length - 1;
