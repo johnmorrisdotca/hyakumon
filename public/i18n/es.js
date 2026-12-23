@@ -250,7 +250,7 @@ export default {
     "credits.noScan": "El paquete no incluye ningún escaneo, recorte ni imagen del libro: solo los trazos dibujados a partir de él. Los diseños no pertenecen a nadie; los dibujos son del propio paquete.",
     "credits.type": "Tipografía",
     "credits.typeText": "Las fuentes son las que ya tiene el dispositivo. No se descarga ninguna.",
-    "works.count": "{n} proyectos de código abierto",
+    "works.count": "{n} proyectos",
     "works.group.games": "Juegos",
     "works.group.puzzles": "Rompecabezas",
     "works.group.dice": "Dados y semillas",

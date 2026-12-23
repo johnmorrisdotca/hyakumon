@@ -250,7 +250,7 @@ export default {
     "credits.noScan": "Le paquet ne contient aucun scan, aucun détail découpé ni aucune image du livre : seulement les tracés qui en sont tirés. Les motifs n’appartiennent à personne ; les dessins sont ceux du paquet.",
     "credits.type": "Typographie",
     "credits.typeText": "Les polices sont celles déjà présentes sur votre appareil. Aucune n’est téléchargée.",
-    "works.count": "{n} projets open source",
+    "works.count": "{n} projets",
     "works.group.games": "Jeux",
     "works.group.puzzles": "Casse-têtes",
     "works.group.dice": "Dés et graines aléatoires",

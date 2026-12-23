@@ -262,7 +262,7 @@ export default {
   "credits.noScan": "이 패키지에는 책의 스캔 이미지나 잘라낸 그림, 사진이 전혀 들어 있지 않습니다. 책에서 따라 그린 선만 들어 있습니다. 문장의 도안은 누구의 것도 아니며, 도면은 패키지가 직접 그린 것입니다.",
   "credits.type": "서체",
   "credits.typeText": "글꼴은 사용 중인 기기에 이미 있는 것을 씁니다. 따로 내려받지 않습니다.",
-  "works.count": "오픈 소스 프로젝트 {n}개",
+  "works.count": "프로젝트 {n}개",
   "works.group.games": "게임",
   "works.group.puzzles": "퍼즐",
   "works.group.dice": "주사위와 시드",

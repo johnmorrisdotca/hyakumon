@@ -263,7 +263,7 @@ export default {
   "credits.noScan": "No scan, crop or picture of the book is in the package: only the paths drawn from it. The designs belong to no one; the drawings are the package's own.",
   "credits.type": "Type",
   "credits.typeText": "The fonts are the ones already on your device. None is downloaded.",
-  "works.count": "{n} open-source projects",
+  "works.count": "{n} projects",
   "works.group.games": "Games",
   "works.group.puzzles": "Puzzles",
   "works.group.dice": "Dice and seeds",

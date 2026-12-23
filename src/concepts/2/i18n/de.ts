@@ -262,7 +262,7 @@ export default {
   "credits.noScan": "Das Paket enthält keinen Scan, keinen Ausschnitt und kein Bild des Buches, nur die daraus gezeichneten Pfade. Die Entwürfe gehören niemandem; die Zeichnungen sind das Werk des Pakets.",
   "credits.type": "Schrift",
   "credits.typeText": "Es werden nur Schriften verwendet, die bereits auf Ihrem Gerät vorhanden sind. Nichts wird heruntergeladen.",
-  "works.count": "{n} Open-Source-Projekte",
+  "works.count": "{n} Projekte",
   "works.group.games": "Spiele",
   "works.group.puzzles": "Rätsel",
   "works.group.dice": "Würfel und Seeds",

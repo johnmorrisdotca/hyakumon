@@ -262,7 +262,7 @@ export default {
   "credits.noScan": "この本の画像は、パッケージにいっさい入っていません。入っているのは、そこから描き起こした線だけです。紋の意匠はだれのものでもなく、図はこのパッケージが描いたものです。",
   "credits.type": "書体",
   "credits.typeText": "フォントは、お使いの端末に入っているものを使っています。ダウンロードはしません。",
-  "works.count": "オープンソース作品 {n} 点",
+  "works.count": "作品 {n} 点",
   "works.group.games": "ゲーム",
   "works.group.puzzles": "パズル",
   "works.group.dice": "サイコロと乱数",

@@ -262,7 +262,7 @@ export default {
   "credits.noScan": "套件中沒有這本書的任何掃描檔、裁切圖或圖片，只有據此繪出的路徑。這些紋樣不屬於任何人，圖稿則是套件自己繪製的。",
   "credits.type": "字體",
   "credits.typeText": "所用字體都是您裝置上已有的，不會下載任何字體。",
-  "works.count": "{n} 個開放原始碼專案",
+  "works.count": "{n} 個專案",
   "works.group.games": "遊戲",
   "works.group.puzzles": "解謎",
   "works.group.dice": "骰子與隨機種子",

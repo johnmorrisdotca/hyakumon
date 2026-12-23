@@ -23,7 +23,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
       const collection = page.locator(".collection");
       await collection.waitFor();
       const entries = works.flatMap((group) => group.works);
-      assert.equal(await collection.locator("header small").textContent(), `${entries.length} open-source projects`);
+      assert.equal(await collection.locator("header small").textContent(), `${entries.length} projects`);
       assert.deepEqual(await collection.locator("section h3 small").allTextContents(), works.map((group) => String(group.works.length)));
       for (const name of ["nanori", "rest-in-pieces", "koyomi-calendars", "meigen-sports", "fuda-cards", "kazoku-ui", "hako-devices"]) {
         const entry = entries.find((work) => work.name === name);

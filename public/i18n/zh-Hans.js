@@ -250,7 +250,7 @@ export default {
     "credits.noScan": "软件包中没有这本书的任何扫描件、裁切图或图片，只有据此绘出的路径。这些纹样不属于任何人，图稿则是软件包自己绘制的。",
     "credits.type": "字体",
     "credits.typeText": "所用字体都是您设备上已有的，不会下载任何字体。",
-    "works.count": "{n} 个开源项目",
+    "works.count": "{n} 个项目",
     "works.group.games": "游戏",
     "works.group.puzzles": "解谜",
     "works.group.dice": "骰子与随机种子",
