@@ -1,6 +1,7 @@
 // Writes the Other works catalogue from a repository list and the npm registry search response.
 //   node concepts/2/scripts/make-works.mjs <repos.json> <registry-search.json>
 import { readFileSync, writeFileSync } from "node:fs";
+import { FAMILY } from "@johnmorrisdotca/kazoku-ui/family-template";
 
 const [reposFile, registryFile] = process.argv.slice(2);
 const scope = "@johnmorrisdotca/";
@@ -25,6 +26,8 @@ const EXHIBITS = {
   nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
   "rest-in-pieces": { word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
 };
+// The works that are not in the family's list, and the one it still writes as its slug.
+const TITLES = { "address-plus": "Address Plus", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", sumilabu: "SumiLabu" };
 const NON_NPM = new Set(["itsutsu", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", sumilabu: "https://sumilabu.com" };
 
@@ -36,10 +39,12 @@ const groups = GROUPS.map(([id, names]) => ({
       const repo = repos.find((r) => r.name === name);
       if (!repo) return null;
       placed.add(name);
+      const title = TITLES[name] ?? FAMILY.find((one) => one.id === name)?.name;
+      if (!title) throw new Error("no title for: " + name);
       const npm = onNpm.get(name);
       const exhibit = EXHIBITS[name] ?? { word: word ? { ja: word[0], en: word[1], reading: word[2] } : null, description: repo.description || "" };
       const demo = npm?.homepage && /^https:\/\/[^/]+\.github\.io\//.test(npm.homepage) ? npm.homepage : "";
-      return { name, ...exhibit, demo: repo.homepageUrl || demo, site: LIVE[name] ?? "", npm: npm ? `https://www.npmjs.com/package/${scope}${name}` : "", github: repo.url, ...(NON_NPM.has(name) ? { nonNpm: true } : {}) };
+      return { name, title, ...exhibit, demo: repo.homepageUrl || demo, site: LIVE[name] ?? "", npm: npm ? `https://www.npmjs.com/package/${scope}${name}` : "", github: repo.url, ...(NON_NPM.has(name) ? { nonNpm: true } : {}) };
     })
     .filter(Boolean),
 }));

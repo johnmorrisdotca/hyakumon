@@ -7,6 +7,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 button:focus-visible, input:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none !important; }
+/* The words on a control, and the words over the room, the plan and the model, are labels, not text to select. */
+button, summary, select, label, output, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"],
+a.tool, .bar, .header-back, .today-days a, .building-views a, .building-open, .building-model-tools, .building-legend, .building-plan-scroll, .building-facade svg, .set-name, .wp-dims, .f-hint, #hint, #walk-label { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 [lang="ja"] { font-family: var(--ui-font-ja, inherit); }
 :root:lang(ja) { --ui-font: var(--ui-font-ja); }
 :root:lang(zh-Hans) { --ui-font: var(--ui-font-zh-hans); }
