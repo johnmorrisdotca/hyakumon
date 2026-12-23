@@ -2,7 +2,7 @@
 import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, shellMesh, siteMesh, surface } from "./building-mesh.js";
 export { floorMesh };
 const CLEAR = [244, 240, 228];
-const DURATION = 400;
+const DURATION = 900;
 const WHOLE_SLAB = [-1000, 1000];
 /** The floors above are drawn this strongly: against the site and sky, and, more lightly, where they lie over the floor that is cut to. */
 const GHOST = { clear: { face: 0.38, line: 0.9 }, over: { face: 0.12, line: 0.4 } };

@@ -199,7 +199,7 @@ test.describe("desktop", () => {
     const eased = await choose(9);
     assert(eased.first.moving && eased.first.cut < 9, "Not there on the next frame");
     assert.equal(eased.cut, 9);
-    assert(eased.took < 1000, `Arrived in ${eased.took} ms`);
+    assert(eased.took > 800 && eased.took < 2000, `Arrived in ${eased.took} ms`);
   });
 
   test("the model turns when played, about each axis, and goes on turning across a floor change", async ({ page, baseURL: origin }) => {

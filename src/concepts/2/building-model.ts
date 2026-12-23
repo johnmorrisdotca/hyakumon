@@ -35,7 +35,8 @@ interface Model {
 }
 
 const CLEAR = [244, 240, 228] as const;
-const DURATION = 400;
+/** How long the picture takes to ease from one floor or room to the next, in milliseconds. */
+const DURATION = 900;
 const WHOLE_SLAB: Point = [-1000, 1000];
 /** The floors above are drawn this strongly: against the site and sky, and, more lightly, where they lie over the floor that is cut to. */
 const GHOST = { clear: { face: 0.38, line: 0.9 }, over: { face: 0.12, line: 0.4 } };
