@@ -1,5 +1,7 @@
 // Writes the Other works catalogue from a repository list and the npm registry search response.
 //   node concepts/2/scripts/make-works.mjs <repos.json> <registry-search.json>
+//   gh repo list johnmorrisdotca --limit 200 --json name,description,homepageUrl,url,visibility,isArchived,isFork > repos.json
+//   curl -s 'https://registry.npmjs.org/-/v1/search?text=@johnmorrisdotca&size=250' > registry-search.json
 import { readFileSync, writeFileSync } from "node:fs";
 import { FAMILY } from "@johnmorrisdotca/kazoku-ui/family-template";
 
@@ -9,7 +11,16 @@ const onNpm = new Map(JSON.parse(readFileSync(registryFile, "utf8")).objects
   .map(({ package: entry }) => entry)
   .filter((entry) => entry.name.startsWith(scope))
   .map((entry) => [entry.name.slice(scope.length), entry.links]));
-const SKIP = [".github", "johnmorrisdotca", "hotaru-releases"];
+if (!onNpm.size) throw new Error("no " + scope + " packages in " + registryFile);
+// Public repositories left out on purpose.
+const SKIP = [
+  ".github", // organisation settings, not a work
+  "johnmorrisdotca", // profile page
+  "hotaru-releases", // release downloads only
+  "hyakumon", // this site
+  "kamon-font", // until its first npm release
+  "moji-editor", // until its first npm release
+];
 const repos = JSON.parse(readFileSync(reposFile, "utf8")).filter((r) => r.visibility === "PUBLIC" && !r.isArchived && !r.isFork && !SKIP.includes(r.name));
 
 // Theme, then the Japanese word, English gloss and kana for each repository with a Japanese name.
@@ -28,6 +39,22 @@ const EXHIBITS = {
   "michroma-jp": { word: null, localized: true },
   asanova: { word: null, description: "A single-case display typeface for Latin letters, hiragana and katakana, in Regular and Bold." },
 };
+// Works whose repository is not in the public list: private, or under another account.
+const UNLISTED = {
+  sumilabu: { url: "https://github.com/johnmorrisdotca/sumilabu", description: "SumiLabu monorepo: firmware + telemetry dashboard" },
+  "rest-in-pieces": { url: "https://github.com/spxis/rest-in-pieces" },
+};
+// Used in place of the repository's own description.
+const DESCRIPTIONS = {
+  "koyomi-calendars": "",
+  "hoshi-stars": "",
+  itsutsu: "",
+  "meigen-sports": "",
+  "fuda-cards": "",
+  "hako-devices": "",
+  kinshu: "",
+  "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
+};
 // The works that are not in the family's list, and the one it still writes as its slug.
 const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
 const NON_NPM = new Set(["itsutsu", "sumilabu"]);
@@ -38,17 +65,16 @@ const groups = GROUPS.map(([id, names]) => ({
   id,
   works: Object.entries(names)
     .map(([name, word]) => {
-      const repo = repos.find((r) => r.name === name);
-      if (!repo) return null;
+      const repo = repos.find((r) => r.name === name) ?? UNLISTED[name];
+      if (!repo) throw new Error("no repository for: " + name);
       placed.add(name);
       const title = TITLES[name] ?? FAMILY.find((one) => one.id === name)?.name;
       if (!title) throw new Error("no title for: " + name);
       const npm = onNpm.get(name);
-      const exhibit = EXHIBITS[name] ?? { word: word ? { ja: word[0], en: word[1], reading: word[2] } : null, description: repo.description || "" };
+      const exhibit = EXHIBITS[name] ?? { word: word ? { ja: word[0], en: word[1], reading: word[2] } : null, description: DESCRIPTIONS[name] ?? repo.description ?? "" };
       const demo = npm?.homepage && /^https:\/\/[^/]+\.github\.io\//.test(npm.homepage) ? npm.homepage : "";
       return { name, title, ...exhibit, demo: repo.homepageUrl || demo, site: LIVE[name] ?? "", npm: npm ? `https://www.npmjs.com/package/${scope}${name}` : "", github: repo.url, ...(NON_NPM.has(name) ? { nonNpm: true } : {}) };
-    })
-    .filter(Boolean),
+    }),
 }));
 const missed = repos.filter((r) => !placed.has(r.name)).map((r) => r.name);
 if (missed.length) throw new Error("no group for: " + missed.join(", "));
