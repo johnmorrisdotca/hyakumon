@@ -46,13 +46,13 @@ const UNLISTED = {
 };
 // Used in place of the repository's own description.
 const DESCRIPTIONS = {
-  "koyomi-calendars": "",
-  "hoshi-stars": "",
-  itsutsu: "",
-  "meigen-sports": "",
-  "fuda-cards": "",
-  "hako-devices": "",
-  kinshu: "",
+  "koyomi-calendars": "Calendar pages as SVG: a day as an icon in 18 original designs, light and dark, or a whole month as a poster or desk pad.",
+  "hoshi-stars": "A sky chart and star data: the stars you can see without a telescope, the 88 constellations and the Messier objects.",
+  itsutsu: "Board games on one engine, from Gomoku and Othello to Go and checkers, with puzzles beside them.",
+  "meigen-sports": "Source-verified sports quotations and dated events in sports history, as typed data you can read offline.",
+  "fuda-cards": "Collectible card frames for the web, with true thickness, stacks, wear and a binder, as two web components.",
+  "hako-devices": "Line drawings and 3D views of computers, to drop into a page and assemble from parts.",
+  kinshu: "Currency identity, minor units, cash breakdowns and the places where each currency is legal tender.",
   "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
