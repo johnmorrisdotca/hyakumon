@@ -82,6 +82,7 @@
   <url><loc>https://hyakumon.com/gallery/matsu</loc></url>
   <url><loc>https://hyakumon.com/gallery/matsu/yotsu-wari-matsu</loc></url>
   <url><loc>https://hyakumon.com/gallery/matsu/matsuba-guruma</loc></url>
+  <url><loc>https://hyakumon.com/gallery/matsu/wari-wakamatsu</loc></url>
   <url><loc>https://hyakumon.com/gallery/myoga</loc></url>
   <url><loc>https://hyakumon.com/gallery/myoga/mitsu-yose-myoga</loc></url>
   <url><loc>https://hyakumon.com/gallery/mokko</loc></url>
@@ -98,6 +99,7 @@
   <url><loc>https://hyakumon.com/gallery/kame</loc></url>
   <url><loc>https://hyakumon.com/gallery/karigane</loc></url>
   <url><loc>https://hyakumon.com/gallery/karigane/mukai-hashiai-karigane</loc></url>
+  <url><loc>https://hyakumon.com/gallery/karigane/mukai-karigane</loc></url>
   <url><loc>https://hyakumon.com/gallery/suzume</loc></url>
   <url><loc>https://hyakumon.com/gallery/takanoha</loc></url>
   <url><loc>https://hyakumon.com/gallery/takanoha/maru-ni-sanmai-takanoha</loc></url>
@@ -164,6 +166,7 @@
   <url><loc>https://hyakumon.com/gallery/tsuchi</loc></url>
   <url><loc>https://hyakumon.com/gallery/tsuzumi</loc></url>
   <url><loc>https://hyakumon.com/gallery/noshi</loc></url>
+  <url><loc>https://hyakumon.com/gallery/noshi/yukiwa-ni-chigai-ori-noshi</loc></url>
   <url><loc>https://hyakumon.com/gallery/hane</loc></url>
   <url><loc>https://hyakumon.com/gallery/fukuro</loc></url>
   <url><loc>https://hyakumon.com/gallery/fune</loc></url>
@@ -1600,4 +1603,37 @@
   <url><loc>https://hyakumon.com/mon/1318/matsuba-maru-ni-kiri-zuru</loc></url>
   <url><loc>https://hyakumon.com/mon/1319/hoo-no-maru</loc></url>
   <url><loc>https://hyakumon.com/mon/1320/kiri-ni-hoo</loc></url>
+  <url><loc>https://hyakumon.com/mon/1321/itowa-ni-icho-bishi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1322/daki-ine-no-maru</loc></url>
+  <url><loc>https://hyakumon.com/mon/1323/ine-bishi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1324/oikake-kakitsubata</loc></url>
+  <url><loc>https://hyakumon.com/mon/1325/uwajima-zasa</loc></url>
+  <url><loc>https://hyakumon.com/mon/1326/sekichiku-cho</loc></url>
+  <url><loc>https://hyakumon.com/mon/1327/shin-no-daikon</loc></url>
+  <url><loc>https://hyakumon.com/mon/1328/wakatake-no-maru</loc></url>
+  <url><loc>https://hyakumon.com/mon/1329/mitsu-renge</loc></url>
+  <url><loc>https://hyakumon.com/mon/1330/komochi-daki-hiiragi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1331/mitsuwari-wakamatsu</loc></url>
+  <url><loc>https://hyakumon.com/mon/1332/daki-wakamatsu</loc></url>
+  <url><loc>https://hyakumon.com/mon/1333/wari-wakamatsu</loc></url>
+  <url><loc>https://hyakumon.com/mon/1334/matsuba-zuru</loc></url>
+  <url><loc>https://hyakumon.com/mon/1335/kyo-yamabuki</loc></url>
+  <url><loc>https://hyakumon.com/mon/1336/katate-warabi-maru</loc></url>
+  <url><loc>https://hyakumon.com/mon/1337/nami-ni-usagi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1338/tachi-nami-ni-usagi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1339/ebi-no-maru</loc></url>
+  <url><loc>https://hyakumon.com/mon/1340/musubi-mitsu-karigane</loc></url>
+  <url><loc>https://hyakumon.com/mon/1341/mukai-karigane</loc></url>
+  <url><loc>https://hyakumon.com/mon/1342/suzume-bishi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1343/mitsu-fukura-suzume</loc></url>
+  <url><loc>https://hyakumon.com/mon/1344/hato-no-maru</loc></url>
+  <url><loc>https://hyakumon.com/mon/1345/komochi-sanwa-bato</loc></url>
+  <url><loc>https://hyakumon.com/mon/1346/kawari-torikabuto</loc></url>
+  <url><loc>https://hyakumon.com/mon/1347/mitsugumi-kuwagata</loc></url>
+  <url><loc>https://hyakumon.com/mon/1348/yukiwa-ni-chigai-ori-noshi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1349/itsutsu-yose-heishi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1350/tama</loc></url>
+  <url><loc>https://hyakumon.com/mon/1351/mamezo-bishi</loc></url>
+  <url><loc>https://hyakumon.com/mon/1352/futatsu-yuiwata</loc></url>
+  <url><loc>https://hyakumon.com/mon/1353/izutsu-kuzushi</loc></url>
 </urlset>

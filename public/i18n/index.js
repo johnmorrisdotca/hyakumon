@@ -51,7 +51,7 @@ const load = async (code) => {
     }
     if (known(code)?.crests && !tables[code]) {
         const [names, { default: houses }] = await Promise.all([
-            import(/* @vite-ignore */ `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.25.0/dist/i18n/${code}.js`).catch(() => ({})),
+            import(/* @vite-ignore */ `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.26.0/dist/i18n/${code}.js`).catch(() => ({})),
             import(/* @vite-ignore */ `./crests.${code}.js`).catch(() => ({ default: {} })),
         ]);
         tables[code] = { crests: names.CREST_NAMES, families: names.MOTIF_FAMILY_NAMES, chapters: names.CHAPTER_NAMES, houses: houses.houses };

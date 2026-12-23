@@ -12,7 +12,7 @@
     "rootDir": "src",
     "outDir": ".",
     "paths": {
-      "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.25.0/dist/*": ["./node_modules/@johnmorrisdotca/kamon-crests/dist/*"],
+      "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.26.0/dist/*": ["./node_modules/@johnmorrisdotca/kamon-crests/dist/*"],
       "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@0.37.0/dist/*": ["./node_modules/kamon-crests-legacy/dist/*"],
       "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.1/dist/*": ["./node_modules/@johnmorrisdotca/kazoku-ui/dist/*"],
       "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/*": ["./node_modules/@johnmorrisdotca/jisho/dist/*"],
