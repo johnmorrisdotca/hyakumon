@@ -3,7 +3,7 @@
 import { esc, ruby } from "./core.js";
 import { lang, t } from "./i18n/index.js";
 import { openPanel } from "./panel.js";
-const STROKES = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/strokes.js";
+const STROKES = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/strokes.js";
 const HAN = /\p{Script=Han}/u;
 export async function openKanjiPanel({ ja: name, reading }) {
     const chars = [...new Set([...name].filter((c) => HAN.test(c)))];

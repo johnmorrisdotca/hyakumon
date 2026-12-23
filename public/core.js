@@ -8,7 +8,7 @@ import { describe as describeName, lang, languages, linkLanguage, number, onLang
 import { isRecord, prefs, readStored } from "./store.js";
 import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
-import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.9.0/dist/ruby/index.js";
+import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.1/dist/ruby/index.js";
 export { ruby };
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.25.0/dist/";
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");

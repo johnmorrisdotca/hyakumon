@@ -1,15 +1,15 @@
 // The directory's search: a name matches as it is written, in katakana or hiragana, or as romaji of any kind (Hepburn, Kunrei, macrons).
 // The kana folding is nanori's; the romaji reader is one small file of @johnmorrisdotca/jisho, and the crests' motifs and other names are searched
 // by the search of @johnmorrisdotca/kamon-crests. Both are fetched the first time the search box is used.
-import { toHiragana } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/nanori@0.3.0/dist/kana.js";
-let toKana: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/romaji.js").romajiToKana | null = null;
+import { toHiragana } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/nanori@0.4.0/dist/kana.js";
+let toKana: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/romaji.js").romajiToKana | null = null;
 export let findCrests: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.25.0/dist/search.js").findCrests | null = null;
 let pending: Promise<unknown> | null = null;
 
 /** Fetches both once; `then` runs when they have arrived, so a query already typed can be matched again. */
 export function prepareSearch(then?: () => void) {
   pending ??= Promise.all([
-    import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/romaji.js").then((module) => {
+    import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/romaji.js").then((module) => {
       toKana = module.romajiToKana;
     }).catch(() => {}),
     import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.25.0/dist/search.js").then((module) => {

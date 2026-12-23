@@ -1,6 +1,6 @@
 // Calendar pages from @johnmorrisdotca/koyomi-calendars: one design (the tear-off page with the red sun), fetched the first time a page is wanted.
 import { lang, t } from "./i18n/index.js";
-const SUN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/koyomi-calendars@0.4.1/dist/themes/sun.js";
+const SUN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/koyomi-calendars@0.5.0/dist/themes/sun.js";
 let design;
 const load = () => (design ??= import(/* @vite-ignore */ SUN).then((module) => module.calendarIcon).catch(() => null));
 /** The language as Intl knows it. */

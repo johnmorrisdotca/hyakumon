@@ -4,10 +4,10 @@ import { esc, ruby } from "./core.js";
 import { lang, t } from "./i18n/index.js";
 import { openPanel } from "./panel.js";
 
-import type { PackedStrokes } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/strokes.js";
+import type { PackedStrokes } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/strokes.js";
 import type { ReadableName } from "./data/schema.js";
 
-const STROKES = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/strokes.js";
+const STROKES = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/strokes.js";
 const HAN = /\p{Script=Han}/u;
 
 export async function openKanjiPanel({ ja: name, reading }: ReadableName) {
@@ -15,7 +15,7 @@ export async function openKanjiPanel({ ja: name, reading }: ReadableName) {
   const first = chars[0];
   if (!first) return;
   const { default: data } = await import("./data/kanji.js");
-  let strokes: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/strokes.js") | null = null;
+  let strokes: typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/strokes.js") | null = null;
   let table: PackedStrokes | null = null;
   const loading = import(/* @vite-ignore */ STROKES).then(async (module) => {
     strokes = module;

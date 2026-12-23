@@ -15,35 +15,35 @@ importers:
         specifier: 2.6.10
         version: 2.6.10
       '@johnmorrisdotca/chizu':
-        specifier: 2.3.0
-        version: 2.3.0(@johnmorrisdotca/kuni@1.22.0)
+        specifier: 2.4.0
+        version: 2.4.0(@johnmorrisdotca/kuni@1.23.0)
       '@johnmorrisdotca/hata':
-        specifier: 1.36.0
-        version: 1.36.0
+        specifier: 1.37.0
+        version: 1.37.0
       '@johnmorrisdotca/hoshi-stars':
-        specifier: 1.3.0
-        version: 1.3.0(typescript@5.9.3)
+        specifier: 1.4.0
+        version: 1.4.0(typescript@5.9.3)
       '@johnmorrisdotca/jisho':
-        specifier: 2.12.0
-        version: 2.12.0
+        specifier: 2.13.0
+        version: 2.13.0
       '@johnmorrisdotca/kamon-crests':
         specifier: 1.25.0
         version: 1.25.0
       '@johnmorrisdotca/kazoku-ui':
-        specifier: 1.9.0
-        version: 1.9.0(typescript@5.9.3)
+        specifier: 1.10.1
+        version: 1.10.1(typescript@5.9.3)
       '@johnmorrisdotca/koyomi-calendars':
-        specifier: 0.4.1
-        version: 0.4.1
+        specifier: 0.5.0
+        version: 0.5.0
       '@johnmorrisdotca/kuni':
-        specifier: 1.22.0
-        version: 1.22.0
+        specifier: 1.23.0
+        version: 1.23.0
       '@johnmorrisdotca/nanori':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.0
+        version: 0.4.0
       '@johnmorrisdotca/wakusei-planets':
-        specifier: 1.4.0
-        version: 1.4.0(typescript@5.9.3)
+        specifier: 1.5.0
+        version: 1.5.0(typescript@5.9.3)
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -173,8 +173,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@johnmorrisdotca/chizu@2.3.0':
-    resolution: {integrity: sha512-PGNCYIlAwC4dOcY/eX8fYYOLJPVAnlbld9hYPrhLK6+5HBlrrVPlDWaka9SN14H5T6Qit2mOSzznsWXakxpVnQ==}
+  '@johnmorrisdotca/chizu@2.4.0':
+    resolution: {integrity: sha512-x0j/w9nuLHUHsEVavo2jho+Z6gmDxwIk7yffWdkALZq9LmKxg2ywN9+1VTwXp7KOTt65mnStSkyI1dgrXrtEVA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@johnmorrisdotca/kuni': '>=1.6.0'
@@ -182,8 +182,8 @@ packages:
       '@johnmorrisdotca/kuni':
         optional: true
 
-  '@johnmorrisdotca/hata@1.36.0':
-    resolution: {integrity: sha512-ve2fMbTniLPOCrTmJYkdEAEz9Yrf/yMBl4Fy/ZuNGQl5Z03Em2Soi8K/GXZoGu2+PDW12lva1PYdgINurQdZ2Q==}
+  '@johnmorrisdotca/hata@1.37.0':
+    resolution: {integrity: sha512-8I3ak7C/kDiV1256iFYdbvLL0DQos5YzmtqorCUhHGY0yFBfo8qiUzdaUGmGWW3pZ5W9DS+Ajf1W6ERb9mdLjw==}
     engines: {node: '>=24'}
     peerDependencies:
       react: '>=18'
@@ -197,8 +197,8 @@ packages:
       vue:
         optional: true
 
-  '@johnmorrisdotca/hoshi-stars@1.3.0':
-    resolution: {integrity: sha512-7pGVwd60XoaUY6/Q3xhnYx7AozRmAqWUq92e3etmTHVfCewTJGxnzdPChFxiNdDEdzZb4/++EQ74/tH3skyImg==}
+  '@johnmorrisdotca/hoshi-stars@1.4.0':
+    resolution: {integrity: sha512-5uoN1R7xkoVAmjZ/YfhXvAEpmZUtP4zik7LzOsfMzOoSt6Z59ubu+FKBfcVnrQqCJPRIsrW6ZYGBXtYj52iOUQ==}
     engines: {node: '>=22'}
     peerDependencies:
       three: '>=0.160.0'
@@ -206,8 +206,8 @@ packages:
       three:
         optional: true
 
-  '@johnmorrisdotca/jisho@2.12.0':
-    resolution: {integrity: sha512-hxHNcCM/Is04r2FmBUtEyD7P85wHqJEplIKgX/tGeVibSnB0mm7vKDtQ4jQnLBMwRvjFdNA8Ugw/lpm2Jlpn4w==}
+  '@johnmorrisdotca/jisho@2.13.0':
+    resolution: {integrity: sha512-/37keGE/Dj+guTwJJvTk9sUrN0sS7LM5MdmM+H74o0V5i1WWx3Aq6Up0upHcaUa8n/4MjlrAYPCn2nzL3MQwlA==}
     engines: {node: '>=22'}
 
   '@johnmorrisdotca/kamon-crests@0.37.0':
@@ -218,8 +218,8 @@ packages:
     resolution: {integrity: sha512-Y7FBW9a5pBL7Bb6ZawR+bPQ7spd7vvG2EXiqZ9lrTcXaOH0vA2OHHJyzx9AgnT5vSGbKt+Qs6vJ4v9hgmb+D6A==}
     engines: {node: '>=24'}
 
-  '@johnmorrisdotca/kazoku-ui@1.9.0':
-    resolution: {integrity: sha512-Q8Ee066wvrc521uUKaQZO2li/I1c2Ql0kr2t3NvzL++9F26bqrHuojvlgBlGNGFiInHy6thgyW9WRzAlUL+qNA==}
+  '@johnmorrisdotca/kazoku-ui@1.10.1':
+    resolution: {integrity: sha512-MRfI0C+yYnCuIdk37Dv3VEa5wabVXyi922Ngg7YpzwSbi+Hy6cJXMhoO4w3/ifq/WXF2V2lm0kWmcyedxGdmpw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -240,21 +240,21 @@ packages:
       typescript:
         optional: true
 
-  '@johnmorrisdotca/koyomi-calendars@0.4.1':
-    resolution: {integrity: sha512-YyIVjDqkWNXqJ2eriuzcge1hRXoLO2G2hYnUYk29Hnjufkbr61Yk4W0XtsiESEuHt50g/rOzZn/29u73Y1DJ+A==}
+  '@johnmorrisdotca/koyomi-calendars@0.5.0':
+    resolution: {integrity: sha512-uBNNBubaYPM8rgTWWGVDuoMxExz+b0rp++xJZ2La53ZhVRSr9xKwIh7Q7KC6713hDwe0DzCQdzyVz9NbCYyoUw==}
     engines: {node: '>=22'}
 
-  '@johnmorrisdotca/kuni@1.22.0':
-    resolution: {integrity: sha512-AiVOLGgP9RlGWoK394Ka/+OBGz2/n1xfCK/iR5IUxz/Tc/NVByhmxsYqQu0o1esJywJBPPzpkMqbh/3nl60hwg==}
+  '@johnmorrisdotca/kuni@1.23.0':
+    resolution: {integrity: sha512-LIVCHHW4L8sUrZTSLY1XTSxNV/RR0XTk2y31s+NiTxA83MIbDNjmTckls2zjHgX4/+4CeJNeY+OgYISkDjRjNA==}
     engines: {node: '>=24'}
 
-  '@johnmorrisdotca/nanori@0.3.0':
-    resolution: {integrity: sha512-9j+7ymhHNGnxdPu5bb8o2WyhgXhpAiezlCgRd8Z3MJEE/PyIzF9p1e6x4pWlOLQl8nfjwBnmZCBWK82Q6DnH5w==}
+  '@johnmorrisdotca/nanori@0.4.0':
+    resolution: {integrity: sha512-uPLqT5VuBOUaJrE/gkFlkMU4SMJcgw3NrgutQDSZjcWezDYXWfbtjJBFEHetUCFTyuZ+ti3pBsm7IlhADVXbqA==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@johnmorrisdotca/wakusei-planets@1.4.0':
-    resolution: {integrity: sha512-ioyT21xBdrrDok7JLS+nSGu+vfk7n5ZNf6BTr1bihWKNZn1vY0b/vj6wYdQ+ZPrI8zgbq6QQbiLTIhpcQuN0Nw==}
+  '@johnmorrisdotca/wakusei-planets@1.5.0':
+    resolution: {integrity: sha512-gdUDqZ0hPp+To2c6cDTgiRyNLktvvTzD3ewOwjxeruh8lhfJGxYx3dHMib77g2u5STaoyHv1ju3XATUIgw5/HQ==}
     engines: {node: '>=24'}
     peerDependencies:
       '@johnmorrisdotca/chikyu-earth': '>=0.10.0'
@@ -889,40 +889,40 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@johnmorrisdotca/chizu@2.3.0(@johnmorrisdotca/kuni@1.22.0)':
+  '@johnmorrisdotca/chizu@2.4.0(@johnmorrisdotca/kuni@1.23.0)':
     optionalDependencies:
-      '@johnmorrisdotca/kuni': 1.22.0
+      '@johnmorrisdotca/kuni': 1.23.0
 
-  '@johnmorrisdotca/hata@1.36.0': {}
+  '@johnmorrisdotca/hata@1.37.0': {}
 
-  '@johnmorrisdotca/hoshi-stars@1.3.0(typescript@5.9.3)':
+  '@johnmorrisdotca/hoshi-stars@1.4.0(typescript@5.9.3)':
     dependencies:
-      '@johnmorrisdotca/kazoku-ui': 1.9.0(typescript@5.9.3)
+      '@johnmorrisdotca/kazoku-ui': 1.10.1(typescript@5.9.3)
     transitivePeerDependencies:
       - esbuild
       - marked
       - pagefind
       - typescript
 
-  '@johnmorrisdotca/jisho@2.12.0': {}
+  '@johnmorrisdotca/jisho@2.13.0': {}
 
   '@johnmorrisdotca/kamon-crests@0.37.0': {}
 
   '@johnmorrisdotca/kamon-crests@1.25.0': {}
 
-  '@johnmorrisdotca/kazoku-ui@1.9.0(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@1.10.1(typescript@5.9.3)':
     optionalDependencies:
       typescript: 5.9.3
 
-  '@johnmorrisdotca/koyomi-calendars@0.4.1': {}
+  '@johnmorrisdotca/koyomi-calendars@0.5.0': {}
 
-  '@johnmorrisdotca/kuni@1.22.0': {}
+  '@johnmorrisdotca/kuni@1.23.0': {}
 
-  '@johnmorrisdotca/nanori@0.3.0': {}
+  '@johnmorrisdotca/nanori@0.4.0': {}
 
-  '@johnmorrisdotca/wakusei-planets@1.4.0(typescript@5.9.3)':
+  '@johnmorrisdotca/wakusei-planets@1.5.0(typescript@5.9.3)':
     dependencies:
-      '@johnmorrisdotca/kazoku-ui': 1.9.0(typescript@5.9.3)
+      '@johnmorrisdotca/kazoku-ui': 1.10.1(typescript@5.9.3)
     transitivePeerDependencies:
       - esbuild
       - marked
