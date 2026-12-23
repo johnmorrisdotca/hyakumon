@@ -26,12 +26,18 @@ const repos = JSON.parse(readFileSync(reposFile, "utf8")).filter((r) => r.visibi
 // Theme, then the Japanese word, English gloss and kana for each repository with a Japanese name.
 // Readings use the matching written form and sense in JMdict. Narabe's reading comes from its own README.
 const GROUPS = [
-  ["japan", { "kamon-crests": ["家紋", "family crests", "かもん"], jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], kotoba: ["言葉", "words", "ことば"], kumimoji: ["組み文字", "letters put together", "くみもじ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], "koyomi-calendars": ["暦", "calendar", "こよみ"], nanori: null, "michroma-jp": null, asanova: null }],
+  ["games", { itsutsu: ["五つ", "five", "いつつ"], toranpu: ["トランプ", "playing cards"], hitotsu: ["一つ", "one", "ひとつ"], narabe: ["並べ", "line them up", "ならべ"], sugoroku: ["双六", "backgammon", "すごろく"], domino: ["ドミノ", "dominoes"], jarajara: ["ジャラジャラ", "the clatter of tiles"], gunjin: ["軍人", "soldier", "ぐんじん"], tenka: ["天下", "the whole realm", "てんか"], kumimoji: ["組み文字", "letters put together", "くみもじ"], kotoba: ["言葉", "words", "ことば"] }],
+  ["puzzles", { tsunagi: ["繋ぎ", "joining", "つなぎ"], suido: ["水道", "water pipes", "すいどう"], kazu: ["数", "numbers", "かず"], meikyuu: ["迷宮", "maze", "めいきゅう"], jirai: ["地雷", "land mine", "じらい"], tobiishi: ["飛び石", "stepping stones", "とびいし"], karakuri: ["からくり", "contraptions"], houseki: ["宝石", "gems", "ほうせき"], kyuubu: ["キューブ", "cube"] }],
+  ["dice", { korokoro: ["コロコロ", "rolling"], tane: ["種", "seed", "たね"] }],
+  ["japanese", { jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], nanori: null }],
+  ["crests", { "kamon-crests": ["家紋", "family crests", "かもん"] }],
+  ["world", { chizu: ["地図", "map", "ちず"], hata: ["旗", "flag", "はた"], kuni: ["国", "country", "くに"], "address-plus": null }],
+  ["money", { kamokamo: null, kinshu: null }],
   ["space", { "chikyu-earth": ["地球", "the Earth", "ちきゅう"], "wakusei-planets": ["惑星", "planets", "わくせい"], "hoshi-stars": ["星", "stars", "ほし"], "uchusen-rockets": ["宇宙船", "spaceship", "うちゅうせん"] }],
-  ["places", { chizu: ["地図", "map", "ちず"], kuni: ["国", "country", "くに"], hata: ["旗", "flag", "はた"], "address-plus": null }],
-  ["sports", { "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "dougu-sports": ["道具", "gear", "どうぐ"], "meigen-sports": ["名言", "famous words", "めいげん"], "taisen-brackets": ["対戦", "a match", "たいせん"] }],
-  ["games", { itsutsu: ["五つ", "five", "いつつ"], narabe: ["並べ", "line them up", "ならべ"], toranpu: ["トランプ", "playing cards"], "fuda-cards": ["札", "cards", "ふだ"], hitotsu: ["一つ", "one", "ひとつ"], domino: ["ドミノ", "dominoes"], jarajara: ["ジャラジャラ", "the clatter of tiles"], sugoroku: ["双六", "backgammon", "すごろく"], gunjin: ["軍人", "soldier", "ぐんじん"], tenka: ["天下", "the whole realm", "てんか"], korokoro: ["コロコロ", "rolling"], kazu: ["数", "numbers", "かず"], meikyuu: ["迷宮", "maze", "めいきゅう"], suido: ["水道", "water pipes", "すいどう"], tsunagi: ["繋ぎ", "joining", "つなぎ"], tobiishi: ["飛び石", "stepping stones", "とびいし"], jirai: ["地雷", "land mine", "じらい"], kyuubu: ["キューブ", "cube"], houseki: ["宝石", "gems", "ほうせき"], karakuri: ["からくり", "contraptions"] }],
-  ["tools", { "kazoku-ui": ["家族", "family", "かぞく"], tane: ["種", "seed", "たね"], "hako-devices": ["箱", "box", "はこ"], kinshu: null, sumilabu: null, "sumilabu-client": null, "rest-in-pieces": null }],
+  ["sports", { "taisen-brackets": ["対戦", "a match", "たいせん"], "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "dougu-sports": ["道具", "gear", "どうぐ"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "meigen-sports": ["名言", "famous words", "めいげん"] }],
+  ["pictures", { "koyomi-calendars": ["暦", "calendar", "こよみ"], "hako-devices": ["箱", "box", "はこ"], "fuda-cards": ["札", "cards", "ふだ"], "kazoku-ui": ["家族", "family", "かぞく"] }],
+  ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null }],
+  ["fonts", { "michroma-jp": null, asanova: null }],
 ];
 const EXHIBITS = {
   nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
@@ -41,6 +47,7 @@ const EXHIBITS = {
 };
 // Works whose repository is not in the public list: private, or under another account.
 const UNLISTED = {
+  kamokamo: { url: "", description: "Play-money prediction markets and stocks. Private beta." }, // private: no GitHub link
   sumilabu: { url: "", description: "Firmware for small displays and a telemetry dashboard." }, // private: no GitHub link
   "rest-in-pieces": { url: "https://github.com/spxis/rest-in-pieces" },
 };
@@ -56,9 +63,9 @@ const DESCRIPTIONS = {
   "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
-const NON_NPM = new Set(["itsutsu", "sumilabu"]);
-const LIVE = { itsutsu: "https://itsutsu.com", sumilabu: "https://sumilabu.com" };
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const NON_NPM = new Set(["itsutsu", "kamokamo", "sumilabu"]);
+const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 
 const placed = new Set();
 const groups = GROUPS.map(([id, names]) => ({
