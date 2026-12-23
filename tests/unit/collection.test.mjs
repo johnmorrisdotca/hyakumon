@@ -126,7 +126,7 @@ test("the directory remembers its view and distinguishes typing, submitting and 
   input.value = " no-such-crest-000 ";
   input.dispatchEvent(new Event("input"));
   expect(onSearch).toHaveBeenLastCalledWith(" no-such-crest-000 ", false);
-  expect(dialog.querySelector(".finder-lead").textContent).toBe("0 crests found");
+  expect(dialog.querySelector(".finder-lead").textContent).toBe("Crests found: 0");
   expect(dialog.querySelectorAll(".crests .row")).toHaveLength(0);
 
   input.value = "裏山吹";

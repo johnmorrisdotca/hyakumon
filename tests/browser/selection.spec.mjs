@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "./fixtures.mjs";
+import { expect, test } from "./fixtures.mjs";
 
 // A drag or a long press over a control, or over a label on the plan or the model, must select nothing. A search field must still select.
 const CONTROLS = 'button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], a.tool, .building-views a, .lbl, output, .set-name, .building-layers > span, #building-model-help, .building-legend, .building-plan-scroll text, .building-facade text, .model-label, #hint, #walk-label';
@@ -39,8 +39,11 @@ test("no control or scene label on the main pages can be selected", async ({ pag
   }
   await page.goto(`${origin}/`);
   await page.locator("#splash [data-lang-button]").click();
+  const languages = page.locator("dialog:has(.langs)");
+  await expect(languages).toBeVisible();
   await look("language");
   await page.keyboard.press("Escape");
+  await expect(languages).toBeHidden();
   await page.locator("#enter").click();
   await page.locator("#open-settings").click();
   await look("settings");

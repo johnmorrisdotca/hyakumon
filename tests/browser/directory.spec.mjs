@@ -67,7 +67,7 @@ test("search also finds a crest by its gallery, its wing and what the package kn
     await page.locator("#finder .register.crests .row", { hasText: at }).first().waitFor();
   }
   await page.locator(".finder-search").fill("zzqxv");
-  await page.locator(".finder-lead", { hasText: /^0 / }).waitFor();
+  await page.locator(".finder-lead", { hasText: /: 0$/ }).waitFor();
 });
 
 test("the way back to another language can be read from any language", async ({ page, baseURL: origin }) => {

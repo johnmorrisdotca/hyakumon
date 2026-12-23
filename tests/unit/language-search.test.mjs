@@ -41,8 +41,8 @@ test("falls back to the browser language and formats counts and placeholders for
   expect(ordinal(1)).toBe("1");
   await setLang("en");
   expect([1, 2, 3, 11, 12, 13, 21].map(ordinal)).toEqual(["1st", "2nd", "3rd", "11th", "12th", "13th", "21st"]);
-  expect(t("finder.found", { n: 3 })).toBe("3 crests found");
-  expect(t("finder.found")).toBe("{n} crests found");
+  expect(t("finder.found", { n: 3 })).toBe("Crests found: 3");
+  expect(t("finder.found")).toBe("Crests found: {n}");
 });
 
 test("matches kana and folded Latin text before the romaji reader loads", async () => {
