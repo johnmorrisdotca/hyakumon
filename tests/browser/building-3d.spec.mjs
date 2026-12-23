@@ -181,6 +181,27 @@ test.describe("desktop", () => {
     }
   });
 
+  test("a change of floor eases across, and is instant when motion is reduced", async ({ page, baseURL: origin }) => {
+    const choose = (floor) => page.evaluate(async (n) => {
+      const canvas = document.querySelector(".building-stage canvas");
+      const started = performance.now();
+      document.querySelector(`.building-floors [data-floor="${n}"]`).click();
+      await new Promise((done) => requestAnimationFrame(done));
+      const first = { moving: canvas.dataset.moving === "true", cut: Number(canvas.dataset.cut) };
+      while (canvas.dataset.moving) await new Promise((done) => requestAnimationFrame(done));
+      return { first, took: performance.now() - started, cut: Number(canvas.dataset.cut) };
+    }, floor);
+    await page.goto(`${origin}/building?view=3d&floor=2&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    const instant = await choose(4);
+    assert.deepEqual(instant.first, { moving: false, cut: 4 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const eased = await choose(9);
+    assert(eased.first.moving && eased.first.cut < 9, "Not there on the next frame");
+    assert.equal(eased.cut, 9);
+    assert(eased.took < 1000, `Arrived in ${eased.took} ms`);
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();

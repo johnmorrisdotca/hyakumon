@@ -2,10 +2,16 @@
 import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, roomMesh, shellMesh, siteMesh, surface } from "./building-mesh.js";
 export { floorMesh };
 const CLEAR = [244, 240, 228];
+const DURATION = 400;
+const WHOLE_SLAB = [-1000, 1000];
 /** The floors above are drawn this strongly: against the site and sky, and, more lightly, where they lie over the floor that is cut to. */
 const GHOST = { clear: { face: 0.38, line: 0.9 }, over: { face: 0.12, line: 0.4 } };
 const rad = (degrees) => (degrees * Math.PI) / 180;
 const inside = (x, y, [a, b, c, d]) => x >= a && x <= c && y >= b && y <= d;
+const mix = (a, b, t) => a + (b - a) * t;
+const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+// A choice made while the picture is still moving starts off at once, so it does not stall on the way.
+const out = (t) => 1 - (1 - t) ** 3;
 export function mountModel(canvas, building, availability, host = {}) {
     const context = canvas.getContext("webgl", { alpha: false, stencil: true, powerPreference: "low-power" });
     if (!context) {
@@ -17,6 +23,8 @@ export function mountModel(canvas, building, availability, host = {}) {
     const world = bounds(floors.flatMap((floor) => floor.outline.flat()));
     let level = 0, room;
     let base, size, centre;
+    let cut = floors.length + 1, drawn = false;
+    let tween = null;
     let model = null, frame = null;
     let entries = [], labeller = null;
     let view = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
@@ -40,7 +48,9 @@ export function mountModel(canvas, building, availability, host = {}) {
         uniform vec3 centre, right, up, depth;
         uniform vec2 shift;
         varying vec3 colour;
+        varying float height;
         void main() {
+          height = point.z;
           vec3 p = point - centre;
           gl_Position = vec4(dot(p, right) + shift.x, dot(p, up) + shift.y, dot(p, depth), 1.0);
           colour = paint;
@@ -48,8 +58,13 @@ export function mountModel(canvas, building, availability, host = {}) {
             [gl.FRAGMENT_SHADER, `
         precision mediump float;
         uniform float alpha;
+        uniform vec2 slice;
         varying vec3 colour;
-        void main() { gl_FragColor = vec4(colour, alpha); }`],
+        varying float height;
+        void main() {
+          if (height < slice.x || height > slice.y) discard;
+          gl_FragColor = vec4(colour, alpha);
+        }`],
         ]) {
             if (type === undefined)
                 return availability(false);
@@ -71,7 +86,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         const positions = ["point", "paint"].map((name) => gl.getAttribLocation(program, name));
         for (const attribute of positions)
             gl.enableVertexAttribArray(attribute);
-        const uniforms = ["centre", "right", "up", "depth", "shift", "alpha"].map((name) => gl.getUniformLocation(program, name));
+        const uniforms = ["centre", "right", "up", "depth", "shift", "alpha", "slice"].map((name) => gl.getUniformLocation(program, name));
         const ground = siteMesh(building);
         site = ground.site;
         const stages = floors.map((floor) => {
@@ -128,8 +143,33 @@ export function mountModel(canvas, building, availability, host = {}) {
         const det = a * d - b * c;
         return [centre[0] + (nx * d - b * rhs) / det, centre[1] + (a * rhs - c * nx) / det];
     }
-    function draw() {
+    /** The top storey standing at this cut, how much of it stands, and the height the picture is sliced at. */
+    function storeys(at) {
+        const top = Math.min(floors.length, Math.max(1, Math.ceil(at - 1e-6)));
+        const risen = at - (top - 1);
+        const floor = floors[top - 1];
+        return { top, whole: at > floors.length, limit: risen < 1 - 1e-6 ? floor.z + Math.max(0.4, risen * floor.height) : WHOLE_SLAB[1] };
+    }
+    function advance(now) {
+        if (!tween)
+            return;
+        tween.start ??= now;
+        const t = Math.min(1, Math.max(0, (now - tween.start) / DURATION));
+        place(tween.from, tween.to, tween.ease(t));
+        if (t < 1)
+            return requestDraw();
+        tween = null;
+        delete canvas.dataset.moving;
+    }
+    function place(from, to, t) {
+        cut = mix(from.cut, to.cut, t);
+        centre = [mix(from.centre[0], to.centre[0], t), mix(from.centre[1], to.centre[1], t), mix(from.centre[2], to.centre[2], t)];
+        size = [mix(from.size[0], to.size[0], t), mix(from.size[1], to.size[1], t)];
+        base = { azimuth: base.azimuth, tilt: mix(from.tilt, to.tilt, t) };
+    }
+    function draw(now) {
         frame = null;
+        advance(now);
         if (!model || gl.isContextLost() || !centre || !canvas.clientWidth || !canvas.clientHeight)
             return;
         const scale = Math.min(devicePixelRatio, 1.5);
@@ -144,13 +184,14 @@ export function mountModel(canvas, building, availability, host = {}) {
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
         const cam = camera();
         const { positions } = model;
-        const [origin = null, right = null, up = null, distance = null, shift = null, alpha = null] = model.uniforms;
+        const [origin = null, right = null, up = null, distance = null, shift = null, alpha = null, slice = null] = model.uniforms;
         gl.uniform3fv(origin, centre);
         gl.uniform3fv(right, cam.right);
         gl.uniform3fv(up, cam.up);
         gl.uniform3fv(distance, cam.depth);
         gl.uniform2fv(shift, cam.shift);
         gl.uniform1f(alpha, 1);
+        gl.uniform2fv(slice, WHOLE_SLAB);
         function paint(mesh) {
             if (!mesh.count)
                 return;
@@ -161,14 +202,16 @@ export function mountModel(canvas, building, availability, host = {}) {
         }
         paint(model.ground);
         paint(model.shadow);
-        const shown = model.stages.slice(0, level || floors.length);
+        const { top, whole, limit } = storeys(cut);
+        const shown = model.stages.slice(0, top);
         // The floor that is cut to is marked, so that what stands above it can be drawn more lightly there.
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
         shown.forEach((stage, i) => {
-            const last = i + 1 === level;
+            const last = i + 1 === top && !whole;
             if (last) {
                 gl.enable(gl.STENCIL_TEST);
                 gl.stencilFunc(gl.ALWAYS, 1, 0xff);
+                gl.uniform2fv(slice, [WHOLE_SLAB[0], limit]);
             }
             paint(stage.solid);
             paint(stage.rooms);
@@ -179,29 +222,36 @@ export function mountModel(canvas, building, availability, host = {}) {
             if (last)
                 paint(stage.edge);
         });
-        paint(model.pin);
+        if (!whole)
+            paint(model.pin);
         gl.disable(gl.STENCIL_TEST);
         gl.enable(gl.BLEND);
         gl.depthMask(false);
         gl.uniform1f(alpha, 0.3);
         if (layers.glass)
-            for (const stage of shown)
+            shown.forEach((stage, i) => {
+                gl.uniform2fv(slice, [WHOLE_SLAB[0], i + 1 === top ? limit : WHOLE_SLAB[1]]);
                 paint(stage.glass);
+            });
         gl.depthMask(true);
-        paintAbove(paint, alpha);
-        placeLabels(cam);
+        paintAbove(top, limit, paint, alpha, slice);
+        canvas.dataset.cut = String(Math.round(cut * 1000) / 1000);
+        drawn = true;
+        if (!tween)
+            placeLabels(cam);
     }
-    // The floors above the chosen one, as pale shells. Each pixel takes only the nearest face, so that many floors do not add up to a solid block.
-    function paintAbove(paint, alpha) {
-        const above = layers.above && level ? model.stages.slice(level) : [];
-        canvas.dataset.above = above.map((_, i) => level + i + 1).join(" ");
+    // The floors above the cut, as pale shells. Each pixel takes only the nearest face, so that many floors do not add up to a solid block.
+    function paintAbove(top, limit, paint, alpha, slice) {
+        const from = limit < WHOLE_SLAB[1] ? top - 1 : top;
+        const above = layers.above ? model.stages.slice(from) : [];
+        canvas.dataset.above = above.map((_, i) => from + i + 1).join(" ");
         if (!above.length)
             return;
-        const each = (meshes) => {
-            for (const stage of above)
-                for (const mesh of meshes(stage))
-                    paint(mesh);
-        };
+        const each = (meshes) => above.forEach((stage, i) => {
+            gl.uniform2fv(slice, [from + i + 1 === top ? limit : WHOLE_SLAB[0], WHOLE_SLAB[1]]);
+            for (const mesh of meshes(stage))
+                paint(mesh);
+        });
         const faces = (stage) => [stage.slab, ...(layers.glass ? [stage.glass, stage.bars] : []), ...(layers.roof ? [stage.roof] : [])];
         gl.enable(gl.STENCIL_TEST);
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
@@ -222,6 +272,10 @@ export function mountModel(canvas, building, availability, host = {}) {
         }
         gl.depthFunc(gl.LESS);
         gl.disable(gl.STENCIL_TEST);
+    }
+    function hideLabels() {
+        for (const node of pool)
+            node.hidden = true;
     }
     function requestDraw() {
         if (frame == null)
@@ -372,14 +426,33 @@ export function mountModel(canvas, building, availability, host = {}) {
                     size = [Math.max(size[0], Math.abs(dx * sy - dy * sx) * 1.06), Math.max(size[1], Math.abs(pz * run - (dx * sx + dy * sy) * rise) * 1.06)];
                 }
         }
+        return { cut: level || floors.length + 1, centre, size, tilt: base.tilt };
     }
-    frameFloor();
+    function moveTo(animate) {
+        const from = { cut, centre, size, tilt: base.tilt };
+        const to = frameFloor();
+        const still = !animate || !drawn || !model || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (still) {
+            tween = null;
+            delete canvas.dataset.moving;
+            cut = to.cut;
+            return;
+        }
+        place(from, to, 0);
+        tween = { from, to, start: null, ease: tween ? out : inOut };
+        canvas.dataset.moving = "true";
+        hideLabels();
+        host.leave?.(true);
+    }
+    cut = frameFloor().cut;
     prepare();
     return {
         show(nextLevel, nextRoom) {
+            const changed = nextLevel !== level || nextRoom !== room;
             level = nextLevel;
             room = nextRoom;
-            frameFloor();
+            if (changed)
+                moveTo(true);
             markRoom();
             requestDraw();
         },
@@ -389,7 +462,7 @@ export function mountModel(canvas, building, availability, host = {}) {
         },
         /** The pan that keeps the middle of the stage over the site, when the view has been moved past it. */
         held() {
-            if (!canvas.clientWidth || !canvas.clientHeight)
+            if (tween || !canvas.clientWidth || !canvas.clientHeight)
                 return null;
             const cam = camera(), [x, y, u, v] = site;
             const [px, py] = unproject(cam.w / 2, cam.h / 2, 0, cam);
