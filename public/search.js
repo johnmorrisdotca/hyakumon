@@ -11,7 +11,7 @@ export function prepareSearch(then) {
         import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.12.0/dist/romaji.js").then((module) => {
             toKana = module.romajiToKana;
         }).catch(() => { }),
-        import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.22.0/dist/search.js").then((module) => {
+        import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.23.0/dist/search.js").then((module) => {
             findCrests = module.findCrests;
         }).catch(() => { }),
     ]);

@@ -27,8 +27,8 @@ importers:
         specifier: 2.12.0
         version: 2.12.0
       '@johnmorrisdotca/kamon-crests':
-        specifier: 1.22.0
-        version: 1.22.0
+        specifier: 1.23.0
+        version: 1.23.0
       '@johnmorrisdotca/kazoku-ui':
         specifier: 1.9.0
         version: 1.9.0(typescript@5.9.3)
@@ -214,8 +214,8 @@ packages:
     resolution: {integrity: sha512-3KnLMM3lhCJgsunCzF3jDn/Sasj6hfgVbFio3iwmegrHHOawNFNTLn0X8mKsFaXX+mg1yJzTJUp9Vjoxvf1DxQ==}
     engines: {node: '>=24'}
 
-  '@johnmorrisdotca/kamon-crests@1.22.0':
-    resolution: {integrity: sha512-7mxe4C9OQ8yPn85DioBQiabd4RJPwUqbJRk31wXBGXqahwLofYPoE+5jw+kwuJNA0OrSBA3LvIjeC/tlwUtLWg==}
+  '@johnmorrisdotca/kamon-crests@1.23.0':
+    resolution: {integrity: sha512-Sr8PIhhLhDk/jlajs5yA6IH7YUuDnXqAdNxXh5KIhgf8RgyB0o2NKBhD5RFcxmWRx6EvMndHpgXSnn57mbJg5g==}
     engines: {node: '>=24'}
 
   '@johnmorrisdotca/kazoku-ui@1.9.0':
@@ -908,7 +908,7 @@ snapshots:
 
   '@johnmorrisdotca/kamon-crests@0.37.0': {}
 
-  '@johnmorrisdotca/kamon-crests@1.22.0': {}
+  '@johnmorrisdotca/kamon-crests@1.23.0': {}
 
   '@johnmorrisdotca/kazoku-ui@1.9.0(typescript@5.9.3)':
     optionalDependencies:
