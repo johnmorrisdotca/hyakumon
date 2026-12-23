@@ -118,7 +118,7 @@ const works = [
                 "title": "Microma JP",
                 "word": null,
                 "localized": true,
-                "demo": "",
+                "demo": "https://johnmorrisdotca.github.io/michroma-jp/",
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp",
                 "github": "https://github.com/johnmorrisdotca/michroma-jp"
