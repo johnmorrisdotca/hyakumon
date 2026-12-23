@@ -17,14 +17,24 @@ export function prepareSearch(then) {
     ]);
     return pending.then(() => (toKana || findCrests) && then?.());
 }
-const fold = (s) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-\u2013\u30fb\u00b7'\u2019]+/g, "");
+const fold = (s) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-\u2013\u30fb\u00b7'\u2019]+/g, "").normalize("NFC");
 const words = (s) => toHiragana(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'\u2019]/g, "").split(/[^\p{L}\p{N}]+/u);
-/** A test for one crest's strings: `fields` are the strings to look in, `kanaFields` the Japanese ones (name and reading). */
+/** A romaji word's sound in kana: a long vowel written out ("hikiryou") and left out ("hikiryo") are the same. */
+const soundOf = (romaji) => toKana?.(romaji.replace(/o[ou]/g, "o").replace(/uu/g, "u")) ?? null;
+/** A test for one crest's strings: `fields` are the strings to look in, ids among them, and `kanaFields` the Japanese ones (name and reading). */
 export function matcher(query) {
     const q = fold(query);
     const kana = toKana?.(query.toLowerCase().replace(/[\s-]+/g, "")) ?? null;
     const k = kana ? fold(kana) : /^[\u3041-\u309f\u30a0-\u30ff]+$/.test(q) ? q : null;
     // A query in Latin letters starts at the start of a word, so "kiri" is not found across the space in "Rock iris".
-    const holds = /^\d*[a-z][a-z\d]*$/.test(q) ? (s) => words(s).some((_, i, all) => all.slice(i).join("").startsWith(q)) : (s) => fold(s).includes(q);
-    return (fields, kanaFields) => fields.some(holds) || (k !== null && kanaFields.some((s) => fold(s).includes(k)));
+    const latin = /^\d*[a-z][a-z\d]*$/.test(q);
+    const holds = latin ? (s) => words(s).some((_, i, all) => all.slice(i).join("").startsWith(q)) : (s) => fold(s).includes(q);
+    if (k === null)
+        return (fields, _kanaFields) => fields.some(holds);
+    if (!latin)
+        return (fields, kanaFields) => fields.some(holds) || kanaFields.some((s) => fold(s).includes(k));
+    // A reading has no spaces, so the romaji id says where its words start: "kiri" is not found inside "hikiryo".
+    const sound = soundOf(q);
+    const sounds = (s) => sound !== null && /^[a-z][a-z\d-]*$/.test(s) && words(s).map((word) => soundOf(word) ?? " ").some((_, i, all) => all.slice(i).join("").startsWith(sound));
+    return (fields, kanaFields) => fields.some(holds) || fields.some(sounds) || kanaFields.some((s) => fold(s).startsWith(k));
 }

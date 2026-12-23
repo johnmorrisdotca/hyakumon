@@ -565,7 +565,7 @@ export function crestHits(cat, query) {
         const [en, ja, reading] = cat.crests[id];
         const f = cat.family[cat.familyOf[id]];
         const c = cat.chapter[f.chapter];
-        return known.has(id) || found([id, en, ja, reading, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc, `${pad(f.no)}-${pad(f.crests.indexOf(id) + 1, 2)}`, pad(cat.no(id))], [ja, reading, f.ja, f.reading, c.ja]);
+        return known.has(id) || found([id, en, ja, reading, f.id, f.en, f.ja, f.reading, c.en, c.ja, cat.chapterName(c), cat.name(id).desc, `${pad(f.no)}-${pad(f.crests.indexOf(id) + 1, 2)}`, pad(cat.no(id))], [ja, reading, f.ja, f.reading, c.ja]);
     });
 }
 export function mountSettings(button, panel, settings, { inks, papers }) {
