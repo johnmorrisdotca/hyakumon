@@ -403,7 +403,11 @@ export function mountModel(canvas: HTMLCanvasElement, building: Building, availa
     const rect = canvas.getBoundingClientRect();
     const floor = floors[level - 1];
     if (!floor) return null;
-    const [x, y] = unproject(event.clientX - rect.left, event.clientY - rect.top, floor.z, camera());
+    const cam = camera();
+    const [x, y] = unproject(event.clientX - rect.left, event.clientY - rect.top, floor.z, cam);
+    // A solid roof between the eye and that spot hides what is there, so there is nothing to point at.
+    const roofs = layers.roof ? model.stages.slice(0, level).map((stage) => stage.roof.vertices) : [];
+    if (covered([project([x, y, floor.z], cam)], roofs, (point) => project(point, cam), 0.001)[0]) return null;
     return [...floor.rooms, ...floor.grounds].find((item) => inside(x, y, bounds(item.polygon))) ?? null;
   }
   const near = (event: PointerEvent): ModelAnchor => ({ left: event.clientX - 14, top: event.clientY - 14, width: 28, height: 28, bottom: event.clientY + 14 });

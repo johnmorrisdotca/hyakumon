@@ -149,20 +149,22 @@ function floorDrawing(floor) {
 }
 const placeName = (r) => [roomCode(r), roomLabel(r)].filter(Boolean).join(" · ");
 const roomsOf = (floor) => [...floor.rooms, ...floor.grounds];
+// The elevation is a stack of buttons, one for each floor and as wide as the picture, with the floor slider under it.
 function sectionDrawing() {
     const [left, , right] = wide(building.floors[0]);
-    const scale = 1.6;
-    const upper = building.floors.at(-1);
-    const height = (upper.z + upper.height) * scale;
-    return `<svg viewBox="${left - 5} ${-height - 6} ${right - left + 24} ${height + 13}" class="building-section" role="img" aria-label="${esc(t("building.section"))}">
-    <path d="M${left - 5} 0H${right + 4}"/>
-    ${building.floors.map((floor) => {
+    // Each floor's strip is stretched to the card's width; its label is set as text, so that it is not stretched with it.
+    const across = right - left + 24;
+    return `<div class="building-elevation" role="group" aria-label="${esc(t("building.section"))}">
+    ${building.floors.toReversed().map((floor) => {
         const [x, , u] = wide(floor);
-        const z = -(floor.z + floor.height) * scale;
-        return `<rect x="${x}" y="${z}" width="${u - x}" height="${floor.height * scale}" class="${floor.level === level ? "selected" : ""}"/>
-        <text x="${u + 3}" y="${z + floor.height * scale * 0.72}">${floor.level}F</text>`;
+        return `<button type="button" data-floor="${floor.level}" aria-label="${esc(t("finder.floor", { floor: floor.level }))} · ${floor.level}F"${floor.level === level ? ' aria-current="true"' : ""}>
+        <svg viewBox="${left - 5} 0 ${across} 1" preserveAspectRatio="none" aria-hidden="true"><rect x="${x}" y="0" width="${u - x}" height="1" vector-effect="non-scaling-stroke"/></svg><span aria-hidden="true" style="left: ${((u + 3 - left + 5) / across) * 100}%">${floor.level}F</span></button>`;
     }).join("")}
-  </svg>`;
+  </div>
+  <div class="building-slider${level ? "" : " whole"}">
+    <input type="range" min="1" max="${building.floors.length}" step="1" value="${level || building.floors.length}" aria-label="${esc(t("building.floors"))}" aria-valuetext="${esc(level ? t("finder.floor", { floor: level }) : t("building.whole"))}" />
+    <div aria-hidden="true">${building.floors.map((floor, i) => `<span style="--at: ${i / (building.floors.length - 1)}">${floor.level}F</span>`).join("")}</div>
+  </div>`;
 }
 const MARKS = 6;
 const layerNames = ["glass", "roof", "above"];
@@ -356,9 +358,24 @@ function showLegend(kind) {
     if (marked === "here")
         root.querySelector(".map-here")?.scrollIntoView({ block: "center", inline: "center" });
 }
+// A room that is chosen is there to be seen: where a solid roof would cover it, Roof goes off, and stays off until it is pressed.
+function uncover() {
+    const floor = building.floors[level - 1];
+    const room = floor?.rooms.find((each) => each.id === selected);
+    if (!modelView || !layers.roof || !floor || !room)
+        return;
+    const [[x, y], , [u, v]] = room.polygon;
+    const [cx, cy] = [(x + u) / 2, (y + v) / 2];
+    if (!floor.roof.some(([[a, b], , [c, d]]) => cx >= a && cx <= c && cy >= b && cy <= d))
+        return;
+    layers.roof = false;
+    model?.layers(layers);
+    root.querySelector('[data-layer="roof"]')?.setAttribute("aria-pressed", "false");
+}
 function goToFloor(floor) {
     level = floor;
     selected = here && hereFloor?.level === level ? here.id : null;
+    uncover();
     if (modelView) {
         history.replaceState(null, "", buildingAddress(true));
         showRoom();
@@ -469,6 +486,7 @@ function labeller(item) {
 }
 function selectRoom(id) {
     selected = id;
+    uncover();
     if (modelView) {
         history.replaceState(null, "", buildingAddress(true));
         showRoom();
@@ -492,11 +510,15 @@ root.addEventListener("click", (event) => {
         return findRoom(hit.dataset.hit);
     const tab = event.target.closest("[data-floor]");
     if (tab) {
+        const from = tab.closest(".building-elevation") ? ".building-elevation" : ".building-floors";
         goToFloor(Number(tab.dataset.floor));
         render();
-        root.querySelector(`[data-floor="${level}"]`)?.focus();
+        root.querySelector(`${from} [data-floor="${level}"]`)?.focus();
         return;
     }
+    // With the whole building shown, the thumb already rests on the top floor, so a press there changes no value.
+    if (event.target instanceof HTMLInputElement && event.target.type === "range" && !level)
+        return slideTo(event.target);
     const move = event.target.closest("[data-move]");
     if (move) {
         moving = !moving;
@@ -646,12 +668,30 @@ document.addEventListener("keydown", (event) => {
     if (event.key === "Escape")
         hidePop();
 });
+// The floor changes when the thumb comes to rest, not at every stop it is dragged across.
+function slideTo(slider) {
+    if (Number(slider.value) === level)
+        return;
+    goToFloor(Number(slider.value));
+    render();
+    root.querySelector(".building-slider input")?.focus({ preventScroll: true });
+}
+root.addEventListener("keydown", (event) => {
+    if (event.key === "End" && !level && event.target instanceof HTMLInputElement && event.target.type === "range")
+        slideTo(event.target);
+});
 root.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.type === "range")
+        return slideTo(event.target);
     if (!(event.target instanceof HTMLSelectElement) || event.target.id !== "map-room")
         return;
     selectRoom(event.target.value);
     document.getElementById("map-room")?.focus();
 });
+// A link may name a room that lies under a roof.
+uncover();
+if (modelView && !layers.roof && params.get("roof") !== "0")
+    history.replaceState(null, "", buildingAddress(true));
 const viewer = canvas ? import("./building-model.js").catch(() => null) : null;
 if (modelView) {
     const controls = import(KAZOKU).catch(() => { });

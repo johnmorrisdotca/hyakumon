@@ -133,11 +133,30 @@ a.map-hit { cursor: pointer; }
 .building-detail select { width: 100%; min-height: 42px; margin: 0; padding: 6px 9px; border: 1px solid #b8b4ab; border-radius: 0; font: inherit; font-size: 14px; background: #f8f6f0; color: #292820; }
 .building-room-info { margin: 11px 0; font-size: 12px; }
 .building-open { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 7px 9px; background: #272821; color: white; font-size: 13px; font-weight: 700; text-decoration: none; }
-.building-section { display: block; width: 100%; margin-top: 16px; }
-.building-section path, .building-section rect { stroke: #626458; stroke-width: 0.5; }
-.building-section rect { fill: #d0d4c4; }
-.building-section rect.selected { fill: #ca5242; stroke: #a13c2b; }
-.building-section text { fill: #33342e; font-size: 5.5px; font-weight: 700; }
+.building-elevation { margin-top: 16px; border-bottom: 1px solid #626458; }
+.building-elevation button { position: relative; display: block; width: 100%; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.building-elevation svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.building-elevation rect { fill: #d0d4c4; stroke: #626458; stroke-width: 1; }
+.building-elevation span { position: absolute; top: 0; color: #33342e; font-size: 11px; font-weight: 700; line-height: 24px; font-variant-numeric: tabular-nums; }
+.building-elevation button:hover { background: rgba(39, 40, 33, 0.09); }
+.building-elevation button:hover rect { fill: #b7bda7; stroke: #272821; stroke-width: 2; }
+.building-elevation button:focus-visible { z-index: 1; outline: 2px solid #272821; outline-offset: -2px; }
+.building-elevation [aria-current] rect, .building-elevation [aria-current]:hover rect { fill: #ca5242; stroke: #a13c2b; }
+/* The floor slider, drawn like the sliders of the view controls. */
+.building-slider { margin-top: 6px; }
+.building-slider input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+.building-slider input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #c6c1b8; }
+.building-slider input::-moz-range-track { height: 6px; border-radius: 3px; background: #c6c1b8; }
+.building-slider input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #bf3127; border: 3px solid #f8f6f0; box-shadow: 0 0 0 1px #272821; }
+.building-slider input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background: #bf3127; border: 3px solid #f8f6f0; box-shadow: 0 0 0 1px #272821; }
+.building-slider.whole input::-webkit-slider-thumb { background: #c6c1b8; }
+.building-slider.whole input::-moz-range-thumb { background: #c6c1b8; }
+.building-slider input:focus-visible { outline: 2px solid #272821; outline-offset: -4px; border-radius: 8px; }
+/* One tick and label under each place the thumb can rest: the thumb's middle runs from half its width to the same short of the end. */
+.building-slider div { position: relative; height: 22px; margin: -8px 14px 0; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.building-slider span { position: absolute; top: 0; left: calc(var(--at) * 100%); transform: translateX(-50%); }
+.building-slider span::before { content: ""; display: block; width: 2px; height: 6px; margin: 0 auto 2px; border-radius: 1px; background: #272821; opacity: 0.5; }
+.building-elevation, .building-slider { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .building-coverage dl { margin: 8px 0 0; }
 .building-coverage dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; gap: 10px; }
 .building-coverage dl div + div { border-top: 1px solid #d9d5c7; }
@@ -166,7 +185,6 @@ a.map-hit { cursor: pointer; }
   .building-legend { padding: 9px 12px; gap: 6px 10px; }
   .building-side { display: grid; grid-template-columns: 1fr 1fr; }
   .building-model-side { display: block; }
-  .building-side .building-detail { grid-column: 1 / -1; }
-  .building-side .building-coverage { border-left: 1px solid #d5d0c2; }
+  .building-side .building-detail, .building-side .building-facade, .building-side .building-coverage { grid-column: 1 / -1; }
   .building-side > * { min-width: 0; padding: 13px 12px; }
 }

@@ -303,6 +303,93 @@ test.describe("desktop", () => {
     }
   });
 
+  test("a band of the elevation goes to its floor", async ({ page, baseURL: origin }) => {
+    const band = (n) => page.getByRole("button", { name: `Floor ${n} · ${n}F`, exact: true });
+    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await band(4).click();
+    assert.match(page.url(), /floor=4/);
+    assert.equal(await selected(page).textContent(), "4F");
+    assert.equal(await band(4).getAttribute("aria-current"), "true");
+    await band(9).focus();
+    await page.keyboard.press("Enter");
+    assert.match(page.url(), /floor=9/);
+    assert(await band(9).evaluate((node) => node === document.activeElement), "The focus stays on the band");
+    // The whole width of the card belongs to a floor, past the end of its drawing.
+    const box = await band(2).boundingBox();
+    await page.mouse.click(box.x + 3, box.y + box.height / 2);
+    assert.match(page.url(), /floor=2/);
+    await page.goto(`${origin}/building?lang=en`);
+    await band(3).click();
+    assert.match(page.url(), /floor=3/);
+    await page.getByRole("heading", { name: "Floor 3", exact: true }).waitFor();
+  });
+
+  test("the floor slider changes the floor and follows it", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    const slider = page.getByRole("slider", { name: "Choose a floor" });
+    await slider.focus();
+    for (const [key, floor] of [["ArrowRight", 5], ["ArrowLeft", 4], ["End", 10], ["Home", 1]]) {
+      await page.keyboard.press(key);
+      await expect.poll(() => selected(page).textContent()).toBe(`${floor}F`);
+      assert.match(page.url(), new RegExp(`floor=${floor}(&|$)`));
+    }
+    await slider.scrollIntoViewIfNeeded();
+    const box = await slider.boundingBox();
+    const at = (floor) => box.x + 14 + ((box.width - 28) * (floor - 1)) / 9;
+    await page.mouse.move(at(1), box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at(7), box.y + box.height / 2, { steps: 8 });
+    assert.equal(await selected(page).textContent(), "1F", "The floor waits for the thumb to come to rest");
+    await page.mouse.up();
+    await expect.poll(() => selected(page).textContent()).toBe("7F");
+    await page.getByRole("button", { name: "2F · Floor 2", exact: true }).click();
+    assert.equal(await slider.inputValue(), "2");
+    await page.locator('.building-floors [data-floor="0"]').click();
+    await slider.focus();
+    await page.keyboard.press("End");
+    await expect.poll(() => selected(page).textContent()).toBe("10F");
+  });
+
+  test("a chosen room is never left under a roof", async ({ page, baseURL: origin }) => {
+    const roof = page.locator('[data-layer="roof"]');
+    await page.goto(`${origin}/building?view=3d&floor=10&lang=en`);
+    await page.locator(".building-stage canvas[data-cut]").waitFor();
+    assert.equal(await roof.getAttribute("aria-pressed"), "true");
+    await page.locator("#map-room").selectOption("tower/lift");
+    assert.equal(await roof.getAttribute("aria-pressed"), "false");
+    assert.match(page.url(), /roof=0/);
+    await page.locator(".model-label:not([hidden])", { hasText: "Lift" }).waitFor();
+    await page.goto(`${origin}/building?view=3d&floor=10&room=tower%2Flift&lang=en`);
+    await page.locator(".model-label:not([hidden])", { hasText: "Lift" }).waitFor();
+    assert.match(page.url(), /roof=0/);
+    // A room with a floor above it leaves the roof on.
+    await page.goto(`${origin}/building?view=3d&floor=7&room=tower%2Flift&lang=en`);
+    assert.equal(await roof.getAttribute("aria-pressed"), "true");
+  });
+
+  test("nothing under a solid roof can be pointed at", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=10&roof=0&lang=en`);
+    const label = page.locator(".model-label", { hasText: "10F" });
+    await label.waitFor();
+    await stage(page).scrollIntoViewIfNeeded();
+    const box = await label.boundingBox();
+    const spot = [box.x + box.width / 2, box.y + box.height + 6];
+    const away = await stage(page).boundingBox();
+    const point = async () => {
+      await page.mouse.move(away.x + 5, away.y + 5);
+      await page.mouse.move(...spot);
+    };
+    await point();
+    await page.locator(".map-pop").waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await page.locator('[data-layer="roof"]').click();
+    await expect.poll(() => page.locator(".model-label:not([hidden])").count()).toBe(0);
+    await stage(page).scrollIntoViewIfNeeded();
+    await point();
+    await page.waitForTimeout(400);
+    assert(await page.locator(".map-pop").isHidden(), "No card for a room under the roof");
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
