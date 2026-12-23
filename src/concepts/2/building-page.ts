@@ -21,8 +21,10 @@ const families = new Map(catalogue.families.map((family) => [family.id, family])
 const hung = new Set(exhibits.flatMap((room) => room.crests));
 const owned = Object.keys(catalogue.crests);
 const variants = owned.filter((id) => catalogue.crests[id]![7] === "variant").length;
-const here = building.floors.flatMap((floor) => floor.rooms).find((room) => room.id === params.get("room"));
-const hereFloor = here && building.floors.find((floor) => floor.rooms.includes(here));
+const asked = (floor: Floor) => [...floor.rooms, ...floor.grounds].find((room) => room.id === params.get("room"));
+// Lifts, stairs and restrooms keep one id on every floor, so the floor in the address says which is meant.
+const hereFloor = building.floors.find((floor) => floor.level === Number(params.get("floor")) && asked(floor)) ?? building.floors.find(asked);
+const here = hereFloor && asked(hereFloor);
 const crest = params.get("crest");
 const modelView = params.get("view") === "3d";
 let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? (modelView ? 0 : 1);
@@ -90,7 +92,7 @@ function buildingAddress(view: boolean) {
   if (view) {
     if (!layers.glass) query.set("glass", "0");
     if (!layers.roof) query.set("roof", "0");
-    if (layers.above && level) query.set("above", "1");
+    if (layers.above) query.set("above", "1");
     if (spin) query.set("spin", spin);
   }
   if (linkLanguage) query.set("lang", lang());
@@ -350,7 +352,7 @@ function goToFloor(floor: number) {
     history.replaceState(null, "", buildingAddress(true));
     showRoom();
   } else {
-    const url = new URL(location.href);
+    const url = new URL(buildingAddress(false), location.href);
     url.searchParams.set("floor", String(level));
     history.replaceState(null, "", url);
   }

@@ -228,6 +228,50 @@ test.describe("desktop", () => {
     await expect.poll(async () => then.equals(await capture(page))).toBe(false);
   });
 
+  test("an address the page writes opens in the state it was written from", async ({ page, baseURL: origin }) => {
+    const state = async () => {
+      await page.locator(".building-floors [aria-pressed=true]").waitFor();
+      return page.evaluate(() => ({
+        view: document.querySelector(".building-views [aria-current]").dataset.view,
+        floor: document.querySelector(".building-floors [aria-pressed=true]").dataset.floor,
+        room: document.querySelector("#map-room")?.value ?? null,
+        note: document.querySelector(".building-room-info")?.textContent.replace(/\s+/g, " ").trim() ?? null,
+        off: [...document.querySelectorAll("[data-layer][aria-pressed=false]")].map((button) => button.dataset.layer),
+      }));
+    };
+    const reopens = async (room) => {
+      const written = await state();
+      assert.equal(written.room ?? "", room);
+      await page.goto(page.url());
+      if (written.view === "model") await page.locator(".model-label").first().waitFor();
+      assert.deepEqual(await state(), written, page.url());
+    };
+    const floor = (n) => page.locator(`.building-floors [data-floor="${n}"]`).click();
+    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    // A gallery, a ground, and the rooms whose id is the same floor after floor.
+    for (const [n, room] of [[4, "gallery/matsu/1"], [1, "garden-0"], [5, "accessible"], [3, "toilets"], [7, "tower/lift"], [2, "plants/stair-1"]]) {
+      await floor(n);
+      await page.locator("#map-room").selectOption(room);
+      assert((await state()).note.startsWith("You are here"));
+      await reopens(room);
+    }
+    await page.locator('[data-layer="glass"]').click();
+    await page.locator('[data-layer="above"]').click();
+    await reopens("plants/stair-1");
+    await floor(0);
+    await reopens("");
+    // The floor plan, arrived at from a room and then moved to another floor.
+    await page.goto(`${origin}/building?floor=5&room=accessible&lang=en`);
+    assert.equal((await state()).room, "accessible");
+    await floor(3);
+    assert.doesNotMatch(page.url(), /room=/);
+    await floor(5);
+    await reopens("accessible");
+    await floor(3);
+    await reopens("");
+  });
+
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
     await desktop.getByRole("link", { name: "3D model" }).click();
