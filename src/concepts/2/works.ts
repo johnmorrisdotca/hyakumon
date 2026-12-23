@@ -667,6 +667,16 @@ const works: { id: string; works: Work[] }[] = [
     "nonNpm": true
    },
    {
+    "name": "sumilabu-client",
+    "title": "SumiLabu Client",
+    "word": null,
+    "description": "A client for the SumiLabu ticket board and telemetry.",
+    "demo": "https://johnmorrisdotca.github.io/sumilabu-client/",
+    "site": "",
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/sumilabu-client",
+    "github": "https://github.com/johnmorrisdotca/sumilabu-client"
+   },
+   {
     "name": "rest-in-pieces",
     "title": "REST in Pieces",
     "word": {

@@ -20,7 +20,7 @@ const GROUPS = [
   ["places", { chizu: ["地図", "map", "ちず"], kuni: ["国", "country", "くに"], hata: ["旗", "flag", "はた"], "address-plus": null }],
   ["sports", { "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "dougu-sports": ["道具", "gear", "どうぐ"], "meigen-sports": ["名言", "famous words", "めいげん"], "taisen-brackets": ["対戦", "a match", "たいせん"] }],
   ["games", { itsutsu: ["五つ", "five", "いつつ"], narabe: ["並べ", "line them up", "ならべ"], toranpu: ["トランプ", "playing cards"], "fuda-cards": ["札", "cards", "ふだ"], hitotsu: ["一つ", "one", "ひとつ"], domino: ["ドミノ", "dominoes"], jarajara: ["ジャラジャラ", "the clatter of tiles"], sugoroku: ["双六", "backgammon", "すごろく"], gunjin: ["軍人", "soldier", "ぐんじん"], tenka: ["天下", "the whole realm", "てんか"], korokoro: ["コロコロ", "rolling"], kazu: ["数", "numbers", "かず"], meikyuu: ["迷宮", "maze", "めいきゅう"], suido: ["水道", "water pipes", "すいどう"], tsunagi: ["繋ぎ", "joining", "つなぎ"], tobiishi: ["飛び石", "stepping stones", "とびいし"], jirai: ["地雷", "land mine", "じらい"], kyuubu: ["キューブ", "cube"], houseki: ["宝石", "gems", "ほうせき"], karakuri: ["からくり", "contraptions"] }],
-  ["tools", { "kazoku-ui": ["家族", "family", "かぞく"], tane: ["種", "seed", "たね"], "hako-devices": ["箱", "box", "はこ"], kinshu: null, sumilabu: null, "rest-in-pieces": null }],
+  ["tools", { "kazoku-ui": ["家族", "family", "かぞく"], tane: ["種", "seed", "たね"], "hako-devices": ["箱", "box", "はこ"], kinshu: null, sumilabu: null, "sumilabu-client": null, "rest-in-pieces": null }],
 ];
 const EXHIBITS = {
   nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
@@ -28,7 +28,7 @@ const EXHIBITS = {
   "michroma-jp": { word: null, localized: true },
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu" };
+const TITLES = { "address-plus": "Address Plus", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
 const NON_NPM = new Set(["itsutsu", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", sumilabu: "https://sumilabu.com" };
 
