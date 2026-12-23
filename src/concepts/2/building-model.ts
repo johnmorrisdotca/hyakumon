@@ -4,7 +4,7 @@ import { ACCENT, bounds, covered, edgeMesh, floorMesh, glassMesh, roofMesh, room
 export { floorMesh };
 
 import type { Box, Building, Point, Point3, Room } from "./building-data.js";
-import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.2/dist/view-controls/index.js";
+import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.3/dist/view-controls/index.js";
 
 export interface ModelAnchor { left: number; top: number; width: number; height: number; bottom: number }
 interface ModelHost {

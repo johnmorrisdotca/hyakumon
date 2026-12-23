@@ -211,12 +211,11 @@ test.describe("desktop", () => {
     const press = (name) => bar.locator(`[data-b="${name}"]`).click();
     await bar.locator('[data-b="more"]').click();
     for (const [axis, key] of [["angle", "yaw"], ["tilt", "tilt"], ["roll", "roll"]]) {
-      await press(`axis-${axis}`);
       const still = await capture(page);
-      await press("play");
+      await press(`axis-${axis}`);
       await expect.poll(() => bar.evaluate((node, name) => Math.abs(node.state[name]), key)).toBeGreaterThan(8);
       await press("play");
-      assert(!still.equals(await capture(page)), `Playing turns the model's ${axis}`);
+      assert(!still.equals(await capture(page)), `Choosing ${axis} turns the model about it`);
       await press("front");
       await bar.locator("#yaw").fill("25");
       assert.equal(await bar.evaluate((node, name) => Math.round(node.state[name]), key), 25);

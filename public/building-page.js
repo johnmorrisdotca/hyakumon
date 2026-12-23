@@ -57,7 +57,7 @@ if (canvas && labelLayer) {
             addEventListener(type, watch);
     });
 }
-const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.2/dist/view-controls/define.js";
+const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.10.3/dist/view-controls/define.js";
 const root = document.createElement("main");
 root.className = "building-page";
 const languageDialog = document.querySelector("#langs");
