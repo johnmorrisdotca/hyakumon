@@ -143,19 +143,22 @@ a.map-hit { cursor: pointer; }
 .building-elevation button:focus-visible { z-index: 1; outline: 2px solid #272821; outline-offset: -2px; }
 .building-elevation [aria-current] rect, .building-elevation [aria-current]:hover rect { fill: #ca5242; stroke: #a13c2b; }
 /* The floor slider, drawn like the sliders of the view controls. */
-.building-slider { margin-top: 6px; }
-.building-slider input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
-.building-slider input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #c6c1b8; }
-.building-slider input::-moz-range-track { height: 6px; border-radius: 3px; background: #c6c1b8; }
-.building-slider input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #bf3127; border: 3px solid #f8f6f0; box-shadow: 0 0 0 1px #272821; }
-.building-slider input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background: #bf3127; border: 3px solid #f8f6f0; box-shadow: 0 0 0 1px #272821; }
+.building-slider { position: relative; height: 52px; margin-top: 6px; }
+.building-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0 0 auto; z-index: 1; display: block; width: 100%; height: 48px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+.building-slider input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: transparent; }
+.building-slider input::-moz-range-track { height: 6px; border-radius: 3px; background: transparent; }
+.building-slider input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #bf3127; border: 3px solid #f8f6f0; box-shadow: 0 0 0 1px #272821; }
+.building-slider input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #bf3127; border: 3px solid #f8f6f0; box-shadow: 0 0 0 1px #272821; }
 .building-slider.whole input::-webkit-slider-thumb { background: #c6c1b8; }
 .building-slider.whole input::-moz-range-thumb { background: #c6c1b8; }
 .building-slider input:focus-visible { outline: 2px solid #272821; outline-offset: -4px; border-radius: 8px; }
-/* One tick and label under each place the thumb can rest: the thumb's middle runs from half its width to the same short of the end. */
-.building-slider div { position: relative; height: 22px; margin: -8px 14px 0; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.building-slider span { position: absolute; top: 0; left: calc(var(--at) * 100%); transform: translateX(-50%); }
-.building-slider span::before { content: ""; display: block; width: 2px; height: 6px; margin: 0 auto 2px; border-radius: 1px; background: #272821; opacity: 0.5; }
+/* The thumb's middle runs from half its width to the same short of the end, and the track, its ticks and its labels with it. */
+.building-track { position: absolute; inset-inline: 14px; top: 21px; height: 6px; border-radius: 3px; background: #c6c1b8; }
+.building-track b { position: absolute; inset-block: 0; left: 0; width: calc(var(--pos) * 100%); border-radius: 3px; background: #bf3127; }
+.building-slider.whole .building-track b { display: none; }
+.building-track i { position: absolute; top: 50%; left: calc(var(--at) * 100%); width: 2px; height: 14px; border-radius: 1px; background: #272821; opacity: 0.5; transform: translate(-50%, -50%); }
+.building-marks { position: absolute; inset-inline: 14px; top: 36px; height: 16px; pointer-events: none; }
+.building-marks span { position: absolute; left: calc(var(--at) * 100%); transform: translateX(-50%); color: #272821; font-size: 0.72rem; font-weight: 500; line-height: 16px; opacity: 0.85; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .building-elevation, .building-slider { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .building-coverage dl { margin: 8px 0 0; }
 .building-coverage dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; gap: 10px; }

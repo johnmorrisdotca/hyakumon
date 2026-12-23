@@ -161,9 +161,10 @@ function sectionDrawing() {
         <svg viewBox="${left - 5} 0 ${across} 1" preserveAspectRatio="none" aria-hidden="true"><rect x="${x}" y="0" width="${u - x}" height="1" vector-effect="non-scaling-stroke"/></svg><span aria-hidden="true" style="left: ${((u + 3 - left + 5) / across) * 100}%">${floor.level}F</span></button>`;
     }).join("")}
   </div>
-  <div class="building-slider${level ? "" : " whole"}">
+  <div class="building-slider${level ? "" : " whole"}" style="--pos: ${((level || building.floors.length) - 1) / (building.floors.length - 1)}">
+    <div class="building-track" aria-hidden="true"><b></b>${building.floors.map((_, i) => `<i style="--at: ${i / (building.floors.length - 1)}"></i>`).join("")}</div>
     <input type="range" min="1" max="${building.floors.length}" step="1" value="${level || building.floors.length}" aria-label="${esc(t("building.floors"))}" aria-valuetext="${esc(level ? t("finder.floor", { floor: level }) : t("building.whole"))}" />
-    <div aria-hidden="true">${building.floors.map((floor, i) => `<span style="--at: ${i / (building.floors.length - 1)}">${floor.level}F</span>`).join("")}</div>
+    <div class="building-marks" aria-hidden="true">${building.floors.map((floor, i) => `<span style="--at: ${i / (building.floors.length - 1)}">${floor.level}F</span>`).join("")}</div>
   </div>`;
 }
 const MARKS = 6;
@@ -429,6 +430,8 @@ function findRoom(id) {
     pinned = true;
 }
 root.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.type === "range")
+        event.target.parentElement.style.setProperty("--pos", String((event.target.valueAsNumber - 1) / (building.floors.length - 1)));
     if (!(event.target instanceof HTMLInputElement) || event.target.type !== "search")
         return;
     query = event.target.value.trim();
