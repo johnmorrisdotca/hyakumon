@@ -269,6 +269,7 @@ export default {
   "works.group.sports": "運動",
   "works.group.games": "遊戲與解謎",
   "works.group.tools": "工具與元件",
+  "works.michroma-jp.summary": "一款扁寬的拉丁字母與假名展示字型，適合船名、行星標註和航班號。",
   "works.nanori.gloss": "報上自己的名字",
   "works.nanori.summary": "用種子產生日本姓氏和名字，提供漢字、假名和羅馬字寫法。",
   "works.rest-in-pieces.gloss": "取自英語「安息」的雙關語",

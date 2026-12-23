@@ -257,6 +257,7 @@ export default {
     "works.group.sports": "스포츠",
     "works.group.games": "게임과 퍼즐",
     "works.group.tools": "도구와 구성 요소",
+    "works.michroma-jp.summary": "선박 이름, 행성 표기, 항공편 번호에 쓸 수 있는 가로로 넓은 로마자·가나 디스플레이 서체입니다.",
     "works.nanori.gloss": "자기 이름을 밝히기",
     "works.nanori.summary": "시드를 사용해 일본의 성과 이름을 생성하고 한자, 가나, 로마자로 표기합니다.",
     "works.rest-in-pieces.gloss": "편히 잠드소서를 비튼 말장난",

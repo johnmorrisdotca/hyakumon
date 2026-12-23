@@ -269,6 +269,7 @@ export default {
   "works.group.sports": "Sports",
   "works.group.games": "Jeux et casse-têtes",
   "works.group.tools": "Outils et composants",
+  "works.michroma-jp.summary": "Un caractère de titrage large, en lettres latines et en kana, pour les noms de vaisseaux, les légendes de planètes et les numéros de vol.",
   "works.nanori.gloss": "donner son nom",
   "works.nanori.summary": "Un générateur de noms et prénoms japonais, en kanji, kana et caractères latins, avec une graine pour reproduire les résultats.",
   "works.rest-in-pieces.gloss": "un jeu de mots sur repose en paix",

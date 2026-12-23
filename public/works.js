@@ -112,6 +112,16 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/nanori",
                 "github": "https://github.com/johnmorrisdotca/nanori"
+            },
+            {
+                "name": "michroma-jp",
+                "title": "Microma JP",
+                "word": null,
+                "localized": true,
+                "demo": "",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp",
+                "github": "https://github.com/johnmorrisdotca/michroma-jp"
             }
         ]
     },

@@ -257,6 +257,7 @@ export default {
     "works.group.sports": "Sport",
     "works.group.games": "Spiele und Rätsel",
     "works.group.tools": "Werkzeuge und Bausteine",
+    "works.michroma-jp.summary": "Eine breite Auszeichnungsschrift in lateinischen Buchstaben und Kana für Schiffsnamen, Planetenbeschriftungen und Flugnummern.",
     "works.nanori.gloss": "den eigenen Namen nennen",
     "works.nanori.summary": "Ein Generator für japanische Familien- und Vornamen in Kanji, Kana und Umschrift, mit festlegbarem Startwert.",
     "works.rest-in-pieces.gloss": "ein Wortspiel mit Ruhe in Frieden",

@@ -15,7 +15,7 @@ const repos = JSON.parse(readFileSync(reposFile, "utf8")).filter((r) => r.visibi
 // Theme, then the Japanese word, English gloss and kana for each repository with a Japanese name.
 // Readings use the matching written form and sense in JMdict. Narabe's reading comes from its own README.
 const GROUPS = [
-  ["japan", { "kamon-crests": ["家紋", "family crests", "かもん"], jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], kotoba: ["言葉", "words", "ことば"], kumimoji: ["組み文字", "letters put together", "くみもじ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], "koyomi-calendars": ["暦", "calendar", "こよみ"], nanori: null }],
+  ["japan", { "kamon-crests": ["家紋", "family crests", "かもん"], jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], kotoba: ["言葉", "words", "ことば"], kumimoji: ["組み文字", "letters put together", "くみもじ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], "koyomi-calendars": ["暦", "calendar", "こよみ"], nanori: null, "michroma-jp": null }],
   ["space", { "chikyu-earth": ["地球", "the Earth", "ちきゅう"], "wakusei-planets": ["惑星", "planets", "わくせい"], "hoshi-stars": ["星", "stars", "ほし"], "uchusen-rockets": ["宇宙船", "spaceship", "うちゅうせん"] }],
   ["places", { chizu: ["地図", "map", "ちず"], kuni: ["国", "country", "くに"], hata: ["旗", "flag", "はた"], "address-plus": null }],
   ["sports", { "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "dougu-sports": ["道具", "gear", "どうぐ"], "meigen-sports": ["名言", "famous words", "めいげん"], "taisen-brackets": ["対戦", "a match", "たいせん"] }],
@@ -25,9 +25,10 @@ const GROUPS = [
 const EXHIBITS = {
   nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
   "rest-in-pieces": { word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
+  "michroma-jp": { word: null, localized: true },
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", sumilabu: "SumiLabu" };
+const TITLES = { "address-plus": "Address Plus", itsutsu: "Itsutsu", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu" };
 const NON_NPM = new Set(["itsutsu", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", sumilabu: "https://sumilabu.com" };
 

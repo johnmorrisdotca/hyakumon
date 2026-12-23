@@ -257,6 +257,7 @@ export default {
     "works.group.sports": "Deportes",
     "works.group.games": "Juegos y rompecabezas",
     "works.group.tools": "Herramientas y componentes",
+    "works.michroma-jp.summary": "Una tipografía ancha de titulares, con letras latinas y kana, para nombres de naves, rótulos de planetas y números de vuelo.",
     "works.nanori.gloss": "decir el propio nombre",
     "works.nanori.summary": "Un generador con semilla de apellidos y nombres japoneses, con kanji, kana y romanización.",
     "works.rest-in-pieces.gloss": "un juego de palabras con descansa en paz",

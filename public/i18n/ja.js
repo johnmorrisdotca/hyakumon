@@ -257,6 +257,7 @@ export default {
     "works.group.sports": "スポーツ",
     "works.group.games": "ゲームとパズル",
     "works.group.tools": "ツールと部品",
+    "works.michroma-jp.summary": "船名、惑星名、便名に使える横長の欧文・かな書体です。",
     "works.nanori.gloss": "自分の名を告げること",
     "works.nanori.summary": "シードを指定して日本の姓と名を生成し、漢字・かな・ローマ字で表示できます。",
     "works.rest-in-pieces.gloss": "英語の「安らかに眠れ」をもじった名前",

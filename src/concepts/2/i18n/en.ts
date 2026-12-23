@@ -270,6 +270,7 @@ export default {
   "works.group.sports": "Sports",
   "works.group.games": "Games and puzzles",
   "works.group.tools": "Tools and parts",
+  "works.michroma-jp.summary": "A wide display face for ship names, planetary labels and flight numbers in Latin and kana.",
   "works.nanori.gloss": "giving one’s name",
   "works.nanori.summary": "A seeded generator for Japanese family and given names, with kanji, kana and romanization.",
   "works.rest-in-pieces.gloss": "a play on rest in peace",
