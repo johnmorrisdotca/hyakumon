@@ -122,6 +122,16 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/michroma-jp",
                 "github": "https://github.com/johnmorrisdotca/michroma-jp"
+            },
+            {
+                "name": "asanova",
+                "title": "Asanova",
+                "word": null,
+                "description": "A single-case display typeface for Latin letters, hiragana and katakana, in Regular and Bold.",
+                "demo": "",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/asanova",
+                "github": "https://github.com/johnmorrisdotca/asanova"
             }
         ]
     },
