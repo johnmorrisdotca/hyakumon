@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import building from "../../src/concepts/2/building.ts";
 import { expect, test } from "./fixtures.mjs";
 
 const selected = (page) => page.locator(".building-floors [aria-pressed=true]");
@@ -286,7 +287,8 @@ test.describe("desktop", () => {
       return [...context.getImageData(x, y, 1, 1).data].slice(0, 3).join(" ");
     }, { data: (await capture(page)).toString("base64"), ...at });
     // A wing's top floor keeps the rooms of the tower, which goes on above it.
-    for (const [floor, name, open] of [[10, "10F", null], [5, /^\d{3}/, "5F"]]) {
+    const top = Math.max(...building.floors.filter(({ rooms }) => rooms.some(({ kind }) => kind === "gallery")).map(({ level }) => level));
+    for (const [floor, name, open] of [[10, "10F", null], [top, /^\d{3}/, `${top}F`]]) {
       await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0&lang=en`);
       const label = page.locator(".model-label:not([hidden])", { hasText: name }).first();
       await label.waitFor();
