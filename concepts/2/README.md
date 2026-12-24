@@ -286,8 +286,8 @@ Applied from the second review: 複雑な紋の塔, 黄金の間 (The Golden Roo
 | 書名 / 編者 / 出版者 / 所蔵 / 請求記号 / 権利 | Title / Edited by / Published by / Held at / call number / Rights |
 | 国立国会図書館デジタルコレクション | National Diet Library Digital Collections |
 | 国立国会図書館で「保護期間満了」と表示されています。 | Marked 保護期間満了 … (the English keeps the public-domain sentence from the notice) |
-| 薫志堂、東京、1892年（明治25年） | Kunshidō, Tokyo, 1892 |
-| この本の画像は、パッケージにいっさい入っていません。入っているのは、そこから描き起こした線だけです。紋の意匠はだれのものでもなく、図はこのパッケージが描いたものです。 | No scan, crop or picture of the book is in the package: only the paths drawn from it. The designs belong to no one; the drawings are the package's own. |
+| 薫志堂、東京、1892年（明治25年） / 風祥堂、東京、1891年（明治24年） | Kunshidō, Tokyo, 1892 / Fūshōdō, Tokyo, 1891 |
+| どちらの本の画像も、パッケージにはいっさい入っていません。入っているのは、そこから描き起こした線だけです。紋の意匠はだれのものでもなく、図はこのパッケージが描いたものです。 | No scan, crop or picture of either book is in the package: only the paths drawn from them. The designs belong to no one; the drawings are the package's own. |
 | フォントは、お使いの端末に入っているものを使っています。ダウンロードはしません。 | The fonts are the ones already on your device. None is downloaded. |
 | オープンソース作品 ○ 点 | ○ open-source projects |
 | サイト / デモ | Site / Demo |

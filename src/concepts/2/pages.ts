@@ -1,7 +1,7 @@
 // Two pages set like museum wall text: the credits and the Other works collection index.
 // The source facts in the credits are copied from the package's own NOTICE.md; nothing is added to them.
 import { esc, pad, ruby } from "./core.js";
-import { BOOK } from "./names.js";
+import { BOOKS } from "./names.js";
 import { siteHeader } from "./header.js";
 import { lang, onLang, t } from "./i18n/index.js";
 import works from "./works.js";
@@ -39,14 +39,14 @@ const credits = () => `<article class="wall-text">
   </section>
   <section>
     <h3>${t("credits.book")}</h3>
-    <p class="lead" lang="ja">${ruby(BOOK.title, BOOK.titleReading)}</p>
+    ${BOOKS.map((book) => `<p class="lead" lang="ja">${ruby(book.title, book.titleReading)}</p>
     <dl>
-      <div><dt>${t("credits.bookTitle")}</dt><dd>${named(BOOK.title, `<i>${BOOK.romanTitle}</i>`, BOOK.titleReading)}</dd></div>
-      <div><dt>${t("credits.editor")}</dt><dd>${named(BOOK.editor, BOOK.romanEditor, BOOK.editorReading)}</dd></div>
-      <div><dt>${t("credits.publisher")}</dt><dd>${t("credits.publisherText", { press: named(BOOK.press, BOOK.romanPress) })}</dd></div>
-      <div><dt>${t("credits.held")}</dt><dd>${t("credits.heldText")}, ${link("https://dl.ndl.go.jp/pid/780550", "info:ndljp/pid/780550")}, ${t("credits.callNumber")} <span lang="ja">${BOOK.callNumber}</span></dd></div>
-      <div><dt>${t("credits.rights")}</dt><dd>${t("credits.rightsText")}</dd></div>
-    </dl>
+      <div><dt>${t("credits.bookTitle")}</dt><dd>${named(book.title, `<i>${book.romanTitle}</i>`, book.titleReading)}</dd></div>
+      <div><dt>${t("credits.editor")}</dt><dd>${named(book.editor, book.romanEditor, book.editorReading)}</dd></div>
+      <div><dt>${t("credits.publisher")}</dt><dd>${t("credits.publisherText", { press: named(book.press, book.romanPress), year: String(book.year), meiji: String(book.year - 1867) })}</dd></div>
+      <div><dt>${t("credits.held")}</dt><dd>${t("credits.heldText")}, ${link(`https://dl.ndl.go.jp/pid/${book.pid}`, `info:ndljp/pid/${book.pid}`)}, ${t("credits.callNumber")} <span lang="ja">${book.callNumber}</span></dd></div>
+      <div><dt>${t("credits.rights")}</dt><dd>${t("credits.rightsText", { year: String(book.year) })}</dd></div>
+    </dl>`).join("\n    ")}
     <p>${t("credits.noScan")}</p>
   </section>
   <section>
