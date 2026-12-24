@@ -761,7 +761,7 @@ const works: { id: string; works: Work[] }[] = [
      "reading": "もじ"
     },
     "localized": true,
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/moji-editor/",
     "site": "",
     "npm": "",
     "github": "https://github.com/johnmorrisdotca/moji-editor",
