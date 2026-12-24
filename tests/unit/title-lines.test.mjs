@@ -1,9 +1,6 @@
-// @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import catalogue from "../../src/concepts/2/catalogue.ts";
-
-vi.stubGlobal("matchMedia", () => ({ matches: true }));
-const { titleLines } = await import("../../src/concepts/2/poster.ts");
+import { titleLines } from "../../src/concepts/2/data/title-lines.ts";
 
 const familyOf = Object.fromEntries(catalogue.families.flatMap((family) => family.crests.map((id) => [id, family.ja])));
 const names = Object.entries(catalogue.crests).map(([id, crest]) => ({ name: crest[1], family: familyOf[id] }));
