@@ -5,6 +5,7 @@ import { lang, onLang, t, translatePage } from "./i18n/index.js";
 import { BRAND } from "./names.js";
 import { languageButton } from "./picker.js";
 import sky from "./data/sky.js";
+import { titleLines } from "./data/title-lines.js";
 import { isRecord, prefs } from "./store.js";
 const GOTHIC = `"Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Arial, sans-serif`;
 const RED = "#d3281d", BLACK = "#141414";
@@ -16,18 +17,6 @@ const framed = (() => {
         return true;
     }
 })();
-/** How a name is set on the poster: one line up to three characters, then two lines, never more; the size follows. */
-export function titleLines(name) {
-    const chars = [...name];
-    if (chars.length <= 3)
-        return [name];
-    // a long name breaks near its middle, and if it can, after a kana and in front of a kanji, so a word is not cut in two
-    const half = Math.ceil(chars.length / 2);
-    const kana = (c) => c !== undefined && /[\u3041-\u309f]/.test(c);
-    const around = [half, half + 1, half - 1];
-    const cut = chars.length > 8 ? around.find((i) => kana(chars[i - 1]) && !kana(chars[i])) ?? around.find((i) => !kana(chars[i])) ?? half : half;
-    return [chars.slice(0, cut).join(""), chars.slice(cut).join("")];
-}
 export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onShare }) {
     const facts = (id) => {
         const family = cat.family[cat.familyOf[id]];
@@ -386,7 +375,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
                 held = cover(id);
         }
         const annotated = !plain && f.reading?.trim() && /\p{Script=Han}/u.test(f.ja);
-        const lines = annotated ? [f.ja] : titleLines(f.ja);
+        const lines = annotated ? [f.ja] : titleLines(f.ja, f.family.ja);
         const longest = Math.max(...lines.map((l) => [...l].length));
         const heading = annotated ? ruby(f.ja, f.reading) : lines.map(esc).join("<br />");
         const familyName = ruby(f.family.ja, plain ? null : f.family.reading);
