@@ -3,6 +3,7 @@
   "installCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -27,9 +28,12 @@
     }
   ],
   "redirects": [
-    { "source": "/gallery/chochin/:path*", "destination": "/gallery/choban/:path*", "permanent": true },
-    { "source": "/gallery/hiyodori/:path*", "destination": "/gallery/hiyoko/:path*", "permanent": true },
-    { "source": "/gallery/yari/:path*", "destination": "/gallery/kuginuki/:path*", "permanent": true },
+    { "source": "/gallery/chochin", "destination": "/gallery/choban", "permanent": true },
+    { "source": "/gallery/chochin/:crest", "destination": "/gallery/choban/:crest", "permanent": true },
+    { "source": "/gallery/hiyodori", "destination": "/gallery/hiyoko", "permanent": true },
+    { "source": "/gallery/hiyodori/:crest", "destination": "/gallery/hiyoko/:crest", "permanent": true },
+    { "source": "/gallery/yari", "destination": "/gallery/kuginuki", "permanent": true },
+    { "source": "/gallery/yari/:crest", "destination": "/gallery/kuginuki/:crest", "permanent": true },
     { "source": "/mon/:no/fusen-izutsu", "destination": "/mon/:no/fusen-icho", "permanent": true },
     { "source": "/mon/:no/ori-igeta", "destination": "/mon/:no/futo-igeta", "permanent": true },
     { "source": "/mon/:no/mitsu-kumiawase-itayagai", "destination": "/mon/:no/mitsu-kashira-awase-itayagai", "permanent": true },

@@ -32,6 +32,7 @@ for (const [old, id] of Object.entries(catalogue.renamed)) {
   assert.equal(crestAt(`/mon/${old}`), id, old);
   assert.equal(redirects.find((route) => route.source === `/mon/:no/${old}`)?.destination, `/mon/:no/${id}`, old);
 }
+for (const { source, destination } of redirects) assert(!/[*+?]/.test(source + destination), `${source}: name each part, or an empty one leaves a trailing slash`);
 assert.equal(crestAt("/mon/0"), null);
 assert.equal(crestAt("/mon/constructor"), null);
 assert.equal(crestAt("/mon/885/ura-yamabuki/extra"), null);
