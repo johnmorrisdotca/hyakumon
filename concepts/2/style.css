@@ -523,6 +523,7 @@ button.p-note { text-align: right; cursor: pointer; bottom: 148px; }
 .wall-text p.lead[lang="ja"] { font-family: var(--ui-font-ja); font-size: 30px; font-weight: 800; letter-spacing: 0.08em; }
 .wall-text code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; background: rgb(20 20 20 / 0.06); padding: 1px 5px; }
 .wall-text dl { grid-column: 2; margin: 4px 0; display: grid; border-top: 1px solid var(--ui-line); max-width: 70ch; }
+.wall-text dl + .lead { margin-top: 28px; }
 .wall-text dl div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--ui-line); font-size: 13.5px; line-height: 1.55; }
 .wall-text dt { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .wall-text dd { margin: 0; }

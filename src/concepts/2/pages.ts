@@ -43,9 +43,9 @@ const credits = () => `<article class="wall-text">
     <dl>
       <div><dt>${t("credits.bookTitle")}</dt><dd>${named(book.title, `<i>${book.romanTitle}</i>`, book.titleReading)}</dd></div>
       <div><dt>${t("credits.editor")}</dt><dd>${named(book.editor, book.romanEditor, book.editorReading)}</dd></div>
-      <div><dt>${t("credits.publisher")}</dt><dd>${t("credits.publisherText", { press: named(book.press, book.romanPress), year: String(book.year), meiji: String(book.year - 1867) })}</dd></div>
+      <div><dt>${t("credits.publisher")}</dt><dd>${t("credits.publisherText", { press: named(book.press, book.romanPress), year: lang() === "ja" ? book.yearJa : book.year })}</dd></div>
       <div><dt>${t("credits.held")}</dt><dd>${t("credits.heldText")}, ${link(`https://dl.ndl.go.jp/pid/${book.pid}`, `info:ndljp/pid/${book.pid}`)}, ${t("credits.callNumber")} <span lang="ja">${book.callNumber}</span></dd></div>
-      <div><dt>${t("credits.rights")}</dt><dd>${t("credits.rightsText", { year: String(book.year) })}</dd></div>
+      <div><dt>${t("credits.rights")}</dt><dd>${t("credits.rightsText", { year: book.year })}</dd></div>
     </dl>`).join("\n    ")}
     <p>${t("credits.noScan")}</p>
   </section>

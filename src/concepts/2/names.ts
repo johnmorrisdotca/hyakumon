@@ -20,7 +20,8 @@ export const BRAND_READING = "ひゃくもん";
 export const MARKS = { tower: "塔", golden: "金", samurai: "侍", about: "館", book: "帳", plaque: "黄金の間" };
 // The National Diet Library gives the title and editor readings in catalogue records 000000435247 and 000000435248.
 export const BOOKS = [{
-  year: 1892,
+  year: "1892",
+  yearJa: "1892年（明治25年）",
   pid: "780550",
   title: "伊呂波分新撰紋帳",
   titleReading: "いろはわけしんせんもんちょう",
@@ -32,7 +33,8 @@ export const BOOKS = [{
   romanPress: "Kunshidō",
   callNumber: "特59-56",
 }, {
-  year: 1891,
+  year: "1891",
+  yearJa: "1891年（明治24年）",
   pid: "780551",
   title: "明治新撰伊呂波分紋帳大全",
   titleReading: "めいじしんせんいろはわけもんちょうたいぜん",
