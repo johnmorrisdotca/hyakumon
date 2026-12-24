@@ -11,8 +11,8 @@ import { mountLanguage } from "./picker.js";
 import type { Box, Floor, Point, Room } from "./building-data.js";
 import type { FloorTarget } from "./building-draw.js";
 import type { LabelItem, ModelAnchor, mountModel } from "./building-model.js";
-import type { ViewChangeDetail, ViewControlsElement } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/element.js";
-import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/index.js";
+import type { ViewChangeDetail, ViewControlsElement } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/view-controls/element.js";
+import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/view-controls/index.js";
 
 const params = new URLSearchParams(location.search);
 const exhibits = museumPlan(catalogue, TOWER, HOUSES, GOLDEN, BAY_HOUSES);
@@ -59,7 +59,7 @@ if (canvas && labelLayer) {
     for (const type of ["pointermove", "pointerup", "pointercancel"] as const) addEventListener(type, watch);
   });
 }
-const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/view-controls/define.js";
+const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/view-controls/define.js";
 
 const root = document.createElement("main");
 root.className = "building-page";

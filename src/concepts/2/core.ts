@@ -11,7 +11,7 @@ import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
 import type { NameKind } from "./i18n/index.js";
 import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
-import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.12.1/dist/ruby/index.js";
+import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/ruby/index.js";
 
 export { ruby };
 export const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.27.0/dist/";
