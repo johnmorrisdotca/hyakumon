@@ -34,7 +34,7 @@ const GROUPS = [
   ["space", { "chikyu-earth": ["地球", "the Earth", "ちきゅう"], "wakusei-planets": ["惑星", "planets", "わくせい"], "hoshi-stars": ["星", "stars", "ほし"], "uchusen-rockets": ["宇宙船", "spaceship", "うちゅうせん"] }],
   ["sports", { "taisen-brackets": ["対戦", "a match", "たいせん"], "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "dougu-sports": ["道具", "gear", "どうぐ"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "meigen-sports": ["名言", "famous words", "めいげん"] }],
   ["pictures", { "koyomi-calendars": ["暦", "calendar", "こよみ"], "hako-devices": ["箱", "box", "はこ"], "fuda-cards": ["札", "cards", "ふだ"], "kazoku-ui": ["家族", "family", "かぞく"] }],
-  ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null }],
+  ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null, "ludishtein-match": null }],
   ["fonts", { "michroma-jp": null, asanova: null, "kamon-font": null, "moji-editor": null }],
 ];
 const EXHIBITS = {
@@ -61,9 +61,10 @@ const DESCRIPTIONS = {
   "hako-devices": "Line drawings and 3D views of computers, to drop into a page and assemble from parts.",
   kinshu: "Currency identity, minor units, cash breakdowns and the places where each currency is legal tender.",
   "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
+  "ludishtein-match": "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", "ludishtein-match": "Ludishtein Match", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
 const NON_NPM = new Set(["itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 

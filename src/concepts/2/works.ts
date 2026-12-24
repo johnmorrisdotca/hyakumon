@@ -713,6 +713,16 @@ const works: { id: string; works: Work[] }[] = [
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/rest-in-pieces",
     "github": "https://github.com/spxis/rest-in-pieces"
+   },
+   {
+    "name": "ludishtein-match",
+    "title": "Ludishtein Match",
+    "word": null,
+    "description": "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
+    "demo": "https://johnmorrisdotca.github.io/ludishtein-match/",
+    "site": "",
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/ludishtein-match",
+    "github": "https://github.com/johnmorrisdotca/ludishtein-match"
    }
   ]
  },
