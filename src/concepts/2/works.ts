@@ -474,7 +474,7 @@ const works: { id: string; works: Work[] }[] = [
     "title": "Kinshu",
     "word": null,
     "description": "Currency identity, minor units, cash breakdowns and the places where each currency is legal tender.",
-    "demo": "",
+    "demo": "https://johnmorrisdotca.github.io/kinshu/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kinshu",
     "github": "https://github.com/johnmorrisdotca/kinshu"
