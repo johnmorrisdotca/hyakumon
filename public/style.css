@@ -204,6 +204,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .like svg, .keep svg { width: 20px; height: 20px; fill: none; stroke: #141414; stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.2s, stroke 0.2s, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .like[aria-pressed="true"] svg, .keep[aria-pressed="true"] svg { fill: var(--red); stroke: var(--red); transform: scale(1.12); }
 .tool i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--red); min-width: 0.6em; }
+.tool i:empty { display: none; }
 .tool.pulse { background: var(--red); color: #fff; border-color: var(--red); }
 .tool.pulse i { color: #fff; }
 .toast { position: fixed; z-index: 35; left: 50%; top: 74px; transform: translateX(-50%); padding: 9px 16px; background: #141414; color: #fbfaf7; font-size: 12.5px; letter-spacing: 0.04em; white-space: nowrap; }
