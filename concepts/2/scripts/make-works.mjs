@@ -18,8 +18,6 @@ const SKIP = [
   "johnmorrisdotca", // profile page
   "hotaru-releases", // release downloads only
   "hyakumon", // this site
-  "kamon-font", // until its first npm release
-  "moji-editor", // until its first npm release
 ];
 const repos = JSON.parse(readFileSync(reposFile, "utf8")).filter((r) => r.visibility === "PUBLIC" && !r.isArchived && !r.isFork && !SKIP.includes(r.name));
 
@@ -37,13 +35,15 @@ const GROUPS = [
   ["sports", { "taisen-brackets": ["対戦", "a match", "たいせん"], "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "dougu-sports": ["道具", "gear", "どうぐ"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "meigen-sports": ["名言", "famous words", "めいげん"] }],
   ["pictures", { "koyomi-calendars": ["暦", "calendar", "こよみ"], "hako-devices": ["箱", "box", "はこ"], "fuda-cards": ["札", "cards", "ふだ"], "kazoku-ui": ["家族", "family", "かぞく"] }],
   ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null }],
-  ["fonts", { "michroma-jp": null, asanova: null }],
+  ["fonts", { "michroma-jp": null, asanova: null, "kamon-font": null, "moji-editor": null }],
 ];
 const EXHIBITS = {
   nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
   "rest-in-pieces": { word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
   "michroma-jp": { word: null, localized: true },
-  asanova: { word: null, description: "A single-case display typeface for Latin letters, hiragana and katakana, in Regular and Bold." },
+  asanova: { word: null, localized: true },
+  "kamon-font": { word: { ja: "家紋フォント", reading: "かもんフォント" }, localized: true },
+  "moji-editor": { word: { ja: "文字", reading: "もじ" }, localized: true },
 };
 // Works whose repository is not in the public list: private, or under another account.
 const UNLISTED = {
@@ -63,8 +63,8 @@ const DESCRIPTIONS = {
   "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
-const NON_NPM = new Set(["itsutsu", "kamokamo", "sumilabu"]);
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const NON_NPM = new Set(["itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 
 const placed = new Set();

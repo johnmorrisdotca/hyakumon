@@ -733,11 +733,39 @@ const works: { id: string; works: Work[] }[] = [
     "name": "asanova",
     "title": "Asanova",
     "word": null,
-    "description": "A single-case display typeface for Latin letters, hiragana and katakana, in Regular and Bold.",
-    "demo": "",
+    "localized": true,
+    "demo": "https://johnmorrisdotca.github.io/asanova/",
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/asanova",
     "github": "https://github.com/johnmorrisdotca/asanova"
+   },
+   {
+    "name": "kamon-font",
+    "title": "Kamon Font",
+    "word": {
+     "ja": "家紋フォント",
+     "reading": "かもんフォント"
+    },
+    "localized": true,
+    "demo": "https://johnmorrisdotca.github.io/kamon-font/",
+    "site": "",
+    "npm": "",
+    "github": "https://github.com/johnmorrisdotca/kamon-font",
+    "nonNpm": true
+   },
+   {
+    "name": "moji-editor",
+    "title": "Moji Editor",
+    "word": {
+     "ja": "文字",
+     "reading": "もじ"
+    },
+    "localized": true,
+    "demo": "",
+    "site": "",
+    "npm": "",
+    "github": "https://github.com/johnmorrisdotca/moji-editor",
+    "nonNpm": true
    }
   ]
  }
