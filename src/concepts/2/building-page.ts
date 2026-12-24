@@ -6,6 +6,7 @@ import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
 import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
 import { mountPageSignIn, siteHeader } from "./header.js";
+import { currentId } from "./names.js";
 import { mountLanguage } from "./picker.js";
 
 import type { Box, Floor, Point, Room } from "./building-data.js";
@@ -25,7 +26,7 @@ const asked = (floor: Floor) => [...floor.rooms, ...floor.grounds].find((room) =
 // Lifts, stairs and restrooms keep one id on every floor, so the floor in the address says which is meant.
 const hereFloor = building.floors.find((floor) => floor.level === Number(params.get("floor")) && asked(floor)) ?? building.floors.find(asked);
 const here = hereFloor && asked(hereFloor);
-const crest = params.get("crest");
+const crest = currentId(params.get("crest") ?? "");
 const modelView = params.get("view") === "3d";
 let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? (modelView ? 0 : 1);
 let selected = here && hereFloor?.level === level ? here.id : null;

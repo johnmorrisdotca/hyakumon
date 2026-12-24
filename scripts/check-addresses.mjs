@@ -27,6 +27,11 @@ assert.equal(listed.length, expected.size);
 assert.deepEqual(new Set(listed), expected);
 const monFiles = readdirSync(new URL("../public/mon", import.meta.url), { recursive: true }).filter((file) => file.endsWith(".html"));
 assert.deepEqual(new Set(monFiles.map((file) => `${ORIGIN}/mon/${file.slice(0, -5)}`)), expected);
+const { redirects } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+for (const [old, id] of Object.entries(catalogue.renamed)) {
+  assert.equal(crestAt(`/mon/${old}`), id, old);
+  assert.equal(redirects.find((route) => route.source === `/mon/:no/${old}`)?.destination, `/mon/:no/${id}`, old);
+}
 assert.equal(crestAt("/mon/0"), null);
 assert.equal(crestAt("/mon/constructor"), null);
 assert.equal(crestAt("/mon/885/ura-yamabuki/extra"), null);

@@ -22,6 +22,6 @@ test("Romaji of any kind is found from the start of a word, never inside a readi
   for (const query of ["huji", "fuji", "hanahuji"]) expect(matcher(query)(["hana-fuji"], ["花藤", "はなふじ"]), query).toBe(true);
   for (const query of ["ougi", "oogi", "ogi"]) expect(matcher(query)(["gangi-ogi"], ["雁木扇", "がんぎおうぎ"]), query).toBe(true);
   for (const query of ["kasi", "かし"]) expect(matcher(query)(["hana-kaji"], ["花梶", "はなかじ"]), query).toBe(false);
-  expect(matcher("kikyou")(["mitsu-yose-kikyo-profile"], ["三つ寄せ桔梗", "みつよせききょう"])).toBe(true);
+  expect(matcher("kikyou")(["mitsu-yose-yokomi-kikyo"], ["三つ寄せ桔梗", "みつよせききょう"])).toBe(true);
   expect(matcher("tomoe")([], ["ともえ"])).toBe(true);
 });

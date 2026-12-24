@@ -7,7 +7,7 @@ import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
-import { BRAND, BRAND_READING, crestAt, crestPath, MARKS, searchPath } from "./names.js";
+import { BRAND, BRAND_READING, crestAt, crestPath, currentId, MARKS, searchPath } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
 
@@ -118,18 +118,20 @@ function beyond(from: RoomView, step: number) {
 
 /** The room and the work a room key names: "kiri", "kiri/gosan-no-kiri", "tower/3", "samurai/2/mitsuba-aoi", "pavilion/1". */
 function find(go: string): RoomLink | null {
-  const [first, second, third] = String(go ?? "").split("/");
+  const [first, ...rest] = String(go ?? "").split("/");
+  const [second, third] = rest.map(currentId);
   if (first === "tower" || first === "samurai" || first === "pavilion") {
     const room = second ? rooms.find((r) => r.go === `${first}/${second}`) : rooms.find((r) => r.go === first) ?? rooms.find((r) => r.kind === first);
-    if (room && third && !room.crests.includes(third) && HALL_ALIASES[go] === third) {
+    if (room && third && !room.crests.includes(third) && HALL_ALIASES[`${first}/${second}/${third}`] === third) {
       const current = rooms.find((r) => r.kind === first && r.crests.includes(third));
       if (current) return { room: current, id: third };
       return find(`${cat.familyOf[third]}/${third}`);
     }
     return room ? { room, id: third ?? null } : null;
   }
-  if (!first || !cat.family[first]) return null;
-  const room = rooms.find((r) => r.go === first && (!second || r.works.some((w) => w.id === second)));
+  const family = second ? cat.familyOf[second] : first;
+  if (!family || !cat.family[family]) return null;
+  const room = rooms.find((r) => r.go === family && (!second || r.works.some((w) => w.id === second)));
   return room ? { room, id: second ?? null } : null;
 }
 

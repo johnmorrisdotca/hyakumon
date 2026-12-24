@@ -30,6 +30,8 @@ export interface CatalogueData {
   version: string;
   chapters: Chapter[];
   families: Family[];
+  /** Crests renamed after they were released: the old id, then the id it became. */
+  renamed: Record<string, string>;
   crests: Record<string, CrestEntry>;
 }
 

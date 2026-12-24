@@ -32,7 +32,8 @@ function slots(depth, floors) {
 }
 
 function wingLayout(galleries, depth, previous) {
-  const placement = { ...previous?.placement };
+  const open = new Set(galleries.map((room) => room.key));
+  const placement = Object.fromEntries(Object.entries(previous?.placement ?? {}).filter(([key]) => open.has(key)));
   let floors = previous?.floors ?? 1;
   depth = previous?.depth ?? depth;
   const wanted = previous ? galleries.length : galleries.length + MIN_RESERVE;

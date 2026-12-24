@@ -1,6 +1,8 @@
 // Names and marks that are the same in every language, and the permanent addresses of the crests.
 import catalogue from "./catalogue.js";
 const crestByNumber = new Map(Object.entries(catalogue.crests).map(([id, crest]) => [String(crest[4]), id]));
+/** The id a crest has now, from any id it has had. */
+export const currentId = (id) => Object.hasOwn(catalogue.renamed, id) ? catalogue.renamed[id] : id;
 export const searchPath = (query) => query ? `/search?${new URLSearchParams({ q: query })}` : "/search";
 export const crestPath = (id) => `/mon/${catalogue.crests[id][4]}/${id}`;
 export function crestAt(pathname) {
@@ -10,7 +12,8 @@ export function crestAt(pathname) {
     const [, first, slug] = match;
     if (/^[0-9]+$/.test(first))
         return crestByNumber.get(String(Number(first))) ?? null;
-    return !slug && Object.hasOwn(catalogue.crests, first) ? first : null;
+    const id = currentId(first);
+    return !slug && Object.hasOwn(catalogue.crests, id) ? id : null;
 }
 export const BRAND = "百紋";
 export const BRAND_READING = "ひゃくもん";

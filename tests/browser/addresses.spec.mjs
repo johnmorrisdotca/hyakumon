@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "./fixtures.mjs";
+import catalogue from "../../src/concepts/2/catalogue.ts";
+import { crestPath } from "../../concepts/2/names.js";
 import { empty } from "../../src/concepts/2/data/book-families.ts";
 
 test("crest aliases share one address and search works with Back and Forward", async ({ page, baseURL: origin }) => {
@@ -55,6 +57,21 @@ test("crest aliases share one address and search works with Back and Forward", a
   await page.waitForURL(firstSearch);
   await kerria.waitFor();
 
+});
+
+test("a renamed crest opens from its old name, on its page and in the halls", async ({ page, baseURL: origin }) => {
+  for (const [old, now] of [
+    ["/mon/kiku-no-eda", crestPath("kiku-no-orieda")],
+    [`/mon/${catalogue.crests.choban[4]}/chochin`, crestPath("choban")],
+  ]) {
+    await page.goto(`${origin}${old}?lang=en`);
+    await page.locator(".crest-poster").waitFor();
+    await page.waitForURL(`${origin}${now}?lang=en`);
+  }
+  for (const [old, now] of [["kiku/kiku-no-eda", "kiku/kiku-no-orieda"], ["chochin/chochin", "choban/choban"]]) {
+    await page.goto(`${origin}/gallery/${old}?lang=en`);
+    await page.waitForURL(`${origin}/gallery/${now}?lang=en`);
+  }
 });
 
 test("the museum plan lists source details for families still waiting", async ({ page, baseURL: origin }) => {
