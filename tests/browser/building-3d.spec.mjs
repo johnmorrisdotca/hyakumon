@@ -286,10 +286,11 @@ test.describe("desktop", () => {
       return [...context.getImageData(x, y, 1, 1).data].slice(0, 3).join(" ");
     }, { data: (await capture(page)).toString("base64"), ...at });
     // A wing's top floor keeps the rooms of the tower, which goes on above it.
-    for (const [floor, room, open] of [[10, "10F", null], [5, "016·5 Paulownia", "5F"]]) {
+    for (const [floor, name, open] of [[10, "10F", null], [5, /^\d{3}/, "5F"]]) {
       await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0&lang=en`);
-      const label = page.locator(".model-label", { hasText: room });
+      const label = page.locator(".model-label:not([hidden])", { hasText: name }).first();
       await label.waitFor();
+      const room = await label.textContent();
       const [box, frame] = [await label.boundingBox(), await stage(page).boundingBox()];
       const at = { x: Math.round(box.x - frame.x + box.width / 2), y: Math.round(box.y - frame.y + box.height + 5) };
       const bare = await colour(at);
