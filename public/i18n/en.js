@@ -281,7 +281,6 @@ export default {
     "lang.title": "Language",
     "building.title": "Museum plan",
     "building.search": "Find a gallery: number, family or crest",
-    "building.planView": "Floor plan",
     "building.modelView": "3D model",
     "building.loading": "Loading the 3D model…",
     "building.whole": "Whole building",

@@ -295,7 +295,7 @@ export function mountModel(canvas, building, availability, host = {}) {
             node.hidden = true;
     }
     function requestDraw() {
-        if (frame == null)
+        if (frame == null && canvas.isConnected)
             frame = requestAnimationFrame(draw);
     }
     // Labels: a pill for each room worth naming, kept apart, the nearer and more important first.
@@ -454,7 +454,7 @@ export function mountModel(canvas, building, availability, host = {}) {
     function moveTo(animate) {
         const from = { cut, centre, size, tilt: base.tilt };
         const to = frameFloor();
-        const still = !animate || !drawn || !model || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const still = !animate || !drawn || !model || !canvas.isConnected || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (still) {
             tween = null;
             delete canvas.dataset.moving;

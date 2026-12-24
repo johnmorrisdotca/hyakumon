@@ -294,7 +294,6 @@ export default {
 
   "building.title": "Plan du musée",
   "building.search": "Trouver une salle : numéro, famille ou emblème",
-  "building.planView": "Plan d’étage",
   "building.modelView": "Modèle 3D",
   "building.loading": "Chargement du modèle 3D…",
   "building.whole": "Bâtiment entier",

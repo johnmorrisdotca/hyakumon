@@ -12,6 +12,7 @@ import { mountLanguage } from "./picker.js";
 import type { Box, Floor, Point, Room } from "./building-data.js";
 import type { FloorTarget } from "./building-draw.js";
 import type { LabelItem, ModelAnchor, mountModel } from "./building-model.js";
+import type { ChoiceChangeDetail } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/choice-buttons/element.js";
 import type { ViewChangeDetail, ViewControlsElement } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/view-controls/element.js";
 import type { ViewState } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/view-controls/index.js";
 
@@ -27,7 +28,7 @@ const asked = (floor: Floor) => [...floor.rooms, ...floor.grounds].find((room) =
 const hereFloor = building.floors.find((floor) => floor.level === Number(params.get("floor")) && asked(floor)) ?? building.floors.find(asked);
 const here = hereFloor && asked(hereFloor);
 const crest = currentId(params.get("crest") ?? "");
-const modelView = params.get("view") === "3d";
+let modelView = params.get("view") === "3d";
 let level = building.floors.find((floor) => floor.level === Number(params.get("floor")))?.level ?? hereFloor?.level ?? (modelView ? 0 : 1);
 let selected = here && hereFloor?.level === level ? here.id : null;
 let model: ReturnType<typeof mountModel>, modelAvailable: boolean | undefined;
@@ -35,32 +36,38 @@ let lastView: Partial<ViewState> | undefined;
 let moving = false;
 let marked: string | null = null, query = "";
 let finder: typeof import("./plan-search.js") | undefined;
-const canvas = modelView ? document.createElement("canvas") : null;
-const labelLayer = modelView ? document.createElement("div") : null;
+const canvas = document.createElement("canvas");
+const labelLayer = document.createElement("div");
 const layers = { glass: params.get("glass") !== "0", roof: params.get("roof") !== "0", above: params.get("above") === "1" };
 const spinParam = params.get("spin");
 let spin = spinParam === "left" || spinParam === "right" ? spinParam : "";
-if (canvas && labelLayer) {
-  canvas.id = "building-canvas";
-  labelLayer.className = "model-labels";
-  labelLayer.setAttribute("aria-hidden", "true");
-  // The labels lie over the canvas, so a drag that starts on one is handed to the canvas; a press that stays put is still a click on the label.
-  labelLayer.addEventListener("pointerdown", (down) => {
-    const done = () => {
-      for (const type of ["pointermove", "pointerup", "pointercancel"] as const) removeEventListener(type, watch);
-    };
-    const watch = (event: PointerEvent) => {
-      if (event.pointerId !== down.pointerId) return;
-      if (event.type !== "pointermove") return done();
-      if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) <= 8) return;
-      done();
-      canvas.dispatchEvent(new PointerEvent("pointerdown", down));
-      canvas.dispatchEvent(new PointerEvent("pointermove", event));
-    };
-    for (const type of ["pointermove", "pointerup", "pointercancel"] as const) addEventListener(type, watch);
-  });
-}
+canvas.id = "building-canvas";
+labelLayer.className = "model-labels";
+labelLayer.setAttribute("aria-hidden", "true");
+// The labels lie over the canvas, so a drag that starts on one is handed to the canvas; a press that stays put is still a click on the label.
+labelLayer.addEventListener("pointerdown", (down) => {
+  const done = () => {
+    for (const type of ["pointermove", "pointerup", "pointercancel"] as const) removeEventListener(type, watch);
+  };
+  const watch = (event: PointerEvent) => {
+    if (event.pointerId !== down.pointerId) return;
+    if (event.type !== "pointermove") return done();
+    if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) <= 8) return;
+    done();
+    canvas.dispatchEvent(new PointerEvent("pointerdown", down));
+    canvas.dispatchEvent(new PointerEvent("pointermove", event));
+  };
+  for (const type of ["pointermove", "pointerup", "pointercancel"] as const) addEventListener(type, watch);
+});
 const KAZOKU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/view-controls/define.js";
+const CHOICE = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/choice-buttons/define.js";
+const modes = document.createElement("kazoku-choice-buttons");
+modes.setAttribute("value", modelView ? "3d" : "2d");
+modes.setAttribute("theme", "light");
+modes.setAttribute("no-label", "");
+modes.innerHTML = '<option value="2d">2D</option><option value="3d">3D</option>';
+const pressed = () => modes.shadowRoot?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+import(CHOICE).catch(() => {});
 
 const root = document.createElement("main");
 root.className = "building-page";
@@ -199,7 +206,7 @@ function detail() {
 }
 
 function modelDrawing() {
-  return `<div class="building-stage${moving ? " moving" : ""}"><p class="building-loading" role="status">${t("building.loading")}</p></div><div class="map-pop" hidden></div>
+  return `<div class="map-pop" hidden></div>
     <p class="building-no-model" hidden role="status">${t("building.modelUnavailable")}</p>
     <div class="building-model-tools" hidden>
       <div class="building-layers" role="group" aria-label="${esc(t("building.layers"))}">
@@ -213,12 +220,14 @@ function modelDrawing() {
 }
 
 function updateModelAvailability() {
-  if (!canvas) return;
   canvas.hidden = modelAvailable !== true;
+  if (!modelView) return;
   root.querySelector<HTMLElement>(".building-loading")!.hidden = modelAvailable !== undefined;
   root.querySelector<HTMLElement>(".building-model-tools")!.hidden = modelAvailable !== true;
   root.querySelector<HTMLElement>(".building-no-model")!.hidden = modelAvailable !== false;
 }
+
+let before: ViewControlsElement | undefined, turning: boolean | undefined;
 
 function render() {
   const floor = building.floors[level - 1];
@@ -227,15 +236,13 @@ function render() {
   const drawingTitle = floor ? t("finder.floor", { floor: level }) : t("building.whole");
   document.title = `${t("building.title")} · Hyakumon`;
   // The controls are drawn anew with the page: what the visitor chose on them, and a turn under way, carry over to the new ones.
-  const before = root.querySelector<ViewControlsElement>("kazoku-view-controls");
-  const turning = before?.state?.turning;
+  const shown = root.querySelector<ViewControlsElement>("kazoku-view-controls");
+  if (shown) [before, turning] = [shown, shown.state?.turning];
+  const held = document.activeElement === modes;
+  modes.setAttribute("label", t("finder.view"));
   header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(translatedPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
   root.innerHTML = `
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
-    <nav class="building-views" aria-label="${t("building.title")}">
-      <a data-view="plan" href="${esc(buildingAddress(false))}"${modelView ? "" : ' aria-current="page"'}>${t("building.planView")}</a>
-      <a data-view="model" href="${esc(buildingAddress(true))}"${modelView ? ' aria-current="page"' : ""}>${t("building.modelView")}</a>
-    </nav>
     <nav class="building-floors${modelView ? " building-model-floors" : ""}" aria-label="${t("building.floors")}">
       ${modelView ? `<button type="button" data-floor="0" aria-pressed="${level === 0}">${t("building.whole")}</button>` : ""}${options}</nav>
     <div class="building-search">
@@ -245,7 +252,8 @@ function render() {
     <div class="building-grid">
       <section class="building-drawing" aria-labelledby="building-drawing-title">
         <div class="building-drawing-head"><h2 id="building-drawing-title">${drawingTitle}</h2>${floor ? `<span>${t("building.elevation", { z: number(floor.z) })}</span>` : ""}</div>
-        ${modelView ? modelDrawing() : `<div class="building-plan-scroll">${floorDrawing(floor ?? building.floors[0])}</div><div class="map-pop" hidden></div>
+        <div class="building-map">${modelView ? `<div class="building-stage${moving ? " moving" : ""}"><p class="building-loading" role="status">${t("building.loading")}</p></div>` : `<div class="building-plan-scroll">${floorDrawing(floor ?? building.floors[0])}</div>`}</div>
+        ${modelView ? modelDrawing() : `<div class="map-pop" hidden></div>
         <div class="building-legend">${legend()}</div>`}
       </section>
       <aside class="building-side${modelView ? " building-model-side" : ""}">
@@ -265,7 +273,9 @@ function render() {
         </ul>` : ""}
       </aside>
     </div>`;
-  if (canvas && labelLayer) {
+  root.querySelector(".building-map")!.append(modes);
+  if (held) pressed();
+  if (modelView) {
     canvas.tabIndex = 0;
     canvas.setAttribute("aria-label", t("building.modelView"));
     canvas.setAttribute("aria-describedby", "building-model-help");
@@ -476,8 +486,6 @@ function selectRoom(id: string | null) {
     history.replaceState(null, "", buildingAddress(true));
     showRoom();
   }
-  root.querySelector<HTMLAnchorElement>('[data-view="plan"]')!.href = buildingAddress(false);
-  root.querySelector<HTMLAnchorElement>('[data-view="model"]')!.href = buildingAddress(true);
   for (const anchor of root.querySelectorAll<SVGElement>("[data-map-room]")) anchor.classList.toggle("selected", anchor.dataset.mapRoom === id);
   root.querySelector(".building-detail")!.innerHTML = detail();
   loadMarks(root.querySelector(".building-detail")!);
@@ -644,23 +652,24 @@ root.addEventListener("change", (event) => {
 // A link may name a room that lies under a roof.
 uncover();
 if (modelView && !layers.roof && params.get("roof") !== "0") history.replaceState(null, "", buildingAddress(true));
-const viewer = canvas ? import("./building-model.js").catch(() => null) : null;
-if (modelView) {
-  const controls = import(KAZOKU).catch(() => {});
-  render();
-  await controls;
-}
-// Drawing the page again once the controls have loaded must not take the focus from a field already in use.
-const FIELDS = ":is(a, button, input, select):not(kazoku-view-controls *)";
-const inUse = [...root.querySelectorAll<HTMLElement>(FIELDS)].findIndex((field) => field === document.activeElement);
 render();
-if (inUse >= 0) root.querySelectorAll<HTMLElement>(FIELDS)[inUse]?.focus({ preventScroll: true });
-if (canvas) {
+let loading = modelView ? openModel() : undefined;
+
+async function openModel() {
+  const viewer = import("./building-model.js").catch(() => null);
+  await import(KAZOKU).catch(() => {});
+  // Drawing the page again once the controls have loaded must not take the focus from a field already in use.
+  if (modelView) {
+    const FIELDS = ":is(a, button, input, select):not(kazoku-view-controls *)";
+    const inUse = [...root.querySelectorAll<HTMLElement>(FIELDS)].findIndex((field) => field === document.activeElement);
+    render();
+    if (inUse >= 0) root.querySelectorAll<HTMLElement>(FIELDS)[inUse]?.focus({ preventScroll: true });
+  }
   const availability = (available: boolean) => {
     modelAvailable = available;
     updateModelAvailability();
   };
-  viewer!.then((module) => {
+  viewer.then((module) => {
     if (!module) return availability(false);
     model = module.mountModel(canvas, building, availability, { labels: labelLayer, pick: pickFromModel, leave: leaveModel });
     if (!model) return;
@@ -670,6 +679,32 @@ if (canvas) {
     if (lastView) model.view(lastView);
   }).catch(() => availability(false));
 }
+
+// The floor plan and the model are one map: the change is made in place.
+let left = "";
+function setMode(view: boolean) {
+  hidePop();
+  if (!view) left = `${level}/${selected}`;
+  modelView = view;
+  if (!view) level ||= 1;
+  else if (!selected && !new URLSearchParams(location.search).has("floor")) level = 0;
+  // A roof put back over the chosen room stays, unless another room or floor was chosen on the plan.
+  if (view && left !== `${level}/${selected}`) uncover();
+  history.replaceState(null, "", buildingAddress(view));
+  // Before the canvas is back on the page, so that the model is at once on the floor chosen meanwhile.
+  if (view) showRoom();
+  // The other mode may be shorter, above all while the model loads: the page stays long enough not to jump.
+  root.style.minHeight = `${scrollY + innerHeight - root.offsetTop}px`;
+  render();
+  pressed();
+  if (!view) return;
+  showRoom();
+  loading ??= openModel();
+}
+modes.addEventListener("kazoku-choicechange", (event) => {
+  const { value, reason } = (event as CustomEvent<ChoiceChangeDetail>).detail;
+  if (reason === "user") setMode(value === "3d");
+});
 const picker = mountLanguage(languageDialog);
 onLang(() => {
   if (linkLanguage) {

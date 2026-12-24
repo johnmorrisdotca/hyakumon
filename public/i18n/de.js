@@ -280,7 +280,6 @@ export default {
     "lang.title": "Sprache",
     "building.title": "Museumsplan",
     "building.search": "Raum suchen: Nummer, Familie oder Wappen",
-    "building.planView": "Grundriss",
     "building.modelView": "3D-Modell",
     "building.loading": "3D-Modell wird geladen …",
     "building.whole": "Ganzes Gebäude",

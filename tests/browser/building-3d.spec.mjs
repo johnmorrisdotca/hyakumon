@@ -4,7 +4,9 @@ import { expect, test } from "./fixtures.mjs";
 
 const selected = (page) => page.locator(".building-floors [aria-pressed=true]");
 const stage = (page) => page.locator(".building-stage canvas");
-const capture = (page) => stage(page).screenshot();
+// The model alone, without the buttons that lie over its corner.
+const capture = (page) => stage(page).screenshot({ style: "kazoku-choice-buttons { visibility: hidden }" });
+const mode = (page, name) => page.getByRole("radio", { name, exact: true });
 
 async function distinct(page, png) {
   return page.evaluate(async (data) => {
@@ -35,9 +37,9 @@ test.describe("desktop", () => {
     const start = await near.boundingBox();
     const box = await canvas.boundingBox();
     for (const [dx, dy] of [[90, 0], [0, 90]]) {
-      await page.mouse.move(box.x + 40, box.y + 40);
+      await page.mouse.move(box.x + 40, box.y + 80);
       await page.mouse.down();
-      await page.mouse.move(box.x + 40 + dx, box.y + 40 + dy, { steps: 4 });
+      await page.mouse.move(box.x + 40 + dx, box.y + 80 + dy, { steps: 4 });
       await page.mouse.up();
       await expect.poll(async () => {
         const now = await near.boundingBox();
@@ -84,7 +86,7 @@ test.describe("desktop", () => {
       await route.continue();
     });
     await page.goto(`${origin}/building?lang=en`);
-    await page.getByRole("link", { name: "3D model" }).click();
+    await mode(page, "3D").click();
     await page.getByText("Loading the 3D model…").waitFor();
     arrive();
     await stage(page).waitFor();
@@ -106,15 +108,15 @@ test.describe("desktop", () => {
     await page.getByRole("button", { name: "Move the view", exact: true }).click();
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
-    await page.mouse.move(box.x + 30, box.y + 30);
+    await page.mouse.move(box.x + 30, box.y + 70);
     await page.mouse.down();
-    await page.mouse.move(box.x + 30 + box.width * 0.9, box.y + 30 + box.height * 0.8, { steps: 4 });
+    await page.mouse.move(box.x + 30 + box.width * 0.9, box.y + 70 + box.height * 0.8, { steps: 4 });
     await page.mouse.up();
     const moved = await state();
     assert(moved.panX > box.width * 0.85 && moved.panY > box.height * 0.75, "A plain drag moves the view past half its size");
     assert.equal(moved.yaw, 0, "Moving does not turn");
     for (let i = 0; i < 4; i++) {
-      await page.mouse.move(box.x + 30, box.y + 30);
+      await page.mouse.move(box.x + 30, box.y + 70);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width - 10, box.y + box.height - 10, { steps: 2 });
       await page.mouse.up();
@@ -234,7 +236,7 @@ test.describe("desktop", () => {
     const state = async () => {
       await page.locator(".building-floors [aria-pressed=true]").waitFor();
       return page.evaluate(() => ({
-        view: document.querySelector(".building-views [aria-current]").dataset.view,
+        view: document.querySelector("kazoku-choice-buttons").value,
         floor: document.querySelector(".building-floors [aria-pressed=true]").dataset.floor,
         room: document.querySelector("#map-room")?.value ?? null,
         note: document.querySelector(".building-room-info")?.textContent.replace(/\s+/g, " ").trim() ?? null,
@@ -246,7 +248,7 @@ test.describe("desktop", () => {
       assert.equal(written.room ?? "", room);
       await page.goto(page.url());
       // A roofed room has no label to wait for: the canvas says when it has drawn.
-      if (written.view === "model") await page.locator(".building-stage canvas[data-cut]").waitFor();
+      if (written.view === "3d") await page.locator(".building-stage canvas[data-cut]").waitFor();
       assert.deepEqual(await state(), written, page.url());
     };
     const floor = (n) => page.locator(`.building-floors [data-floor="${n}"]`).click();
@@ -394,7 +396,7 @@ test.describe("desktop", () => {
 
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
     await desktop.goto(`${origin}/building?lang=en`);
-    await desktop.getByRole("link", { name: "3D model" }).click();
+    await mode(desktop, "3D").click();
     await stage(desktop).waitFor();
     assert.equal(await selected(desktop).textContent(), "Whole building");
     assert.equal(await desktop.locator(".building-floors button").count(), 11);
@@ -450,6 +452,141 @@ test.describe("desktop", () => {
     await desktop.keyboard.press("Escape");
     await desktop.locator(".map-pop").waitFor({ state: "hidden" });
   });
+
+  // What a reload would lose: a mark on the window.
+  const marked = (page) => page.evaluate(() => { window.sameDocument = true; });
+  const same = (page) => page.evaluate(() => window.sameDocument === true);
+  const address = (page) => new URL(page.url()).pathname + new URL(page.url()).search;
+  const focused = (page) => page.evaluate(() => document.activeElement?.shadowRoot?.activeElement?.textContent);
+  const at = async (page) => [await page.evaluate(() => Math.round(scrollY)), await mode(page, "2D").boundingBox()];
+
+  test("2D and 3D change in place, keeping the floor, the room, the search and the place on the page", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=en`);
+    await page.locator(".building-plan").waitFor();
+    await marked(page);
+    await page.getByRole("searchbox").fill("pine");
+    await page.locator("[data-hit]").first().waitFor();
+    assert.equal(await page.getByRole("radiogroup", { name: "View" }).count(), 1);
+    assert.equal(await page.locator(".building-views").count(), 0);
+    await page.evaluate(() => scrollTo(0, 160));
+    const flat = await at(page);
+    await mode(page, "3D").click();
+    await page.locator(".building-stage canvas[data-cut]").waitFor();
+    await page.locator(".building-model-tools").waitFor();
+    assert.equal(address(page), "/building?view=3d&floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=en");
+    assert.deepEqual(await at(page), flat, "The page and the buttons stay where they were");
+    assert.equal(await focused(page), "3D");
+    const kept = async () => {
+      assert.equal(await selected(page).textContent(), "2F");
+      assert.equal(await page.locator("#map-room").inputValue(), "gallery/kiri/1");
+      assert.equal(await page.getByRole("searchbox").inputValue(), "pine");
+      assert((await page.locator("[data-hit]").count()) > 0);
+      assert(await same(page), "No page load");
+    };
+    await kept();
+    const bar = page.locator("kazoku-view-controls");
+    await bar.evaluate((node) => node.set({ yaw: 40, zoom: 2 }));
+    await mode(page, "2D").click();
+    await page.locator(".building-plan").waitFor();
+    assert.equal(address(page), "/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=en");
+    assert.deepEqual(await at(page), flat);
+    assert.equal(await focused(page), "2D");
+    assert.equal(await page.locator(".building-plan .map-hit.selected").getAttribute("data-map-room"), "gallery/kiri/1");
+    assert.equal(await page.locator("kazoku-view-controls, .building-stage").count(), 0);
+    await kept();
+    await mode(page, "3D").click();
+    assert.equal(await page.locator(".building-loading").isHidden(), true, "The model is there at once");
+    assert.deepEqual(await bar.evaluate((node) => [Math.round(node.state.yaw), node.state.zoom]), [40, 2]);
+    await kept();
+  });
+
+  test("the arrow keys move between 2D and 3D and the focus stays on the buttons", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?lang=en`);
+    await mode(page, "2D").focus();
+    for (const [key, name, view] of [["ArrowRight", "3D", true], ["ArrowLeft", "2D", false], ["End", "3D", true], ["Home", "2D", false]]) {
+      await page.keyboard.press(key);
+      await (view ? page.locator(".building-stage canvas[data-cut]") : page.locator(".building-plan")).waitFor();
+      assert.equal(await mode(page, name).getAttribute("aria-checked"), "true");
+      assert.equal(await focused(page), name);
+      assert.equal(page.url().includes("view=3d"), view);
+    }
+  });
+
+  test("an old 3D link opens in 3D, and the whole building comes back after 1F on the plan", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await page.locator(".building-stage canvas[data-cut]").waitFor();
+    assert.equal(await mode(page, "3D").getAttribute("aria-checked"), "true");
+    assert.equal(await selected(page).textContent(), "Whole building");
+    await mode(page, "2D").click();
+    assert.equal(await selected(page).textContent(), "1F");
+    assert.equal(address(page), "/building?lang=en");
+    await mode(page, "3D").click();
+    assert.equal(await selected(page).textContent(), "Whole building");
+    assert.equal(address(page), "/building?view=3d&lang=en");
+    // A floor chosen on the plan is the model's floor too, and the model is there without easing across.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await mode(page, "2D").click();
+    await page.locator('.building-floors [data-floor="7"]').click();
+    await mode(page, "3D").click();
+    assert.equal(await selected(page).textContent(), "7F");
+    assert.equal(await stage(page).getAttribute("data-moving"), null);
+    await expect(stage(page)).toHaveAttribute("data-cut", "7");
+  });
+
+  test("a roof put back over the chosen room stays through a look at the plan", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?view=3d&floor=10&room=tower%2Flift&lang=en`);
+    await page.locator(".building-stage canvas[data-cut]").waitFor();
+    const roof = page.locator('[data-layer="roof"]');
+    await roof.click();
+    await mode(page, "2D").click();
+    await mode(page, "3D").click();
+    assert.equal(await roof.getAttribute("aria-pressed"), "true");
+  });
+
+  test("the model asks for no animation frames while the plan shows", async ({ page, baseURL: origin }) => {
+    await page.addInitScript(() => {
+      const ask = window.requestAnimationFrame.bind(window);
+      window.asked = 0;
+      window.requestAnimationFrame = (step) => {
+        if (/building-model|view-controls/.test(new Error().stack)) window.asked++;
+        return ask(step);
+      };
+    });
+    await page.goto(`${origin}/building?view=3d&floor=2&lang=en`);
+    await page.locator(".model-label").first().waitFor();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.locator('kazoku-view-controls [data-b="play"]').click();
+    // A floor still easing across, with the model turning.
+    await page.locator('.building-floors [data-floor="8"]').click();
+    await mode(page, "2D").click();
+    await page.waitForTimeout(200);
+    const then = await page.evaluate(() => window.asked);
+    assert(then > 0);
+    await page.locator('.building-floors [data-floor="4"]').click();
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => window.asked), then);
+    await mode(page, "3D").click();
+    await expect.poll(() => page.evaluate(() => window.asked)).toBeGreaterThan(then + 5);
+    assert.equal(await page.locator("kazoku-view-controls").evaluate((bar) => bar.state.turning), true, "The turn under way goes on");
+  });
+
+  test("without WebGL the model says so and 2D still works", async ({ page, baseURL: origin }) => {
+    await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+        return kind === "webgl" ? null : get.call(this, kind, ...rest);
+      };
+    });
+    await page.goto(`${origin}/building?lang=en`);
+    await mode(page, "3D").click();
+    await page.getByText("The 3D model is unavailable.", { exact: false }).waitFor();
+    const message = await page.locator(".building-no-model").boundingBox();
+    const button = await mode(page, "2D").boundingBox();
+    assert(button.y + button.height <= message.y, "The buttons do not cover the message");
+    await mode(page, "2D").click();
+    await page.locator(".building-plan").waitFor();
+  });
 });
 
 test.describe("phone", () => {
@@ -457,7 +594,7 @@ test.describe("phone", () => {
 
   test("the phone model supports pinch zoom and preserves the return link to a crest", async ({ page: phone, baseURL: origin }, testInfo) => {
     await phone.goto(`${origin}/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=ja`);
-    await phone.getByRole("link", { name: "立体模型" }).click();
+    await mode(phone, "3D").click();
     await stage(phone).waitFor();
     assert.equal(await selected(phone).textContent(), "2F");
     assert.equal(await phone.locator("#map-room").inputValue(), "gallery/kiri/1");
@@ -490,9 +627,42 @@ test.describe("phone", () => {
     await expect.poll(readZoom).toBeGreaterThan(zoom);
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await expect.poll(async () => marked.equals(await capture(phone))).toBe(false);
-    await phone.getByRole("link", { name: "平面図" }).click();
+    await mode(phone, "2D").click();
     await phone.locator(".map-here").waitFor();
     assert.equal(await phone.locator("#map-room").inputValue(), "gallery/kiri/1");
     assert.equal(await phone.locator(".building-open").getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=ja");
+  });
+
+  test("the 2D and 3D buttons stay in the corner of the map, clear of what is drawn on it", async ({ page, baseURL: origin }) => {
+    await page.goto(`${origin}/building?lang=ja`);
+    await page.locator(".building-plan").waitFor();
+    const group = page.getByRole("radiogroup", { name: "表示" });
+    await group.waitFor();
+    const corner = async (frame) => {
+      const [map, buttons] = [await page.locator(frame).boundingBox(), await group.boundingBox()];
+      return [buttons.x - map.x, buttons.y - map.y, buttons.width, buttons.height].map(Math.round);
+    };
+    for (const name of ["2D", "3D"]) assert((await mode(page, name).boundingBox()).height >= 44);
+    const flat = await corner(".building-map");
+    await page.locator(".building-plan-scroll").evaluate((node) => { node.scrollLeft = node.scrollWidth; });
+    assert.deepEqual(await corner(".building-map"), flat, "They do not scroll with the plan");
+    const clear = () => page.evaluate(() => {
+      const a = document.querySelector("kazoku-choice-buttons").getBoundingClientRect();
+      return [...document.querySelectorAll(".map-north, .map-scale, kazoku-view-controls")].every((node) => {
+        const b = node.getBoundingClientRect();
+        return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      });
+    });
+    for (const left of [0, 10_000]) {
+      await page.locator(".building-plan-scroll").evaluate((node, x) => { node.scrollLeft = x; }, left);
+      assert(await clear());
+    }
+    await mode(page, "3D").tap();
+    await page.locator(".building-stage canvas[data-cut]").waitFor();
+    assert.deepEqual(await corner(".building-map"), flat);
+    assert(await clear());
+    assert.equal(await page.locator(".map-pop").isHidden(), true);
+    assert.equal(await page.locator("kazoku-view-controls").evaluate((bar) => bar.state.yaw), 0);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   });
 });

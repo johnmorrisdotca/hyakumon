@@ -294,7 +294,6 @@ export default {
 
   "building.title": "馆内导览图",
   "building.search": "查找展室：编号、类别或家纹名",
-  "building.planView": "平面图",
   "building.modelView": "3D 模型",
   "building.loading": "正在加载 3D 模型…",
   "building.whole": "整栋建筑",

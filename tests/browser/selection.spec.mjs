@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { expect, test } from "./fixtures.mjs";
 
 // A drag or a long press over a control, or over a label on the plan or the model, must select nothing. A search field must still select.
-const CONTROLS = 'button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], a.tool, .building-views a, .lbl, output, .set-name, .building-layers > span, #building-model-help, .building-legend, .building-plan-scroll text, .building-facade text, .model-label, #hint, #walk-label';
+const CONTROLS = 'button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], a.tool, .lbl, output, .set-name, .building-layers > span, #building-model-help, .building-legend, .building-plan-scroll text, .building-facade text, .model-label, #hint, #walk-label';
 const FIELDS = 'textarea, input[type="search"], input[type="text"]';
 const PAGES = ["/", "/gallery/fuji", "/today", "/mon/885/ura-yamabuki", "/book", "/building", "/building?view=3d&floor=4", "/directory", "/search?q=fuji", "/credits", "/works"];
 

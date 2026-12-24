@@ -294,7 +294,6 @@ export default {
 
   "building.title": "館内図",
   "building.search": "展示室を探す：番号・系統・紋の名前",
-  "building.planView": "平面図",
   "building.modelView": "立体模型",
   "building.loading": "立体模型を読み込んでいます…",
   "building.whole": "建物全体",
