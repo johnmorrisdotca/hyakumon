@@ -763,6 +763,8 @@ function setMode(view) {
 }
 modes.addEventListener("kazoku-choicechange", (event) => {
     const { value, reason } = event.detail;
+    for (const button of modes.shadowRoot.querySelectorAll("button"))
+        button.part.toggle("chosen", button.getAttribute("aria-checked") === "true");
     if (reason === "user")
         setMode(value === "3d");
 });

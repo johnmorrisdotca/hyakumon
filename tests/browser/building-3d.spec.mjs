@@ -512,6 +512,19 @@ test.describe("desktop", () => {
     }
   });
 
+  test("the chosen one of 2D and 3D is filled like the chosen floor", async ({ page, baseURL: origin }) => {
+    const fill = (target) => target.evaluate((button) => getComputedStyle(button).backgroundColor);
+    await page.goto(`${origin}/building?lang=en`);
+    const floor = await fill(page.locator(".building-floors [aria-pressed=true]"));
+    for (const [on, off] of [["2D", "3D"], ["3D", "2D"], ["2D", "3D"]]) {
+      if ((await mode(page, on).getAttribute("aria-checked")) !== "true") await mode(page, on).click();
+      await expect.poll(() => fill(mode(page, on))).toBe(floor);
+      await expect.poll(() => fill(mode(page, off))).not.toBe(floor);
+    }
+    await page.locator('.building-floors [data-floor="4"]').click();
+    await expect.poll(() => fill(mode(page, "2D"))).toBe(floor);
+  });
+
   test("an old 3D link opens in 3D, and the whole building comes back after 1F on the plan", async ({ page, baseURL: origin }) => {
     await page.goto(`${origin}/building?view=3d&lang=en`);
     await page.locator(".building-stage canvas[data-cut]").waitFor();

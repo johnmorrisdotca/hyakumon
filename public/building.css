@@ -23,6 +23,7 @@ html.has-building, .has-building body { height: auto; min-height: 100%; overflow
 .building-map > kazoku-choice-buttons:not(:defined) { visibility: hidden; }
 .building-map > kazoku-choice-buttons::part(group) { gap: 4px; }
 .building-map > kazoku-choice-buttons::part(button) { flex: none; min-width: 48px; }
+.building-map > kazoku-choice-buttons::part(chosen) { background: #272821; color: #fff; }
 .building-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .building-stage canvas:active { cursor: grabbing; }
 .building-stage.moving canvas { cursor: move; }
