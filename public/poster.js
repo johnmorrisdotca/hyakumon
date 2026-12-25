@@ -1,7 +1,7 @@
 // A crest's own exhibition poster, in the manner of the entrance, and "take a photo": three files a visitor can save.
 // Images are drawn on a canvas in the browser from the package's own SVG. Nothing is sent anywhere.
 import { CDN, Player, SHARE_ICON, captionText, complexity, cover, esc, pad, recover, ruby, uncover } from "./core.js";
-import { lang, onLang, t, translatePage } from "./i18n/index.js";
+import { lang, localPath, t, translatePage } from "./i18n/index.js";
 import { BRAND } from "./names.js";
 import { languageButton } from "./picker.js";
 import sky from "./data/sky.js";
@@ -103,7 +103,7 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
             copy.style.cssText = "position:fixed;left:-99999px;top:0;border:0;pointer-events:none";
             copy.style.width = width + "px";
             copy.style.height = height + "px";
-            copy.src = `${new URL("/", location.href).href}?${new URLSearchParams({ sheet: id, lang: lang() })}`;
+            copy.src = `${new URL(localPath("/"), location.href).href}?${new URLSearchParams({ sheet: id })}`;
             document.body.append(copy);
         }
         copy.style.width = width + "px";
@@ -346,8 +346,8 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
       <div class="photo-wall">
         <h3>${t("photo.wallpaper")}</h3>
         <div class="wp-stage"><canvas class="wp-preview"></canvas><small class="wp-dims"></small></div>
-        <div class="wp-styles" role="group" aria-label="${t("photo.style")}">${STYLES.map((key) => `<button type="button" data-style="${key}" aria-pressed="${key === style}">${t(`photo.style.${key}`)}</button>`).join("")}</div>
-        <select class="wp-size" aria-label="${t("photo.size")}">${SIZES.map(([key, label]) => `<option value="${key}"${key === size ? " selected" : ""}>${label()}</option>`).join("")}</select>
+        <div class="wp-styles" role="group" aria-label="${t("photo.style.label")}">${STYLES.map((key) => `<button type="button" data-style="${key}" aria-pressed="${key === style}">${t(`photo.style.${key}`)}</button>`).join("")}</div>
+        <select class="wp-size" aria-label="${t("photo.size.label")}">${SIZES.map(([key, label]) => `<option value="${key}"${key === size ? " selected" : ""}>${label()}</option>`).join("")}</select>
         <button type="button" class="wp-save">${t("photo.save")}</button>
       </div>
       <p class="photo-said" role="status">${framed ? t("photo.mayBlock") : ""}</p>
@@ -447,6 +447,5 @@ export function mountPoster(root, dialog, { cat, settings, onWall, onFocus, onSh
         else if (event.target.closest(".p-share"))
             onShare(current);
     });
-    onLang(() => !root.hidden && current && shown && !shown.card && open(current, shown));
     return { open, close, photo, isOpen: () => !root.hidden, current: () => current };
 }

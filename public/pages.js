@@ -3,7 +3,7 @@
 import { esc, pad, ruby } from "./core.js";
 import { BOOKS } from "./names.js";
 import { siteHeader } from "./header.js";
-import { lang, onLang, t } from "./i18n/index.js";
+import { lang, t } from "./i18n/index.js";
 import works from "./works.js";
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** A Japanese name, with its romanization after it for a reader of any other language. */
@@ -76,7 +76,6 @@ export function mountPages(dialog) {
     };
     dialog.addEventListener("click", (event) => (event.target === dialog || (event.target instanceof Element && event.target.closest(".page-close, [data-signin]"))) && dialog.close());
     dialog.addEventListener("click", (event) => event.target instanceof Element && event.target.closest("[data-signin]") && document.getElementById("open-signin")?.click());
-    onLang(() => shown && dialog.open && build());
     return {
         open(name) {
             shown = name;

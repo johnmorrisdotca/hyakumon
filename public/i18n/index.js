@@ -1,11 +1,9 @@
 // The site's words. Every phrase has a key; each language is a file of the same keys (en.js, ja.js, ...).
-// `t(key, vars)` says a phrase in the language now chosen, filling its {placeholders}; a phrase a language lacks is said in English.
+// `t(key, vars)` says a phrase in the language of the page's address, filling its {placeholders}. A visit loads that one language's words.
 import { isRecord, prefs } from "../store.js";
-import en from "./en.js";
-import { DEFAULT, LANGUAGES } from "./languages.js";
-export { DEFAULT, LANGUAGES };
-const HIDDEN = { code: "pseudo", name: "Pseudo", english: "Long test text", short: "XX", dir: "ltr", enabled: false, crests: false };
-const known = (code) => LANGUAGES.find((l) => l.code === code) ?? (code === HIDDEN.code ? HIDDEN : null);
+import { DEFAULT, LANGUAGES, pathIn, splitPath } from "./languages.js";
+export { DEFAULT, LANGUAGES, pathIn, splitPath };
+const known = (code) => LANGUAGES.find((l) => l.code === code) ?? null;
 /** A language tag as a browser or a link writes it ("zh-TW", "ja-JP", "zh-hans") -> the code it means, whether or not it is enabled. */
 export function codeOf(tag) {
     const parts = String(tag ?? "").toLowerCase().replace(/_/g, "-").split("-");
@@ -13,21 +11,17 @@ export function codeOf(tag) {
         const rest = parts.slice(1);
         return rest.includes("hant") || rest.some((p) => ["tw", "hk", "mo"].includes(p)) ? "zh-Hant" : "zh-Hans";
     }
-    return LANGUAGES.find((l) => l.code === parts[0])?.code ?? (parts[0] === HIDDEN.code ? HIDDEN.code : null);
+    return LANGUAGES.find((l) => l.code === parts[0])?.code ?? null;
 }
-const usable = (code) => (code && (known(code)?.enabled || code === HIDDEN.code) ? code : null);
-const dictionaries = { en };
+const usable = (code) => (code && known(code)?.enabled ? code : null);
+const dictionaries = {};
 const tables = {};
-const english = en;
-let current = DEFAULT;
-const listeners = new Set();
+const current = splitPath(location.pathname).code;
 const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole)) : text);
-export const t = (key, vars) => {
-    const text = dictionaries[current]?.[key];
-    return fill(typeof text === "string" ? text : english[key] ?? key, vars);
-};
+export const t = (key, vars) => fill(dictionaries[current]?.[key] ?? key, vars);
 export const lang = () => current;
-export const onLang = (fn) => (listeners.add(fn), () => listeners.delete(fn));
+/** An address inside the site, in the language of this page. Files (pictures, data, styles, scripts) have one address and do not go through here. */
+export const localPath = (path) => pathIn(current, path);
 export const languages = () => LANGUAGES.filter((l) => l.enabled);
 export const shortName = () => known(current)?.short ?? current.toUpperCase();
 const ORDINAL_ENGLISH = ["th", "st", "nd", "rd"];
@@ -36,7 +30,7 @@ export const ordinal = (n) => (current === "en" ? n + (n % 100 >= 11 && n % 100 
 const KANJI = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 /** A small count as a room number: kanji in Japanese, digits elsewhere. */
 export const numeral = (n) => (current === "ja" ? KANJI[n] || String(n) : String(n));
-export const number = (n) => Number(n).toLocaleString(current === "pseudo" ? "en" : current);
+export const number = (n) => Number(n).toLocaleString(current);
 export const describe = (kind, id, base) => {
     if (current === "ja")
         return base.ja;
@@ -46,8 +40,9 @@ export const describe = (kind, id, base) => {
 };
 const load = async (code) => {
     if (!dictionaries[code]) {
-        const { default: words } = await import(/* @vite-ignore */ `./${code}.js`).catch(() => ({ default: en }));
-        dictionaries[code] = isRecord(words) ? words : en;
+        // only this language's words are loaded; the English is asked for only if they cannot be
+        const { default: words } = await import(/* @vite-ignore */ `./${code}.js`).catch(() => import(/* @vite-ignore */ `./${DEFAULT}.js`));
+        dictionaries[code] = words;
     }
     if (known(code)?.crests && !tables[code]) {
         const [names, { default: houses }] = await Promise.all([
@@ -57,59 +52,26 @@ const load = async (code) => {
         tables[code] = { crests: names.CREST_NAMES, families: names.MOTIF_FAMILY_NAMES, chapters: names.CHAPTER_NAMES, houses: houses.houses };
     }
 };
-const applyToPage = () => {
-    const root = document.documentElement;
-    root.lang = current === "pseudo" ? "en" : current;
-    root.dir = known(current)?.dir ?? "ltr";
-};
-/** Switches the language at once. `remember` keeps it as the visitor's choice; a language asked for by a link is not remembered. */
-export async function setLang(code, { remember = false } = {}) {
-    const next = usable(codeOf(code)) ?? DEFAULT;
-    await load(next);
-    if (remember)
-        prefs.set("lang", next);
-    if (next === current)
-        return;
-    current = next;
-    applyToPage();
-    for (const fn of listeners)
-        fn(current);
-}
-/** The language a visit starts in: a link's ?lang=, else the saved choice, else the first enabled language the browser asks for, else English. */
-export function startingLanguage() {
-    const asked = usable(codeOf(new URLSearchParams(location.search).get("lang")));
-    if (asked)
-        return { code: asked, fromLink: true };
-    const stored = prefs.get("lang");
-    const saved = typeof stored === "string" ? usable(known(stored)?.code ?? null) : null;
-    if (saved)
-        return { code: saved, fromLink: false };
-    for (const tag of navigator.languages ?? [navigator.language]) {
-        const code = usable(codeOf(tag));
-        if (code)
-            return { code, fromLink: false };
-    }
-    return { code: DEFAULT, fromLink: false };
-}
-const start = startingLanguage();
-export const linkLanguage = new URLSearchParams(location.search).has("lang");
-await load(start.code);
-current = start.code;
-applyToPage();
+/** The visitor's choice. It changes no page by itself: every address has its own language. */
+export const remember = (code) => prefs.set("lang", code);
+export const chosen = () => typeof prefs.get("lang") === "string";
+await load(current);
+document.documentElement.lang = current;
+document.documentElement.dir = known(current)?.dir ?? "ltr";
 /** Writes the current language into the page's own words: [data-t] is a text, [data-aria] a name for assistive technology, [data-title] a tooltip, [data-label] both
     (with [data-key] a shortcut after it), [data-placeholder] a field's hint. */
 export function translatePage(root = document) {
     for (const node of root.querySelectorAll("[data-t]"))
-        node.textContent = t(node.dataset.t ?? "");
+        node.textContent = t(node.dataset.t);
     for (const node of root.querySelectorAll("[data-aria]"))
-        node.setAttribute("aria-label", t(node.dataset.aria ?? ""));
+        node.setAttribute("aria-label", t(node.dataset.aria));
     for (const node of root.querySelectorAll("[data-title]"))
-        node.title = node.dataset.key ? `${t(node.dataset.title ?? "")} (${node.dataset.key})` : t(node.dataset.title ?? "");
+        node.title = node.dataset.key ? `${t(node.dataset.title)} (${node.dataset.key})` : t(node.dataset.title);
     for (const node of root.querySelectorAll("[data-label]")) {
-        const text = t(node.dataset.label ?? "");
+        const text = t(node.dataset.label);
         node.setAttribute("aria-label", text);
         node.title = node.dataset.key ? `${text} (${node.dataset.key})` : text;
     }
     for (const node of root.querySelectorAll("[data-placeholder]"))
-        node.placeholder = t(node.dataset.placeholder ?? "");
+        node.placeholder = t(node.dataset.placeholder);
 }

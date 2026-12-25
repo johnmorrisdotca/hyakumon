@@ -4,7 +4,7 @@ import { empty as emptyFamilies } from "./data/book-families.js";
 import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
-import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
+import { describe as describeName, lang, localPath, number, numeral, t } from "./i18n/index.js";
 import { mountPageSignIn, siteHeader } from "./header.js";
 import { currentId } from "./names.js";
 import { mountLanguage } from "./picker.js";
@@ -86,7 +86,6 @@ const wide = (floor) => {
     const x = all.map((p) => p[0]), y = all.map((p) => p[1]);
     return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
 };
-const translatedPath = (path) => path + (linkLanguage ? `?lang=${lang()}` : "");
 function buildingAddress(view) {
     const query = new URLSearchParams();
     if (view)
@@ -107,9 +106,7 @@ function buildingAddress(view) {
         if (spin)
             query.set("spin", spin);
     }
-    if (linkLanguage)
-        query.set("lang", lang());
-    return `/building${query.size ? `?${query}` : ""}`;
+    return localPath(`/building${query.size ? `?${query}` : ""}`);
 }
 const roomCode = (r) => {
     if (r.kind === "gallery")
@@ -149,7 +146,7 @@ const hitTarget = (r) => {
 function floorDrawing(floor) {
     return floorSvg(floor, {
         name: roomLabel, code: roomCode, here: hereFloor === floor ? here : null, selected, hit: hitTarget,
-        href: (r) => translatedPath(roomAddress(r)),
+        href: (r) => localPath(roomAddress(r)),
         ariaLabel: t("building.plan", { floor: floor.level }),
         north: t("building.north"), scale: t("building.metres", { n: number(building.grid * 5) }),
     });
@@ -191,7 +188,7 @@ function popup(r, floor) {
     return `<p class="map-pop-code">${code ? `${esc(code)} · ` : ""}${t(works === null ? "building.facility" : "chrome.gallery")}</p>
     <h3>${esc(name)}</h3><p class="map-pop-meta">${esc(meta)}</p>
     ${works ? marksOf(r, MARKS) : ""}${note ? `<p class="map-pop-note">${esc(note)}</p>` : ""}
-    ${r.path ? `<a class="map-pop-open" href="${esc(translatedPath(roomAddress(r)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
+    ${r.path ? `<a class="map-pop-open" href="${esc(localPath(roomAddress(r)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
 }
 function detail() {
     const floor = building.floors[level - 1];
@@ -210,7 +207,7 @@ function detail() {
     </select>
     ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${works === undefined ? esc(t(`building.about.${choice.kind}`)) : `${t("finder.floor", { floor: level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`}</p>
     ${works ? marksOf(choice, 10) : ""}
-    ${choice.path ? `<a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
+    ${choice.path ? `<a class="building-open" href="${esc(localPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
 }
 function modelDrawing() {
     return `<div class="map-pop" hidden></div>
@@ -245,7 +242,7 @@ function render() {
         [before, turning] = [shown, shown.state?.turning];
     const held = document.activeElement === modes;
     modes.setAttribute("label", t("finder.view"));
-    header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(translatedPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
+    header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(localPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
     root.innerHTML = `
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
     <nav class="building-floors${modelView ? " building-model-floors" : ""}" aria-label="${t("building.floors")}">
@@ -768,13 +765,4 @@ modes.addEventListener("kazoku-choicechange", (event) => {
     if (reason === "user")
         setMode(value === "3d");
 });
-const picker = mountLanguage(languageDialog);
-onLang(() => {
-    if (linkLanguage) {
-        const url = new URL(location.href);
-        url.searchParams.set("lang", lang());
-        history.replaceState(null, "", url);
-    }
-    render();
-    picker.refresh();
-});
+mountLanguage(languageDialog);

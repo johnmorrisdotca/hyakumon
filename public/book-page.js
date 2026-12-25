@@ -2,7 +2,7 @@
 import { INKS, PAPERS, SHARE_ICON, book, complexity, createSettings, esc, fillMarks, loadCatalogue, mark, pad, ruby, shareCrest } from "./core.js";
 import { fillKeptDays } from "./calendar.js";
 import { mountPageSignIn, siteHeader } from "./header.js";
-import { lang, linkLanguage, onLang, t, translatePage } from "./i18n/index.js";
+import { localPath, t, translatePage } from "./i18n/index.js";
 import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
 import { mountPoster } from "./poster.js";
@@ -46,7 +46,7 @@ async function share(id) {
         toast.hidden = true;
     }, 2200);
 }
-const wall = (id) => location.assign(`/gallery/${cat.familyOf[id]}/${id}${linkLanguage ? `?lang=${lang()}` : ""}`);
+const wall = (id) => location.assign(localPath(`/gallery/${cat.familyOf[id]}/${id}`));
 const focus = mountFocus(focusLayer, { cat, settings, onShare: share });
 const everyCrest = cat.families.flatMap((f) => f.crests);
 const focusOn = (id) => id && focus.open(everyCrest, everyCrest.indexOf(id), "sun");
@@ -122,8 +122,4 @@ root.addEventListener("keydown", (event) => event.key === "Enter" && event.targe
 book.on(renderBook);
 translatePage(document);
 renderBook();
-onLang(() => {
-    translatePage(document);
-    renderBook();
-});
 document.documentElement.classList.remove("pending");

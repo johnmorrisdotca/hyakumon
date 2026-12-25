@@ -4,13 +4,22 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>百紋 Hyakumon — a gallery of Japanese family crests</title>
-<meta name="description" content="A quiet white gallery where Japanese family crests hang framed and draw themselves when you turn to them. 白い展示室で、家紋が描かれていくようすを楽しめます。" />
-<base href="/" />
+<meta name="description" content="A quiet white gallery where Japanese family crests hang framed and draw themselves when you turn to them." />
 <link rel="canonical" href="https://hyakumon.com/" />
+<link rel="alternate" hreflang="en" href="https://hyakumon.com/" />
+<link rel="alternate" hreflang="ja" href="https://hyakumon.com/ja" />
+<link rel="alternate" hreflang="zh-Hans" href="https://hyakumon.com/zh-Hans" />
+<link rel="alternate" hreflang="zh-Hant" href="https://hyakumon.com/zh-Hant" />
+<link rel="alternate" hreflang="de" href="https://hyakumon.com/de" />
+<link rel="alternate" hreflang="fr" href="https://hyakumon.com/fr" />
+<link rel="alternate" hreflang="es" href="https://hyakumon.com/es" />
+<link rel="alternate" hreflang="ko" href="https://hyakumon.com/ko" />
+<link rel="alternate" hreflang="x-default" href="https://hyakumon.com/" />
 <meta property="og:title" content="百紋 Hyakumon" />
-<meta property="og:description" content="A gallery of Japanese family crests, each drawn before your eyes with compass and ruler. 家紋の展示室。" />
-<meta property="og:image" content="https://hyakumon.com/og.png" />
+<meta property="og:description" content="A gallery of Japanese family crests, each drawn before your eyes with compass and ruler." />
 <meta property="og:url" content="https://hyakumon.com/" />
+<base href="/" />
+<meta property="og:image" content="https://hyakumon.com/og.png" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d3281d'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E7%99%BE%3C/text%3E%3C/svg%3E" />
@@ -26,7 +35,7 @@
 <div id="veil"><span id="walk-label" role="status"></span></div>
 
 <header class="bar" id="bar" hidden>
-  <a class="brand" id="home" href="./" data-title="chrome.toEntrance" title="Back to the entrance"><span lang="ja">百紋</span><span class="visually-hidden" data-t="chrome.toEntrance">Back to the entrance</span></a>
+  <a class="brand" id="home" href="/" data-title="chrome.toEntrance" title="Back to the entrance"><span lang="ja">百紋</span><span class="visually-hidden" data-t="chrome.toEntrance">Back to the entrance</span></a>
   <div class="room" id="room"></div>
   <span class="spacer"></span>
   <a class="tool" id="open-book" href="/book"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></svg><span class="lbl" data-t="chrome.myBook">My book</span><i id="book-n"></i></a>
@@ -112,9 +121,12 @@
 <dialog id="signin"></dialog>
 <dialog id="langs"></dialog>
 <script type="module">
-  if (/^\/building\/?$/.test(location.pathname)) import("./building-page.js");
-  else if (/^\/book\/?$/.test(location.pathname)) import("./book-page.js");
-  else import("./main.js");
+  import("./i18n/languages.js").then(({ splitPath }) => {
+    const { path } = splitPath(location.pathname);
+    if (/^\/building\/?$/.test(path)) import("./building-page.js");
+    else if (/^\/book\/?$/.test(path)) import("./book-page.js");
+    else import("./main.js");
+  });
 </script>
 </body>
 </html>

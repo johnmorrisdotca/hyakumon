@@ -4,7 +4,7 @@ const SUN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/koyomi-calendars@0.5.
 let design;
 const load = () => (design ??= import(/* @vite-ignore */ SUN).then((module) => module.calendarIcon).catch(() => null));
 /** The language as Intl knows it. */
-export const locale = () => (lang() === "pseudo" ? "en" : lang());
+export const locale = () => lang();
 /** A date written out in the visitor's language. */
 export const longDate = (date) => new Intl.DateTimeFormat(locale(), { dateStyle: "full" }).format(date);
 /** The page for one day as an SVG string, or "" when the package could not be fetched. The Japanese page adds the six-day cycle, the old calendar date and any holiday. */
