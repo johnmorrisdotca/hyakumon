@@ -20,6 +20,9 @@
   "asanova": {
     "summary": "Un caractère de titrage à une seule casse, en lettres latines, hiragana et katakana, en normal et en gras."
   },
+  "dotastra": {
+    "summary": "Un alphabet fait de barres et de points ronds, de A à Z et de 0 à 9, en deux familles de neuf graisses chacune."
+  },
   "kamon-font": {
     "gloss": "police d’emblèmes familiaux",
     "summary": "Les emblèmes familiaux japonais en police de caractères, à installer sur un ordinateur ou à charger par petites parties dans une page Web."

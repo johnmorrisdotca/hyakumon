@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "글꼴",
     "works.michroma-jp.summary": "선박 이름, 행성 표기, 항공편 번호에 쓸 수 있는 가로로 넓은 로마자·가나 디스플레이 서체입니다.",
     "works.asanova.summary": "대문자와 소문자를 구분하지 않는 디스플레이 서체로, 로마자, 히라가나, 가타카나를 보통과 굵게 두 가지로 제공합니다.",
+    "works.dotastra.summary": "막대와 둥근 점으로 이루어진 알파벳 서체입니다. A부터 Z까지, 0부터 9까지를 두 가지 서체로 제공하며, 굵기는 각각 아홉 가지입니다.",
     "works.kamon-font.gloss": "가문 글꼴",
     "works.kamon-font.summary": "일본의 가문(家紋)을 글꼴로 만들었습니다. 컴퓨터에 설치하거나 웹 페이지에서 작은 단위로 나누어 불러올 수 있습니다.",
     "works.moji-editor.gloss": "글자",

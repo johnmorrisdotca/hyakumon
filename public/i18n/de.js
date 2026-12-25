@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "Schriften",
     "works.michroma-jp.summary": "Eine breite Auszeichnungsschrift in lateinischen Buchstaben und Kana für Schiffsnamen, Planetenbeschriftungen und Flugnummern.",
     "works.asanova.summary": "Eine Auszeichnungsschrift ohne Groß- und Kleinschreibung für lateinische Buchstaben, Hiragana und Katakana, normal und fett.",
+    "works.dotastra.summary": "Ein Alphabet aus Balken und runden Punkten, A bis Z und 0 bis 9, in zwei Schriftfamilien mit je neun Strichstärken.",
     "works.kamon-font.gloss": "Wappenschrift",
     "works.kamon-font.summary": "Japanische Familienwappen als Schrift: auf dem Computer installiert oder in kleinen Teilen in eine Webseite geladen.",
     "works.moji-editor.gloss": "Schriftzeichen",

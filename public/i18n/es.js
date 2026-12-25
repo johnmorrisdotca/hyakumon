@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "Tipografías",
     "works.michroma-jp.summary": "Una tipografía ancha de titulares, con letras latinas y kana, para nombres de naves, rótulos de planetas y números de vuelo.",
     "works.asanova.summary": "Una tipografía de titulares de una sola caja, con letras latinas, hiragana y katakana, en normal y negrita.",
+    "works.dotastra.summary": "Un alfabeto de barras y puntos redondos, de la A a la Z y del 0 al 9, en dos familias tipográficas con nueve grosores cada una.",
     "works.kamon-font.gloss": "tipografía de emblemas familiares",
     "works.kamon-font.summary": "Los emblemas familiares japoneses como tipografía: se instala en un ordenador o se carga por partes en una página web.",
     "works.moji-editor.gloss": "letras, caracteres",

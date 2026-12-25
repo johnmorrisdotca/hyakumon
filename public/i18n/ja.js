@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "フォント",
     "works.michroma-jp.summary": "船名、惑星名、便名に使える横長の欧文・かな書体です。",
     "works.asanova.summary": "大文字と小文字の区別がない見出し用の書体です。欧文、ひらがな、カタカナがあり、太さは標準と太字の二種類です。",
+    "works.dotastra.summary": "棒と丸い点でできたアルファベットの書体です。A から Z と 0 から 9 が二つの書体に入っていて、太さはそれぞれ九種類です。",
     "works.kamon-font.gloss": "家紋のフォント",
     "works.kamon-font.summary": "家紋を文字として打てるフォントです。パソコンに入れても、小分けにしてウェブページで読み込んでも使えます。",
     "works.moji-editor.gloss": "文字のこと",

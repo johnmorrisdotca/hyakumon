@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "字体",
     "works.michroma-jp.summary": "一款扁宽的拉丁字母与假名展示字体，适合船名、行星标注和航班号。",
     "works.asanova.summary": "一款不分大小写的展示字体，包含拉丁字母、平假名和片假名，有常规和粗体两种字重。",
+    "works.dotastra.summary": "一套由直条和圆点组成的字母字体，包含 A 到 Z 和 0 到 9，分为两个字体系列，各有九种字重。",
     "works.kamon-font.gloss": "家纹字体",
     "works.kamon-font.summary": "把日本家纹做成字体，可以安装到电脑上，也可以分成小块在网页中加载。",
     "works.moji-editor.gloss": "文字",

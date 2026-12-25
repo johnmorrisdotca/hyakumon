@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "Polices de caractères",
     "works.michroma-jp.summary": "Un caractère de titrage large, en lettres latines et en kana, pour les noms de vaisseaux, les légendes de planètes et les numéros de vol.",
     "works.asanova.summary": "Un caractère de titrage à une seule casse, en lettres latines, hiragana et katakana, en normal et en gras.",
+    "works.dotastra.summary": "Un alphabet fait de barres et de points ronds, de A à Z et de 0 à 9, en deux familles de neuf graisses chacune.",
     "works.kamon-font.gloss": "police d’emblèmes familiaux",
     "works.kamon-font.summary": "Les emblèmes familiaux japonais en police de caractères, à installer sur un ordinateur ou à charger par petites parties dans une page Web.",
     "works.moji-editor.gloss": "caractères, lettres",

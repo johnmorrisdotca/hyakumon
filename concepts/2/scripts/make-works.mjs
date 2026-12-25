@@ -37,13 +37,14 @@ const GROUPS = [
   ["sports", { "taisen-brackets": ["対戦", "a match", "たいせん"], "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "dougu-sports": ["道具", "gear", "どうぐ"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "meigen-sports": ["名言", "famous words", "めいげん"] }],
   ["pictures", { "koyomi-calendars": ["暦", "calendar", "こよみ"], "hako-devices": ["箱", "box", "はこ"], "fuda-cards": ["札", "cards", "ふだ"], "kazoku-ui": ["家族", "family", "かぞく"] }],
   ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null, ludishtein: null }],
-  ["fonts", { "michroma-jp": null, asanova: null, "kamon-font": null, "moji-editor": null }],
+  ["fonts", { "michroma-jp": null, asanova: null, dotastra: null, "kamon-font": null, "moji-editor": null }],
 ];
 const EXHIBITS = {
   nanori: { word: { ja: "名乗り", reading: "なのり" }, localized: true },
   "rest-in-pieces": { word: { ja: "レスト・イン・ピーシーズ" }, localized: true },
   "michroma-jp": { word: null, localized: true },
   asanova: { word: null, localized: true },
+  dotastra: { word: null, localized: true },
   "kamon-font": { word: { ja: "家紋フォント", reading: "かもんフォント" }, localized: true },
   "moji-editor": { word: { ja: "文字", reading: "もじ" }, localized: true },
 };
@@ -67,8 +68,8 @@ const DESCRIPTIONS = {
   ludishtein: "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
-const NON_NPM = new Set(["itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const NON_NPM = new Set(["dotastra", "itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 
 const placed = new Set();

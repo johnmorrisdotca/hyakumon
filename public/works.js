@@ -762,6 +762,17 @@ const works = [
                 "github": "https://github.com/johnmorrisdotca/asanova"
             },
             {
+                "name": "dotastra",
+                "title": "Dotastra",
+                "word": null,
+                "localized": true,
+                "demo": "https://johnmorrisdotca.github.io/dotastra/",
+                "site": "",
+                "npm": "",
+                "github": "https://github.com/johnmorrisdotca/dotastra",
+                "nonNpm": true
+            },
+            {
                 "name": "kamon-font",
                 "title": "Kamon Font",
                 "word": {

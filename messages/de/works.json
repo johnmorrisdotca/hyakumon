@@ -20,6 +20,9 @@
   "asanova": {
     "summary": "Eine Auszeichnungsschrift ohne Groß- und Kleinschreibung für lateinische Buchstaben, Hiragana und Katakana, normal und fett."
   },
+  "dotastra": {
+    "summary": "Ein Alphabet aus Balken und runden Punkten, A bis Z und 0 bis 9, in zwei Schriftfamilien mit je neun Strichstärken."
+  },
   "kamon-font": {
     "gloss": "Wappenschrift",
     "summary": "Japanische Familienwappen als Schrift: auf dem Computer installiert oder in kleinen Teilen in eine Webseite geladen."

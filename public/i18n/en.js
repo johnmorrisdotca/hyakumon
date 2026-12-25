@@ -363,6 +363,7 @@ export default {
     "works.group.fonts": "Fonts",
     "works.michroma-jp.summary": "A wide display face for ship names, planetary labels and flight numbers in Latin and kana.",
     "works.asanova.summary": "A single-case display typeface for Latin letters, hiragana and katakana, in Regular and Bold.",
+    "works.dotastra.summary": "An alphabet of bars and round dots, A to Z and 0 to 9, in two font families with nine weights each.",
     "works.kamon-font.gloss": "family crest font",
     "works.kamon-font.summary": "Japanese family crests as a font: install it on a computer, or load it on a web page in small parts.",
     "works.moji-editor.gloss": "letters",
