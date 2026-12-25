@@ -9,40 +9,45 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-test("reads link, saved and browser languages in order and remembers an explicit choice", async () => {
+test("takes the language from the address alone and remembers only an explicit choice", async () => {
   localStorage.setItem("hyakumon.prefs", JSON.stringify({ v: 1, lang: "de" }));
-  history.replaceState(null, "", "/directory?lang=zh-TW");
-  const { lang, onLang, setLang, startingLanguage, t } = await import("../../src/concepts/2/i18n/index.ts");
+  history.replaceState(null, "", "/zh-Hant/directory");
+  const { chosen, lang, localPath, remember, t } = await import("../../src/concepts/2/i18n/index.ts");
   expect(lang()).toBe("zh-Hant");
   expect(document.documentElement.lang).toBe("zh-Hant");
-  expect(startingLanguage()).toEqual({ code: "zh-Hant", fromLink: true });
-  expect(JSON.parse(localStorage.getItem("hyakumon.prefs")).lang).toBe("de");
-
-  history.replaceState(null, "", "/directory?lang=unknown");
-  expect(startingLanguage()).toEqual({ code: "de", fromLink: false });
-  const listener = vi.fn();
-  const unsubscribe = onLang(listener);
-  await setLang("ja-JP", { remember: true });
-  expect(listener).toHaveBeenCalledWith("ja");
-  expect(t("chrome.directory")).toBe("館内案内");
+  expect([localPath("/"), localPath("/book"), localPath("/?sheet=a"), localPath("/search?q=a")]).toEqual(["/zh-Hant", "/zh-Hant/book", "/zh-Hant?sheet=a", "/zh-Hant/search?q=a"]);
+  expect(t("chrome.directory")).not.toBe("Directory");
+  expect(chosen()).toBe(true);
+  remember("ja");
+  expect(lang()).toBe("zh-Hant");
   expect(JSON.parse(localStorage.getItem("hyakumon.prefs")).lang).toBe("ja");
-  unsubscribe();
-  await setLang("unsupported");
-  expect(lang()).toBe("en");
-  expect(listener).toHaveBeenCalledTimes(1);
 });
 
-test("falls back to the browser language and formats counts and placeholders for that language", async () => {
-  const { lang, numeral, ordinal, setLang, startingLanguage, t } = await import("../../src/concepts/2/i18n/index.ts");
-  expect(startingLanguage()).toEqual({ code: "ja", fromLink: false });
-  expect(lang()).toBe("ja");
+test("an English address is English whatever the browser asks for, and formats counts and placeholders", async () => {
+  const { chosen, lang, numeral, ordinal, t } = await import("../../src/concepts/2/i18n/index.ts");
+  expect(chosen()).toBe(false);
+  expect(lang()).toBe("en");
+  expect([1, 2, 3, 11, 12, 13, 21].map(ordinal)).toEqual(["1st", "2nd", "3rd", "11th", "12th", "13th", "21st"]);
+  expect(numeral(3)).toBe("3");
+  expect(t("finder.found", { n: 3 })).toBe("Crests found: 3");
+  expect(t("finder.found")).toBe("Crests found: {n}");
+});
+
+test("counts in Japanese at a Japanese address", async () => {
+  history.replaceState(null, "", "/ja");
+  const { numeral, ordinal } = await import("../../src/concepts/2/i18n/index.ts");
   expect(numeral(3)).toBe("三");
   expect(numeral(11)).toBe("11");
   expect(ordinal(1)).toBe("1");
-  await setLang("en");
-  expect([1, 2, 3, 11, 12, 13, 21].map(ordinal)).toEqual(["1st", "2nd", "3rd", "11th", "12th", "13th", "21st"]);
-  expect(t("finder.found", { n: 3 })).toBe("Crests found: 3");
-  expect(t("finder.found")).toBe("Crests found: {n}");
+});
+
+test("splits an address into its language and the rest, and knows no other code", async () => {
+  const { pathIn, splitPath } = await import("../../src/concepts/2/i18n/languages.ts");
+  expect(splitPath("/ja")).toEqual({ code: "ja", path: "/" });
+  expect(splitPath("/zh-Hans/mon/1/x")).toEqual({ code: "zh-Hans", path: "/mon/1/x" });
+  for (const path of ["/", "/en/book", "/JA/book", "/xx", "/japan", "/gallery/ko"]) expect(splitPath(path)).toEqual({ code: "en", path });
+  expect(pathIn("en", "/book")).toBe("/book");
+  expect(pathIn("de", "/")).toBe("/de");
 });
 
 test("matches kana and folded Latin text before the romaji reader loads", async () => {

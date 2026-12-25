@@ -24,13 +24,13 @@ for (const [size, options] of sizes) {
       // every label of the rooms that hold the longest names, in four languages, at its widest: nothing runs out of the label's box
       for (const lang of ["en", "ja", "de", "ko"]) {
         for (const path of ["gallery/hanabishi/itowa-ni-mitsumori-kikko-ni-hanabishi", "gallery/karahana", "gallery/yama-no-ji", "tower/10", "samurai/1", "golden/1"]) {
-          await page.goto(`${origin}/${path}?lang=${lang}`);
+          await page.goto(`${origin}${lang === "en" ? "" : `/${lang}`}/${path}`);
           await page.locator(".label").first().waitFor({ state: "attached" });
           const wide = await page.evaluate(() => [...document.querySelectorAll(".label")].map((n) => { n.classList.add("near"); return [n.scrollWidth - n.clientWidth, n.textContent.slice(0, 12)]; }).filter(([over]) => over > 0));
           assert.deepEqual(wide, [], `${size} ${lang} ${path}: a label is wider than its box`);
         }
       }
-      await page.goto(`${origin}/gallery/takanoha/sanmai-chigai-takanoha?lang=en`);
+      await page.goto(`${origin}/gallery/takanoha/sanmai-chigai-takanoha`);
       await page.locator(".work.is-faced").waitFor();
       const first = await rects(page);
       assert(first.work.length === 1, `${size}: a work is faced`);

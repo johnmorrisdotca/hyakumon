@@ -1,12 +1,12 @@
 // The site's words. Every phrase has a key; each language is a file of the same keys (en.js, ja.js, ...).
-// `t(key, vars)` says a phrase in the language now chosen, filling its {placeholders}; a phrase a language lacks is said in English.
+// `t(key, vars)` says a phrase in the language of the page's address, filling its {placeholders}. A visit loads that one language's words.
 import { isRecord, prefs } from "../store.js";
-import { DEFAULT, LANGUAGES } from "./languages.js";
+import { DEFAULT, LANGUAGES, pathIn, splitPath } from "./languages.js";
 
 import type { LanguageCode } from "./languages.js";
 import type { Name } from "../catalogue-data.js";
 
-export { DEFAULT, LANGUAGES };
+export { DEFAULT, LANGUAGES, pathIn, splitPath };
 interface Language {
   code: LanguageCode;
   flag?: string;
@@ -17,6 +17,7 @@ interface Language {
   dir: "ltr" | "rtl";
   enabled: boolean;
   crests: boolean;
+  offer: string;
 }
 const known = (code: string | null): Language | null => LANGUAGES.find((l) => l.code === code) ?? null;
 
@@ -34,14 +35,14 @@ const usable = (code: LanguageCode | null) => (code && known(code)?.enabled ? co
 export type MessageKey = keyof typeof import("./en.js").default;
 const dictionaries: Partial<Record<LanguageCode, Record<string, string>>> = {};
 const tables: Partial<Record<LanguageCode, Record<string, unknown>>> = {};
-let current: LanguageCode = DEFAULT;
-const listeners = new Set<(code: LanguageCode) => void>();
+const current: LanguageCode = splitPath(location.pathname).code;
 
 type Variables = Record<string, string | number>;
 const fill = (text: string, vars?: Variables) => (vars ? text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole)) : text);
 export const t = (key: MessageKey, vars?: Variables) => fill(dictionaries[current]?.[key] ?? key, vars);
 export const lang = () => current;
-export const onLang = (fn: (code: LanguageCode) => void) => (listeners.add(fn), () => listeners.delete(fn));
+/** An address inside the site, in the language of this page. Files (pictures, data, styles, scripts) have one address and do not go through here. */
+export const localPath = (path: string) => pathIn(current, path);
 export const languages = (): Language[] => LANGUAGES.filter((l) => l.enabled);
 export const shortName = () => known(current)?.short ?? current.toUpperCase();
 
@@ -78,41 +79,13 @@ const load = async (code: LanguageCode) => {
   }
 };
 
-const applyToPage = () => {
-  const root = document.documentElement;
-  root.lang = current;
-  root.dir = known(current)?.dir ?? "ltr";
-};
+/** The visitor's choice. It changes no page by itself: every address has its own language. */
+export const remember = (code: LanguageCode) => prefs.set("lang", code);
+export const chosen = () => typeof prefs.get("lang") === "string";
 
-/** Switches the language at once. `remember` keeps it as the visitor's choice; a language asked for by a link is not remembered. */
-export async function setLang(code: unknown, { remember = false } = {}) {
-  const next = usable(codeOf(code)) ?? DEFAULT;
-  await load(next);
-  if (remember) prefs.set("lang", next);
-  if (next === current) return;
-  current = next;
-  applyToPage();
-  for (const fn of listeners) fn(current);
-}
-
-/** The language a visit starts in: a link's ?lang=, else the saved choice, else the first enabled language the browser asks for, else English. */
-export function startingLanguage(): { code: LanguageCode; fromLink: boolean } {
-  const asked = usable(codeOf(new URLSearchParams(location.search).get("lang")));
-  if (asked) return { code: asked, fromLink: true };
-  const stored = prefs.get("lang");
-  const saved = typeof stored === "string" ? usable(known(stored)?.code ?? null) : null;
-  if (saved) return { code: saved, fromLink: false };
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const code = usable(codeOf(tag));
-    if (code) return { code, fromLink: false };
-  }
-  return { code: DEFAULT, fromLink: false };
-}
-const start = startingLanguage();
-export const linkLanguage = new URLSearchParams(location.search).has("lang");
-await load(start.code);
-current = start.code;
-applyToPage();
+await load(current);
+document.documentElement.lang = current;
+document.documentElement.dir = known(current)?.dir ?? "ltr";
 
 /** Writes the current language into the page's own words: [data-t] is a text, [data-aria] a name for assistive technology, [data-title] a tooltip, [data-label] both
     (with [data-key] a shortcut after it), [data-placeholder] a field's hint. */

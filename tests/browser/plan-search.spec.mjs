@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "./fixtures.mjs";
 
 test("a legend button lights its kind on the plan, and pressing it again clears it", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/building?lang=en`);
+  await page.goto(`${origin}/building`);
   const stairs = page.locator('[data-legend="core"]');
   await stairs.click();
   assert.equal(await stairs.getAttribute("aria-pressed"), "true");
@@ -14,7 +14,7 @@ test("a legend button lights its kind on the plan, and pressing it again clears 
 });
 
 test("the plan's search goes to a gallery by number, family or crest", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/building?lang=en`);
+  await page.goto(`${origin}/building`);
   const field = page.locator(".building-search input");
   for (const [query, name, floor] of [["15", /015/, "2F"], ["kiri", /016/, "2F"], ["桔梗", /014/, "1F"], ["gosan-no-kiri", /016/, "2F"], ["016-01", /016/, "2F"]]) {
     await field.fill(query);

@@ -830,3 +830,13 @@ html.today-document, .today-document body { height: auto; min-height: 100%; over
 .header-back { font-weight: 700; color: inherit; text-underline-offset: 3px; }
 a.tool { color: inherit; text-decoration: none; }
 a.tool:hover, .tool[aria-current] { background: #141414; color: #fbfaf7; }
+
+/* the one line that offers the page in the browser's language: it takes its own strip at the top, and what was at the top moves down */
+.offer { position: fixed; z-index: 43; top: 0; left: 0; right: 0; box-sizing: border-box; height: var(--offer); margin: 0; padding-top: env(safe-area-inset-top); display: flex; align-items: center; justify-content: center; background: #141414; color: #fbfaf7; font-size: 12.5px; white-space: nowrap; }
+.offer a { color: inherit; padding: 4px 12px; }
+html.has-offer { --offer: calc(28px + env(safe-area-inset-top)); }
+.has-offer :is(#splash, .xposter, .grid, .bar) { top: var(--offer); }
+.has-offer :is(.corner, .toast, .settings) { margin-top: var(--offer); }
+.has-offer:is(.has-book, .has-building, .today-document) body { padding-top: var(--offer); }
+html:is(.card, .sheet) .offer { display: none; }
+html:is(.card, .sheet) :is(#splash, .xposter) { top: 0; }

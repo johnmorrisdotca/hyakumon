@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { expect, test } from "./fixtures.mjs";
 
 test("the language box opens with its flags drawn at their own size", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/directory?lang=en`);
+  await page.goto(`${origin}/directory`);
   await page.locator("#finder[open]").waitFor();
   await page.locator(".finder-close").click();
   const sizes = () => page.locator("#langs hata-flag").evaluateAll((flags) => flags.map((flag) => [flag.offsetWidth, flag.offsetHeight, Boolean(flag.querySelector("img"))]));
@@ -12,14 +12,14 @@ test("the language box opens with its flags drawn at their own size", async ({ p
 });
 
 test("the browser is told not to offer past entries in the search field", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/directory?lang=en`);
+  await page.goto(`${origin}/directory`);
   assert.equal(await page.locator(".finder-search").getAttribute("autocomplete"), "off");
 });
 
 test("the directory's top bar is one height", async ({ page, baseURL: origin }) => {
   for (const [width, rows] of [[1440, 1], [390, 3]]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${origin}/directory?lang=en`);
+    await page.goto(`${origin}/directory`);
     await page.locator("#finder[open] .board").waitFor();
     const boxes = await page.locator("#finder").locator(".finder-head h2, .finder-search, .finder-form .btn, .views, .finder-links a, .finder-close").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()).map(({ top, height }) => [Math.round(top), Math.round(height)]));
     assert.deepEqual([...new Set(boxes.map(([, height]) => height))], [40], `${width} wide`);
@@ -30,7 +30,7 @@ test("the directory's top bar is one height", async ({ page, baseURL: origin }) 
 test("the sign board has three columns when wide, then two, then one, and keys still reach a room", async ({ page, baseURL: origin }) => {
   for (const [width, columns] of [[1440, 3], [800, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${origin}/directory?lang=en`);
+    await page.goto(`${origin}/directory`);
     await page.locator("#finder[open] .board").waitFor();
     const lefts = await page.locator(".wing:first-child .row.tag").evaluateAll((rows) => new Set(rows.map((row) => Math.round(row.getBoundingClientRect().left))).size);
     assert.equal(lefts, columns, `${width} wide`);
@@ -48,7 +48,7 @@ test("the sign board, the search results and a wing's list have the same number 
   const columns = (rows) => page.locator(rows).evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().left))).size);
   for (const [width, expected] of [[1900, 3], [1440, 3], [900, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${origin}/directory?lang=en`);
+    await page.goto(`${origin}/directory`);
     await page.locator('#finder[open] [data-view="sign"]').click();
     await expect.poll(() => columns(".wing:first-child .row"), `sign board, ${width} wide`).toBe(expected);
     await page.locator(".finder-search").fill("mitsu");
@@ -60,7 +60,7 @@ test("the sign board, the search results and a wing's list have the same number 
 });
 
 test("search also finds a crest by its gallery, its wing and what the package knows about it", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/directory?lang=en`);
+  await page.goto(`${origin}/directory`);
   await page.locator("#finder[open] .row").first().waitFor();
   for (const [query, at] of [["葵", /hollyhock/i], ["植物紋", /hollyhock/i], ["tree", /./]]) {
     await page.locator(".finder-search").fill(query);
@@ -71,7 +71,7 @@ test("search also finds a crest by its gallery, its wing and what the package kn
 });
 
 test("the way back to another language can be read from any language", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=zh-TW`);
+  await page.goto(`${origin}/zh-Hant/gallery/aoi/mitsuba-aoi`);
   const button = page.locator("#bar [data-lang-button]");
   await button.waitFor();
   assert.equal(await button.locator("span").textContent(), "ZH-TW");
@@ -89,7 +89,7 @@ test("the way back to another language can be read from any language", async ({ 
 test("the search hint fits its field on a phone in every language", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const lang of ["en", "ja", "zh-Hans", "zh-Hant", "de", "fr", "es", "ko"]) {
-    await page.goto(`/directory?lang=${lang}`);
+    await page.goto(`${lang === "en" ? "" : `/${lang}`}/directory`);
     const field = page.locator(".finder-search");
     await expect(field).toBeVisible();
     const spare = await field.evaluate((input) => {

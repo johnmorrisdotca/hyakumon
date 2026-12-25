@@ -4,7 +4,8 @@
 import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption, withoutGuides } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/animate.js";
 import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/load.js";
 import catalogue from "./catalogue.js";
-import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t, type MessageKey } from "./i18n/index.js";
+import { describe as describeName, lang, languages, localPath, number, ordinal, t, type MessageKey } from "./i18n/index.js";
+import { splitPath } from "./i18n/languages.js";
 import { isRecord, prefs, readStored } from "./store.js";
 import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/animate.js";
 import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
@@ -83,20 +84,18 @@ export type Catalogue = ReturnType<typeof loadCatalogue>;
 // ---------- the address bar ----------
 // The page keeps one address of its own (a room, a work in it, a view such as /book, or / for the entrance). A view that shows one
 // crest, such as the poster or focus mode, lays that crest's link over it, and when it leaves the page's own address is back.
-// A link that carried ?lang= keeps it in the address, so what is shared carries the language too.
+// The paths here carry no language: it is put on as they are written to the address bar.
 
-export const crestUrl = (id: string) => `${ORIGIN}${crestPath(id)}${lang() === "en" ? "" : `?lang=${lang()}`}`;
-let page = location.pathname;
-let linked = linkLanguage;
+export const crestUrl = (id: string) => `${ORIGIN}${localPath(crestPath(id))}`;
+let page = splitPath(location.pathname).path;
 type AddressCover = { id: string };
 const covers: AddressCover[] = [];
-const addressOf = (path: string) => path + (linked ? `${path.includes("?") ? "&" : "?"}lang=${lang()}` : "");
 const apply = (push = false) => {
   const held = covers.at(-1);
   const path = held ? crestPath(held.id) : page;
-  if (path == null || addressOf(path) === location.pathname + location.search) return;
+  if (path == null || localPath(path) === location.pathname + location.search) return;
   try {
-    history[push ? "pushState" : "replaceState"](null, "", addressOf(path));
+    history[push ? "pushState" : "replaceState"](null, "", localPath(path));
   } catch {
     /* a sandboxed frame may refuse: the address is only a convenience */
   }
@@ -107,9 +106,7 @@ export const setPage = (path: string, push = false) => {
   apply(push);
 };
 /** Takes the address the browser already shows (Back, Forward) as the page's own, without writing it. */
-export const syncPage = () => (page = location.pathname);
-export const dropLink = () => (linked = false);
-onLang(() => linked && apply());
+export const syncPage = () => (page = splitPath(location.pathname).path);
 /** A view that shows one crest takes the address. Give the result back to `uncover` when the view closes, and to `recover` when it shows another crest. */
 export const cover = (id: string) => {
   const held = { id };
@@ -263,12 +260,6 @@ export const likes = {
   },
 };
 
-const relabelers = new Map<() => void, HTMLElement>();
-onLang(() => {
-  for (const [fn, owner] of relabelers) owner.isConnected ? fn() : relabelers.delete(fn);
-});
-const watchLabel = (button: HTMLElement, sync: () => void) => relabelers.set(sync, button);
-
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.6 3 12.4 3 8.9 3 6.3 5 4.5 7.3 4.5c1.9 0 3.6 1.1 4.7 3 1.1-1.9 2.8-3 4.7-3C19 4.5 21 6.3 21 8.9c0 3.5-2.5 6.7-9 11.6z"/></svg>`;
 
 /** A quiet heart. Beside it, the count, only when a real one is known. */
@@ -288,7 +279,6 @@ export function likeButton(id: string) {
     likes.toggle(id);
   });
   likes.on((changed) => (changed === id || changed === null) && button.isConnected && sync());
-  watchLabel(button, sync);
   sync();
   return button;
 }
@@ -343,7 +333,6 @@ export function keepButton(id: string) {
     book.toggle(id);
   });
   book.on((changed) => changed === id && button.isConnected && sync());
-  watchLabel(button, sync);
   sync();
   return button;
 }
@@ -682,7 +671,6 @@ export function mountSettings(button: HTMLElement, panel: HTMLElement, settings:
   });
   document.addEventListener("pointerdown", (event) => !panel.hidden && event.target instanceof Node && !panel.contains(event.target) && !button.contains(event.target) && toggle(false));
   document.addEventListener("keydown", (event) => event.key === "Escape" && toggle(false));
-  onLang(build);
   toggle(false);
   build();
 }
@@ -696,7 +684,6 @@ export function mountSignIn(button: HTMLElement, dialog: HTMLDialogElement) {
     <p>${t("signin.soon")}</p>
     <p>${t("signin.local")}</p>
     <button class="btn">${t("chrome.close")}</button></form>`);
-  onLang(build);
   build();
   button.addEventListener("click", () => dialog.showModal());
   dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
@@ -721,7 +708,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
   dialog.innerHTML = `<div class="finder">
     <header class="finder-head">
       <h2><b></b></h2>
-      <form class="finder-form" role="search" action="/search">
+      <form class="finder-form" role="search" action="${localPath("/search")}">
         <input type="search" class="finder-search" name="q" autocomplete="off" />
         <button type="submit" class="btn"></button>
       </form>
@@ -729,8 +716,8 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
         <button type="button" data-view="sign"></button><button type="button" data-view="list"></button>
       </div>
       <div class="finder-links">
-        <a class="finder-plan" href="/building"></a>
-        <a class="finder-today" href="/today"></a>
+        <a class="finder-plan" href="${localPath("/building")}"></a>
+        <a class="finder-today" href="${localPath("/today")}"></a>
       </div>
       <button type="button" class="finder-close">×</button>
     </header>
@@ -757,7 +744,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
     dialog.querySelector<HTMLAnchorElement>(".finder-plan")!.textContent = t("building.title");
     const today = dialog.querySelector<HTMLAnchorElement>(".finder-today")!;
     today.textContent = t("today.page");
-    today.href = addressOf("/today");
+    today.href = localPath("/today");
     const close = dialog.querySelector<HTMLButtonElement>(".finder-close")!;
     close.setAttribute("aria-label", t("chrome.close"));
     close.title = t("chrome.close");
@@ -789,7 +776,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
     `</div></section>`;
   const render = () => {
     for (const b of dialog.querySelectorAll<HTMLButtonElement>("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view && !query));
-    dialog.querySelector<HTMLAnchorElement>(".finder-plan")!.href = planLink?.() ?? "/building";
+    dialog.querySelector<HTMLAnchorElement>(".finder-plan")!.href = planLink?.() ?? localPath("/building");
     const listing = view === "list" && !query;
     const wings = halls();
     chips.hidden = !listing;
@@ -869,10 +856,6 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
   dialog.querySelector<HTMLButtonElement>(".finder-close")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
   words();
-  onLang(() => {
-    words();
-    if (dialog.open) render();
-  });
   return {
     /** `at` is the `go` of the room the visitor stands in; `chapterId` the wing to show in the list. */
     open(at?: string | null, chapterId?: string | null, text = "") {

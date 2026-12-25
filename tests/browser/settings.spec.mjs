@@ -7,7 +7,7 @@ const keep = (page, settings) => page.addInitScript((value) => localStorage.setI
 
 test("with guide lines hidden only the steps that draw are played and counted, and there is no construction button", async ({ page, baseURL: origin }) => {
   await keep(page, { guides: false, captions: "en", finish: "construction" });
-  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=en`);
+  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi`);
   const caption = page.locator("#caption .cap-en");
   await caption.waitFor();
   assert.doesNotMatch(await caption.textContent(), /guide lines/i);
@@ -24,13 +24,13 @@ test("with guide lines hidden only the steps that draw are played and counted, a
 
 test("with guide lines hidden no centre dot or compass arm is drawn", async ({ page, baseURL: origin }) => {
   await keep(page, { guides: false, pen: true });
-  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=en`);
+  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi`);
   await page.locator(".work.is-faced svg style").waitFor({ state: "attached" });
   assert.equal(await page.locator(".work.is-faced svg circle").count(), 0);
 });
 
 test("reset puts every setting back, and is off when there is nothing to put back", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi?lang=en`);
+  await page.goto(`${origin}/gallery/aoi/mitsuba-aoi`);
   await page.locator("#open-settings").click();
   const reset = page.locator("#settings .set-reset");
   assert.equal(await reset.isDisabled(), true);

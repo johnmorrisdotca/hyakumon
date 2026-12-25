@@ -6,7 +6,7 @@ import { empty } from "../../src/concepts/2/data/book-families.ts";
 const crests = Object.values(catalogue.crests);
 
 async function checkPlan(page) {
-  await page.goto("/building?lang=en");
+  await page.goto("/building");
   await page.locator(".building-plan").waitFor();
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
   assert.equal(await page.locator(".building-floors button").count(), 10);
@@ -68,18 +68,18 @@ test.describe("desktop", () => {
     await page.locator(".map-pop").waitFor({ state: "visible" });
     assert((await page.locator(".map-pop .map-marks > *").count()) > 0, "A tower popup shows crest thumbnails");
     await page.keyboard.press("Escape");
-    await page.goto(`${origin}/gallery/kiri/gosan-no-kiri?lang=en`);
+    await page.goto(`${origin}/gallery/kiri/gosan-no-kiri`);
     await page.locator("#room-plan").waitFor();
     await page.locator("#room-plan").click();
     await page.locator(".map-here").waitFor();
     assert.equal(await page.locator(".building-plan > :last-child").getAttribute("class"), "map-here", "The marker is the last drawn layer");
-    assert.equal(await page.getByRole("link", { name: "Back to the gallery" }).getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=en");
+    assert.equal(await page.getByRole("link", { name: "Back to the gallery" }).getAttribute("href"), "/gallery/kiri/gosan-no-kiri");
     await page.getByRole("link", { name: "Back to the gallery" }).click();
     await page.locator("#room-plan").waitFor();
     await page.locator("#open-finder").click();
     await page.locator("#finder").getByRole("link", { name: "Museum plan" }).click();
     await page.locator(".map-here").waitFor();
-    await page.goto(`${origin}/tower/9?lang=en`);
+    await page.goto(`${origin}/tower/9`);
     await page.locator("#room-plan").waitFor();
     await page.keyboard.press("PageUp");
     await page.waitForURL(/\/tower\/10(?:\/|\?|$)/);
@@ -92,7 +92,7 @@ test.describe("phone", () => {
   test("the plan and its localized labels fit on a phone", async ({ page, baseURL: origin }) => {
     await checkPlan(page);
     for (const [lang, title] of [["ja", "館内図"], ["fr", "Plan du musée"], ["zh-Hans", "馆内导览图"]]) {
-      await page.goto(`${origin}/building?lang=${lang}`);
+      await page.goto(`${origin}/${lang}/building`);
       await page.locator(".building-plan").waitFor();
       await page.waitForFunction(() => getComputedStyle(document.querySelector(".building-header")).display === "flex");
       assert.equal(await page.locator(".building-title h1").textContent(), title);

@@ -1,10 +1,11 @@
 // A small static server that answers like the site does: /mon/<no>/<id> is mon/<no>/<id>.html,
-// /today is today-page.html, and the gallery's other rewrites show the entrance page, which reads the path.
+// /today is today-page.html (each under its language's folder, as /ja/today is), and the gallery's other rewrites show the entrance page, which reads the path.
 // node concepts/2/scripts/serve.mjs <port> [folder]     (the folder is public/ unless one is given)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { DEFAULT, splitPath } from "../i18n/languages.js";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".json": "application/json" };
 
@@ -14,13 +15,16 @@ const REWRITES = [/^\/mon\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|samurai|go
 export function serve(dir, port) {
   const server = createServer(async (request, response) => {
     const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const pathname = /^\/today(\/[^/]+)?\/?$/.test(url) ? "/today-page" : url;
+    const { code, path: page } = splitPath(url);
+    const home = code === DEFAULT ? "" : `/${code}`;
+    const pathname = /^\/today(\/[^/]+)?\/?$/.test(page) ? `${home}/today-page` : url;
+    const entrance = path.join(dir, home, "index.html");
     const file = path.join(dir, path.normalize(pathname));
-    const tries = file.startsWith(dir) ? [file, file + ".html", path.join(file, "index.html"), ...(REWRITES.some((pattern) => pattern.test(url)) ? [path.join(dir, "index.html")] : [])] : [];
+    const tries = file.startsWith(dir) ? [file, file + ".html", path.join(file, "index.html"), ...(REWRITES.some((pattern) => pattern.test(page)) ? [entrance] : [])] : [];
     for (const candidate of tries) {
       try {
         let body = await readFile(candidate);
-        if (candidate === path.join(dir, "index.html") && url !== "/" && !body.includes("<base ")) body = Buffer.from(body.toString().replace("<head>", '<head>\n<base href="/">'));
+        if (candidate === entrance && url !== "/" && !body.includes("<base ")) body = Buffer.from(body.toString().replace("<head>", '<head>\n<base href="/">'));
         response.writeHead(200, { "Content-Type": TYPES[path.extname(candidate)] ?? "application/octet-stream", "Cache-Control": "no-store" });
         return response.end(body);
       } catch {

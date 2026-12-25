@@ -8,7 +8,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   localStorage.clear();
-  history.replaceState(null, "", "/?lang=en");
+  history.replaceState(null, "", "/");
 });
 afterEach(() => {
   document.body.replaceChildren();
@@ -89,14 +89,14 @@ test("closing a crest address restores the underlying search and its language", 
   setPage("/search?q=Kerria", true);
   expect(history.length).toBe(historyLength + 1);
   const poster = cover("ura-yamabuki");
-  expect(location.pathname + location.search).toBe("/mon/885/ura-yamabuki?lang=en");
+  expect(location.pathname + location.search).toBe("/mon/885/ura-yamabuki");
   const focus = cover("gosan-no-kiri");
   recover(poster, "kikyo");
   expect(location.pathname).toMatch(/\/gosan-no-kiri$/);
   uncover(focus);
   expect(location.pathname).toMatch(/\/kikyo$/);
   uncover(poster);
-  expect(location.pathname + location.search).toBe("/search?q=Kerria&lang=en");
+  expect(location.pathname + location.search).toBe("/search?q=Kerria");
   expect(history.length).toBe(historyLength + 1);
 });
 

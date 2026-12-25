@@ -4,7 +4,7 @@ import { empty as emptyFamilies } from "./data/book-families.js";
 import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
-import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t, type MessageKey } from "./i18n/index.js";
+import { describe as describeName, lang, localPath, number, numeral, t, type MessageKey } from "./i18n/index.js";
 import { mountPageSignIn, siteHeader } from "./header.js";
 import { currentId } from "./names.js";
 import { mountLanguage } from "./picker.js";
@@ -90,7 +90,6 @@ const wide = (floor: Floor): Box => {
   const x = all.map((p) => p[0]), y = all.map((p) => p[1]);
   return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
 };
-const translatedPath = (path: string) => path + (linkLanguage ? `?lang=${lang()}` : "");
 function buildingAddress(view: boolean) {
   const query = new URLSearchParams();
   if (view) query.set("view", "3d");
@@ -103,8 +102,7 @@ function buildingAddress(view: boolean) {
     if (layers.above) query.set("above", "1");
     if (spin) query.set("spin", spin);
   }
-  if (linkLanguage) query.set("lang", lang());
-  return `/building${query.size ? `?${query}` : ""}`;
+  return localPath(`/building${query.size ? `?${query}` : ""}`);
 }
 const roomCode = (r: Room) => {
   if (r.kind === "gallery") return `${String(r.number).padStart(3, "0")}${(r.part ?? 0) > 1 ? `·${r.part}` : ""}`;
@@ -138,7 +136,7 @@ const hitTarget = (r: FloorTarget) => {
 function floorDrawing(floor: Floor) {
   return floorSvg(floor, {
     name: roomLabel, code: roomCode, here: hereFloor === floor ? here : null, selected, hit: hitTarget,
-    href: (r) => translatedPath(roomAddress(r)),
+    href: (r) => localPath(roomAddress(r)),
     ariaLabel: t("building.plan", { floor: floor.level }),
     north: t("building.north"), scale: t("building.metres", { n: number(building.grid * 5) }),
   });
@@ -183,7 +181,7 @@ function popup(r: Room, floor: Floor) {
   return `<p class="map-pop-code">${code ? `${esc(code)} · ` : ""}${t(works === null ? "building.facility" : "chrome.gallery")}</p>
     <h3>${esc(name)}</h3><p class="map-pop-meta">${esc(meta)}</p>
     ${works ? marksOf(r, MARKS) : ""}${note ? `<p class="map-pop-note">${esc(note)}</p>` : ""}
-    ${r.path ? `<a class="map-pop-open" href="${esc(translatedPath(roomAddress(r)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
+    ${r.path ? `<a class="map-pop-open" href="${esc(localPath(roomAddress(r)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}`;
 }
 
 function detail() {
@@ -202,7 +200,7 @@ function detail() {
     </select>
     ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${works === undefined ? esc(t(`building.about.${choice.kind}` as MessageKey)) : `${t("finder.floor", { floor: level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`}</p>
     ${works ? marksOf(choice, 10) : ""}
-    ${choice.path ? `<a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
+    ${choice.path ? `<a class="building-open" href="${esc(localPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
 }
 
 function modelDrawing() {
@@ -240,7 +238,7 @@ function render() {
   if (shown) [before, turning] = [shown, shown.state?.turning];
   const held = document.activeElement === modes;
   modes.setAttribute("label", t("finder.view"));
-  header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(translatedPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
+  header.innerHTML = siteHeader("plan", here?.path ? `<a class="header-back" href="${esc(localPath(roomAddress(here)))}">${t("book.backToGallery")}</a>` : "");
   root.innerHTML = `
     <div class="building-title"><h1>${t("building.title")}</h1><p>${t("building.totals", { n: number(building.floors.length), area: number(Math.round(building.area)) })}</p></div>
     <nav class="building-floors${modelView ? " building-model-floors" : ""}" aria-label="${t("building.floors")}">
@@ -706,13 +704,4 @@ modes.addEventListener("kazoku-choicechange", (event) => {
   for (const button of modes.shadowRoot!.querySelectorAll("button")) button.part.toggle("chosen", button.getAttribute("aria-checked") === "true");
   if (reason === "user") setMode(value === "3d");
 });
-const picker = mountLanguage(languageDialog);
-onLang(() => {
-  if (linkLanguage) {
-    const url = new URL(location.href);
-    url.searchParams.set("lang", lang());
-    history.replaceState(null, "", url);
-  }
-  render();
-  picker.refresh();
-});
+mountLanguage(languageDialog);

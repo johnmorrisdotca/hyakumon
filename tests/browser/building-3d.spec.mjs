@@ -29,7 +29,7 @@ test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
   test("a drag moves the near side of the model the way the pointer goes", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=4`);
     const near = page.locator(".model-label", { hasText: "041 Pine" });
     await near.waitFor();
     const canvas = stage(page);
@@ -51,7 +51,7 @@ test.describe("desktop", () => {
   });
 
   test("a drag selects no text on the stage", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=4`);
     await page.locator(".model-label").first().waitFor();
     await page.locator(".building-stage").scrollIntoViewIfNeeded();
     const label = await page.locator(".model-label:not([hidden])").first().boundingBox();
@@ -63,7 +63,7 @@ test.describe("desktop", () => {
   });
 
   test("a drag that starts on a label turns the model, and a click on one still picks its room", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=4`);
     const label = page.locator(".model-label", { hasText: "041 Pine" });
     await label.waitFor();
     await stage(page).scrollIntoViewIfNeeded();
@@ -85,7 +85,7 @@ test.describe("desktop", () => {
       await held;
       await route.continue();
     });
-    await page.goto(`${origin}/building?lang=en`);
+    await page.goto(`${origin}/building`);
     await mode(page, "3D").click();
     await page.getByText("Loading the 3D model…").waitFor();
     arrive();
@@ -94,7 +94,7 @@ test.describe("desktop", () => {
   });
 
   test("the model can be moved to every part of the site and the wheel scrolls the page", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=10&roof=0&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=10&roof=0`);
     await page.locator(".model-label").first().waitFor();
     const canvas = stage(page);
     await canvas.scrollIntoViewIfNeeded();
@@ -126,7 +126,7 @@ test.describe("desktop", () => {
 
   test("a floor's first view holds the whole floor", async ({ page, baseURL: origin }) => {
     for (const floor of [1, 2, 4, 10]) {
-      await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0&lang=en`);
+      await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0`);
       await page.locator(".model-label").first().waitFor();
       const png = await capture(page);
       const cut = await page.evaluate(async (data) => {
@@ -148,7 +148,7 @@ test.describe("desktop", () => {
   });
 
   test("a label behind the building is not drawn", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await page.goto(`${origin}/building?view=3d`);
     const cafe = page.locator(".model-label:not([hidden])", { hasText: "Mon Café" });
     await page.locator(".model-label", { hasText: "Tower of Complexity" }).waitFor();
     assert.equal(await cafe.count(), 0, "The café is under the upper floors");
@@ -176,7 +176,7 @@ test.describe("desktop", () => {
     for (const [floor, peel, expected] of [[8, "", "9 10"], [8, "&glass=0&roof=0", "9 10"], [2, "", "3 4 5 6 7 8 9 10"]]) {
       const shots = [];
       for (const above of ["", "&above=1"]) {
-        await page.goto(`${origin}/building?view=3d&floor=${floor}&lang=en${peel}${above}`);
+        await page.goto(`${origin}/building?view=3d&floor=${floor}${peel}${above}`);
         await page.locator(".model-label").first().waitFor();
         assert.equal(await stage(page).getAttribute("data-above"), above ? expected : "");
         shots.push(await capture(page));
@@ -196,7 +196,7 @@ test.describe("desktop", () => {
       while (canvas.dataset.moving) await new Promise((done) => requestAnimationFrame(done));
       return { first, took: performance.now() - started, cut: Number(canvas.dataset.cut) };
     }, floor);
-    await page.goto(`${origin}/building?view=3d&floor=2&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=2`);
     await page.locator(".model-label").first().waitFor();
     const instant = await choose(4);
     assert.deepEqual(instant.first, { moving: false, cut: 4 });
@@ -208,7 +208,7 @@ test.describe("desktop", () => {
   });
 
   test("the model turns when played, about each axis, and goes on turning across a floor change", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=5&above=1&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=5&above=1`);
     await page.locator(".model-label").first().waitFor();
     const bar = page.locator("kazoku-view-controls");
     const press = (name) => bar.locator(`[data-b="${name}"]`).click();
@@ -252,7 +252,7 @@ test.describe("desktop", () => {
       assert.deepEqual(await state(), written, page.url());
     };
     const floor = (n) => page.locator(`.building-floors [data-floor="${n}"]`).click();
-    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await page.goto(`${origin}/building?view=3d`);
     await page.locator(".model-label").first().waitFor();
     // A gallery, a ground, and the rooms whose id is the same floor after floor.
     for (const [n, room] of [[4, "gallery/matsu/1"], [1, "garden-0"], [5, "accessible"], [3, "toilets"], [7, "tower/lift"], [2, "plants/stair-1"]]) {
@@ -267,7 +267,7 @@ test.describe("desktop", () => {
     await floor(0);
     await reopens("");
     // The floor plan, arrived at from a room and then moved to another floor.
-    await page.goto(`${origin}/building?floor=5&room=accessible&lang=en`);
+    await page.goto(`${origin}/building?floor=5&room=accessible`);
     assert.equal((await state()).room, "accessible");
     await floor(3);
     assert.doesNotMatch(page.url(), /room=/);
@@ -291,7 +291,7 @@ test.describe("desktop", () => {
     // A wing's top floor keeps the rooms of the tower, which goes on above it.
     const top = Math.max(...building.floors.filter(({ rooms }) => rooms.some(({ kind }) => kind === "gallery")).map(({ level }) => level));
     for (const [floor, name, open] of [[10, "10F", null], [top, /^\d{3}/, `${top}F`]]) {
-      await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0&lang=en`);
+      await page.goto(`${origin}/building?view=3d&floor=${floor}&roof=0`);
       const label = page.locator(".model-label:not([hidden])", { hasText: name }).first();
       await label.waitFor();
       const room = await label.textContent();
@@ -309,7 +309,7 @@ test.describe("desktop", () => {
 
   test("a band of the elevation goes to its floor", async ({ page, baseURL: origin }) => {
     const band = (n) => page.getByRole("button", { name: `Floor ${n} · ${n}F`, exact: true });
-    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await page.goto(`${origin}/building?view=3d`);
     await band(4).click();
     assert.match(page.url(), /floor=4/);
     assert.equal(await selected(page).textContent(), "4F");
@@ -322,14 +322,14 @@ test.describe("desktop", () => {
     const box = await band(2).boundingBox();
     await page.mouse.click(box.x + 3, box.y + box.height / 2);
     assert.match(page.url(), /floor=2/);
-    await page.goto(`${origin}/building?lang=en`);
+    await page.goto(`${origin}/building`);
     await band(3).click();
     assert.match(page.url(), /floor=3/);
     await page.getByRole("heading", { name: "Floor 3", exact: true }).waitFor();
   });
 
   test("the floor slider changes the floor and follows it", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=4&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=4`);
     const slider = page.getByRole("slider", { name: "Choose a floor" });
     await slider.focus();
     for (const [key, floor] of [["ArrowRight", 5], ["ArrowLeft", 4], ["End", 10], ["Home", 1]]) {
@@ -356,23 +356,23 @@ test.describe("desktop", () => {
 
   test("a chosen room is never left under a roof", async ({ page, baseURL: origin }) => {
     const roof = page.locator('[data-layer="roof"]');
-    await page.goto(`${origin}/building?view=3d&floor=10&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=10`);
     await page.locator(".building-stage canvas[data-cut]").waitFor();
     assert.equal(await roof.getAttribute("aria-pressed"), "true");
     await page.locator("#map-room").selectOption("tower/lift");
     assert.equal(await roof.getAttribute("aria-pressed"), "false");
     assert.match(page.url(), /roof=0/);
     await page.locator(".model-label:not([hidden])", { hasText: "Lift" }).waitFor();
-    await page.goto(`${origin}/building?view=3d&floor=10&room=tower%2Flift&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=10&room=tower%2Flift`);
     await page.locator(".model-label:not([hidden])", { hasText: "Lift" }).waitFor();
     assert.match(page.url(), /roof=0/);
     // A room with a floor above it leaves the roof on.
-    await page.goto(`${origin}/building?view=3d&floor=7&room=tower%2Flift&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=7&room=tower%2Flift`);
     assert.equal(await roof.getAttribute("aria-pressed"), "true");
   });
 
   test("nothing under a solid roof can be pointed at", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=10&roof=0&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=10&roof=0`);
     const label = page.locator(".model-label", { hasText: "10F" });
     await label.waitFor();
     await stage(page).scrollIntoViewIfNeeded();
@@ -395,7 +395,7 @@ test.describe("desktop", () => {
   });
 
   test("the software model responds to floor, layer, camera and keyboard controls", async ({ page: desktop, baseURL: origin }, testInfo) => {
-    await desktop.goto(`${origin}/building?lang=en`);
+    await desktop.goto(`${origin}/building`);
     await mode(desktop, "3D").click();
     await stage(desktop).waitFor();
     assert.equal(await selected(desktop).textContent(), "Whole building");
@@ -461,7 +461,7 @@ test.describe("desktop", () => {
   const at = async (page) => [await page.evaluate(() => Math.round(scrollY)), await mode(page, "2D").boundingBox()];
 
   test("2D and 3D change in place, keeping the floor, the room, the search and the place on the page", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=en`);
+    await page.goto(`${origin}/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri`);
     await page.locator(".building-plan").waitFor();
     await marked(page);
     await page.getByRole("searchbox").fill("pine");
@@ -473,7 +473,7 @@ test.describe("desktop", () => {
     await mode(page, "3D").click();
     await page.locator(".building-stage canvas[data-cut]").waitFor();
     await page.locator(".building-model-tools").waitFor();
-    assert.equal(address(page), "/building?view=3d&floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=en");
+    assert.equal(address(page), "/building?view=3d&floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri");
     assert.deepEqual(await at(page), flat, "The page and the buttons stay where they were");
     assert.equal(await focused(page), "3D");
     const kept = async () => {
@@ -488,7 +488,7 @@ test.describe("desktop", () => {
     await bar.evaluate((node) => node.set({ yaw: 40, zoom: 2 }));
     await mode(page, "2D").click();
     await page.locator(".building-plan").waitFor();
-    assert.equal(address(page), "/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=en");
+    assert.equal(address(page), "/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri");
     assert.deepEqual(await at(page), flat);
     assert.equal(await focused(page), "2D");
     assert.equal(await page.locator(".building-plan .map-hit.selected").getAttribute("data-map-room"), "gallery/kiri/1");
@@ -501,7 +501,7 @@ test.describe("desktop", () => {
   });
 
   test("the arrow keys move between 2D and 3D and the focus stays on the buttons", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?lang=en`);
+    await page.goto(`${origin}/building`);
     await mode(page, "2D").focus();
     for (const [key, name, view] of [["ArrowRight", "3D", true], ["ArrowLeft", "2D", false], ["End", "3D", true], ["Home", "2D", false]]) {
       await page.keyboard.press(key);
@@ -514,7 +514,7 @@ test.describe("desktop", () => {
 
   test("the chosen one of 2D and 3D is filled like the chosen floor", async ({ page, baseURL: origin }) => {
     const fill = (target) => target.evaluate((button) => getComputedStyle(button).backgroundColor);
-    await page.goto(`${origin}/building?lang=en`);
+    await page.goto(`${origin}/building`);
     const floor = await fill(page.locator(".building-floors [aria-pressed=true]"));
     for (const [on, off] of [["2D", "3D"], ["3D", "2D"], ["2D", "3D"]]) {
       if ((await mode(page, on).getAttribute("aria-checked")) !== "true") await mode(page, on).click();
@@ -526,16 +526,16 @@ test.describe("desktop", () => {
   });
 
   test("an old 3D link opens in 3D, and the whole building comes back after 1F on the plan", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&lang=en`);
+    await page.goto(`${origin}/building?view=3d`);
     await page.locator(".building-stage canvas[data-cut]").waitFor();
     assert.equal(await mode(page, "3D").getAttribute("aria-checked"), "true");
     assert.equal(await selected(page).textContent(), "Whole building");
     await mode(page, "2D").click();
     assert.equal(await selected(page).textContent(), "1F");
-    assert.equal(address(page), "/building?lang=en");
+    assert.equal(address(page), "/building");
     await mode(page, "3D").click();
     assert.equal(await selected(page).textContent(), "Whole building");
-    assert.equal(address(page), "/building?view=3d&lang=en");
+    assert.equal(address(page), "/building?view=3d");
     // A floor chosen on the plan is the model's floor too, and the model is there without easing across.
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await mode(page, "2D").click();
@@ -547,7 +547,7 @@ test.describe("desktop", () => {
   });
 
   test("a roof put back over the chosen room stays through a look at the plan", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?view=3d&floor=10&room=tower%2Flift&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=10&room=tower%2Flift`);
     await page.locator(".building-stage canvas[data-cut]").waitFor();
     const roof = page.locator('[data-layer="roof"]');
     await roof.click();
@@ -565,7 +565,7 @@ test.describe("desktop", () => {
         return ask(step);
       };
     });
-    await page.goto(`${origin}/building?view=3d&floor=2&lang=en`);
+    await page.goto(`${origin}/building?view=3d&floor=2`);
     await page.locator(".model-label").first().waitFor();
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.locator('kazoku-view-controls [data-b="play"]').click();
@@ -591,7 +591,7 @@ test.describe("desktop", () => {
         return kind === "webgl" ? null : get.call(this, kind, ...rest);
       };
     });
-    await page.goto(`${origin}/building?lang=en`);
+    await page.goto(`${origin}/building`);
     await mode(page, "3D").click();
     await page.getByText("The 3D model is unavailable.", { exact: false }).waitFor();
     const message = await page.locator(".building-no-model").boundingBox();
@@ -606,12 +606,12 @@ test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   test("the phone model supports pinch zoom and preserves the return link to a crest", async ({ page: phone, baseURL: origin }, testInfo) => {
-    await phone.goto(`${origin}/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri&lang=ja`);
+    await phone.goto(`${origin}/ja/building?floor=2&room=gallery%2Fkiri%2F1&crest=gosan-no-kiri`);
     await mode(phone, "3D").click();
     await stage(phone).waitFor();
     assert.equal(await selected(phone).textContent(), "2F");
     assert.equal(await phone.locator("#map-room").inputValue(), "gallery/kiri/1");
-    assert.equal(await phone.locator(".building-open").getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=ja");
+    assert.equal(await phone.locator(".building-open").getAttribute("href"), "/ja/gallery/kiri/gosan-no-kiri");
     assert(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const marked = await capture(phone);
     assert(await distinct(phone, marked) > 40, "The floor cut draws on the phone");
@@ -643,11 +643,11 @@ test.describe("phone", () => {
     await mode(phone, "2D").click();
     await phone.locator(".map-here").waitFor();
     assert.equal(await phone.locator("#map-room").inputValue(), "gallery/kiri/1");
-    assert.equal(await phone.locator(".building-open").getAttribute("href"), "/gallery/kiri/gosan-no-kiri?lang=ja");
+    assert.equal(await phone.locator(".building-open").getAttribute("href"), "/ja/gallery/kiri/gosan-no-kiri");
   });
 
   test("the 2D and 3D buttons stay in the corner of the map, clear of what is drawn on it", async ({ page, baseURL: origin }) => {
-    await page.goto(`${origin}/building?lang=ja`);
+    await page.goto(`${origin}/ja/building`);
     await page.locator(".building-plan").waitFor();
     const group = page.getByRole("radiogroup", { name: "表示" });
     await group.waitFor();

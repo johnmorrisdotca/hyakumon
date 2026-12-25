@@ -103,9 +103,12 @@
 <dialog id="signin"></dialog>
 <dialog id="langs"></dialog>
 <script type="module">
-  if (/^\/building\/?$/.test(location.pathname)) import("./building-page.js");
-  else if (/^\/book\/?$/.test(location.pathname)) import("./book-page.js");
-  else import("./main.js");
+  import("./i18n/languages.js").then(({ splitPath }) => {
+    const { path } = splitPath(location.pathname);
+    if (/^\/building\/?$/.test(path)) import("./building-page.js");
+    else if (/^\/book\/?$/.test(path)) import("./book-page.js");
+    else import("./main.js");
+  });
 </script>
 </body>
 </html>

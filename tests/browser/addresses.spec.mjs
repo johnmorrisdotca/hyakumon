@@ -10,9 +10,9 @@ test("crest aliases share one address and search works with Back and Forward", a
     Object.defineProperty(navigator, "share", { value: ({ url }) => (window.sharedUrl = url) });
   });
   for (const path of [canonical, "/mon/885", "/mon/ura-yamabuki"]) {
-    await page.goto(`${origin}${path}?lang=en`);
+    await page.goto(`${origin}${path}`);
     await page.locator(".crest-poster").waitFor();
-    await page.waitForURL(`${origin}${canonical}?lang=en`);
+    await page.waitForURL(`${origin}${canonical}`);
     assert.equal(await page.locator(".crest-poster .p-number > b").textContent(), "885");
     const heading = page.locator(".crest-poster .p-title ruby");
     assert.equal(await heading.evaluate((node) => node.firstChild.textContent), "裏山吹");
@@ -20,11 +20,11 @@ test("crest aliases share one address and search works with Back and Forward", a
     await page.locator(".p-share").click();
     assert.equal(await page.evaluate(() => window.sharedUrl), `https://hyakumon.com${canonical}`);
   }
-  await page.goto(`${origin}${canonical}?lang=ja`);
+  await page.goto(`${origin}/ja${canonical}`);
   assert.equal(await page.locator(".crest-poster .p-title rt").textContent(), "うらやまぶき");
-  const firstSearch = `${origin}/search?q=${encodeURIComponent("裏山吹")}&lang=en`;
-  const secondSearch = `${origin}/search?q=paulownia+crest&lang=en`;
-  const thirdSearch = `${origin}/search?q=yabuki&lang=en`;
+  const firstSearch = `${origin}/search?q=${encodeURIComponent("裏山吹")}`;
+  const secondSearch = `${origin}/search?q=paulownia+crest`;
+  const thirdSearch = `${origin}/search?q=yabuki`;
   const response = await page.goto(firstSearch);
   assert((await response.text()).includes('<link rel="canonical" href="https://hyakumon.com/search" />'));
   const field = page.getByRole("searchbox", { name: "Search crests" });
@@ -52,7 +52,7 @@ test("crest aliases share one address and search works with Back and Forward", a
   await page.waitForURL(secondSearch);
   await page.goBack();
   await kerria.click();
-  await page.waitForURL(`${origin}/gallery/yamabuki/ura-yamabuki?lang=en`);
+  await page.waitForURL(`${origin}/gallery/yamabuki/ura-yamabuki`);
   await page.goBack();
   await page.waitForURL(firstSearch);
   await kerria.waitFor();
@@ -64,18 +64,18 @@ test("a renamed crest opens from its old name, on its page and in the halls", as
     ["/mon/kiku-no-eda", crestPath("kiku-no-orieda")],
     [`/mon/${catalogue.crests.choban[4]}/chochin`, crestPath("choban")],
   ]) {
-    await page.goto(`${origin}${old}?lang=en`);
+    await page.goto(`${origin}${old}`);
     await page.locator(".crest-poster").waitFor();
-    await page.waitForURL(`${origin}${now}?lang=en`);
+    await page.waitForURL(`${origin}${now}`);
   }
   for (const [old, now] of [["kiku/kiku-no-eda", "kiku/kiku-no-orieda"], ["chochin/chochin", "choban/choban"]]) {
-    await page.goto(`${origin}/gallery/${old}?lang=en`);
-    await page.waitForURL(`${origin}/gallery/${now}?lang=en`);
+    await page.goto(`${origin}/gallery/${old}`);
+    await page.waitForURL(`${origin}/gallery/${now}`);
   }
 });
 
 test("the museum plan lists source details for families still waiting", async ({ page, baseURL: origin }) => {
-  await page.goto(`${origin}/building?lang=en`);
+  await page.goto(`${origin}/building`);
   const count = page.locator("#building-empty-count");
   await count.waitFor();
   assert.equal(await count.textContent(), "Families with no crest yet");

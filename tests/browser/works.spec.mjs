@@ -7,7 +7,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   test.describe(`${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: "no-preference" });
     test("the entrance draws and the works catalogue links to the published demos", async ({ page, baseURL: origin }) => {
-      await page.goto(`${origin}/?lang=en`);
+      await page.goto(`${origin}/`);
       await page.waitForFunction(() => document.querySelector("#splash-crest svg")?.getAnimations({ subtree: true })
         .some((animation) => animation.playState === "running" && animation.currentTime > 250));
       const note = page.locator("#splash-note");
@@ -16,10 +16,10 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
       assert(await page.locator("#splash .poster").evaluate((node) => node.scrollWidth <= node.clientWidth));
       await note.locator("[lang=ja]").waitFor();
 
-      await page.goto(`${origin}/mon/hidari-mitsu-tomoe?lang=en`);
+      await page.goto(`${origin}/mon/hidari-mitsu-tomoe`);
       await page.locator(".crest-poster .p-note span").waitFor();
 
-      await page.goto(`${origin}/works?lang=en`);
+      await page.goto(`${origin}/works`);
       const collection = page.locator(".collection");
       await collection.waitFor();
       const entries = works.flatMap((group) => group.works);

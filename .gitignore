@@ -4,6 +4,7 @@
 node_modules/
 .DS_Store
 public/mon/
+public/*/mon/
 public/og/
 concepts/**/*.js
 /scripts/make-kanji.mjs

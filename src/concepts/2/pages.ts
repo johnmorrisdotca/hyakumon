@@ -3,7 +3,7 @@
 import { esc, pad, ruby } from "./core.js";
 import { BOOKS } from "./names.js";
 import { siteHeader } from "./header.js";
-import { lang, onLang, t, type MessageKey } from "./i18n/index.js";
+import { lang, t, type MessageKey } from "./i18n/index.js";
 import works from "./works.js";
 
 import type { Work } from "./data/schema.js";
@@ -82,7 +82,6 @@ export function mountPages(dialog: HTMLDialogElement) {
   };
   dialog.addEventListener("click", (event) => (event.target === dialog || (event.target instanceof Element && event.target.closest(".page-close, [data-signin]"))) && dialog.close());
   dialog.addEventListener("click", (event) => event.target instanceof Element && event.target.closest("[data-signin]") && document.getElementById("open-signin")?.click());
-  onLang(() => shown && dialog.open && build());
   return {
     open(name: "works" | "credits") {
       shown = name;

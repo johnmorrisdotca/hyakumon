@@ -1,5 +1,7 @@
-// Writes public/mon/<no>/<id>.html for every crest in the catalogue, and public/sitemap.xml.
-// Each page is the entrance page (public/index.html, made by scripts/release.py) with its own title, description, preview picture and address.
+// Writes the pages of every language and public/sitemap.xml. English is at the top of public/, every other language under public/<code>/.
+// Each language has its entrance, search and Today pages, each with its words already in it. English and Japanese have a page for every crest
+// (mon/<no>/<id>.html); the other languages' crest addresses are answered by that language's entrance, which keeps the number of files small.
+// Each page is made from the entrance page (public/index.html, made by scripts/release.py) with its own title, description, preview picture and address.
 //   node concepts/2/scripts/make-crest-pages.mjs
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,7 +16,10 @@ const { default: cat } = await import("../catalogue.js");
 const { BAY_HOUSES, GOLDEN, HOUSES, TOWER } = await import("../halls.js");
 const { museumPlan } = await import("../plan.js");
 const { crestPath, ORIGIN } = await import("../names.js");
-const { default: en } = await import("../i18n/en.js");
+const { DEFAULT, LANGUAGES, pathIn } = await import("../i18n/languages.js");
+const codes = LANGUAGES.filter((l) => l.enabled).map((l) => l.code);
+const words = Object.fromEntries(await Promise.all(codes.map(async (code) => [code, (await import(`../i18n/${code}.js`)).default])));
+const CREST_PAGE_LANGUAGES = [DEFAULT, "ja"];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pad = (n, width = 3) => String(n).padStart(width, "0");
@@ -26,13 +31,80 @@ for (const [fIndex, f] of cat.families.entries()) {
 const ids = Object.keys(cat.crests).sort((a, b) => cat.crests[a][4] - cat.crests[b][4]);
 
 const template = readFileSync(path.join(publicDir, "index.html"), "utf8");
-// everything the entrance says about itself is taken out, and each crest says its own
-const bare = template
-  .replace(/<title>[^<]*<\/title>\n?/, "")
-  .replace(/<meta (?:property="og:[^"]*"|name="(?:description|twitter:[^"]*)")[^>]*>\n?/g, "")
-  .replace(/<link rel="canonical"[^>]*>\n?/, "")
+const todayTemplate = readFileSync(path.join(here, "../today-page.html"), "utf8");
+if (!template.includes('<meta name="viewport"') || !template.includes('<section id="splash"')) throw new Error("public/index.html is not the page this expects: run scripts/release.py first");
+
+/** The entrance's own title and description. English and Japanese have a sentence written for the page; the others say the entrance poster's words. */
+const entrance = (code) => {
+  const say = words[code];
+  if (code === "en") return { title: "百紋 Hyakumon — a gallery of Japanese family crests", description: "A quiet white gallery where Japanese family crests hang framed and draw themselves when you turn to them.", card: "A gallery of Japanese family crests, each drawn before your eyes with compass and ruler." };
+  const joined = [say["splash.lead"], say["splash.tag"]].join(/^(ja|zh)/.test(code) ? "" : " ");
+  const title = `百紋 Hyakumon — ${say["splash.top"]}`;
+  if (code === "ja") return { title, description: "白い展示室で、家紋が描かれていくようすを楽しめます。", card: "家紋の展示室。" };
+  return { title, description: joined, card: joined };
+};
+
+/** A page's own words, written in before any script runs: the same attributes translatePage fills in the browser, and the links inside the site. */
+const inLanguage = (html, code) => {
+  const say = words[code];
+  const said = (key) => {
+    if (!(key in say)) throw new Error(`${code} has no "${key}"`);
+    return esc(say[key]);
+  };
+  const title = code === "en" ? said("lang.title") : `${said("lang.title")} · Language`;
+  const short = LANGUAGES.find((l) => l.code === code).short;
+  return html
+    .replace(/<html lang="en"/, `<html lang="${code}"`)
+    .replace(/(<[a-z][^>]*\sdata-t="([\w.-]+)"[^>]*>)[^<]*(?=<\/)/g, (_, tag, key) => tag + said(key))
+    .replace(/<[a-z][^>]*\sdata-(?:aria|title|label|placeholder)="[^>]*>/g, (tag) => {
+      const key = (name) => new RegExp(`\\sdata-${name}="([\\w.-]+)"`).exec(tag)?.[1];
+      const set = (text, attribute, value) => text.replace(new RegExp(`(\\s${attribute}=")[^"]*(")`), (_, a, b) => a + value + b);
+      const shortcut = /\sdata-key="([^"]*)"/.exec(tag)?.[1];
+      const tooltip = (name) => (shortcut ? `${said(name)} (${shortcut})` : said(name));
+      let out = tag;
+      if (key("aria")) out = set(out, "aria-label", said(key("aria")));
+      if (key("title")) out = set(out, "title", tooltip(key("title")));
+      if (key("label")) out = set(set(out, "aria-label", said(key("label"))), "title", tooltip(key("label")));
+      if (key("placeholder")) out = set(out, "placeholder", said(key("placeholder")));
+      return out;
+    })
+    .replace(/(data-lang-button aria-label=")[^"]*(" title=")[^"]*(">.*?<span>)[^<]*(<\/span>)/g, (_, a, b, c, d) => `${a}${short} · ${title}${b}${title}${c}${short}${d}`)
+    .replace(/ href="(\.\/|\/book|\/building|\/today)"/g, (_, to) => ` href="${pathIn(code, to === "./" ? "/" : to)}"`);
+};
+
+/** The address of a page in one language, and the links that name it in every language. */
+const links = (code, address) => [
+  `<link rel="canonical" href="${ORIGIN}${pathIn(code, address)}" />`,
+  ...codes.map((other) => `<link rel="alternate" hreflang="${other}" href="${ORIGIN}${pathIn(other, address)}" />`),
+  `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${address}" />`,
+].join("\n");
+
+// everything a page says about itself is taken out, and each page says its own
+const unnamed = (html) => html
+  .replace(/<title[^>]*>[^<]*<\/title>\n?/, "")
+  .replace(/<meta (?:property="og:(?:title|description|url)[^"]*"|name="description")[^>]*>\n?/g, "")
+  .replace(/<link rel="canonical"[^>]*>\n?/, "");
+const named = (html, code, address, { title, description, card = description, heading = title }) => {
+  const head = [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    links(code, address),
+    `<meta property="og:title" content="${esc(heading)}" />`,
+    `<meta property="og:description" content="${esc(card)}" />`,
+    `<meta property="og:url" content="${ORIGIN}${pathIn(code, address)}" />`,
+  ].join("\n");
+  return unnamed(html).replace(/(<meta name="viewport"[^>]*>\n?)/, (_, viewport) => `${viewport}${head}\n`);
+};
+const write = (code, file, html) => {
+  const to = path.join(publicDir, code === DEFAULT ? "" : code, file);
+  mkdirSync(path.dirname(to), { recursive: true });
+  writeFileSync(to, html);
+};
+
+// everything an entrance says about its preview picture is taken out of a crest's page, and each crest says its own
+const bare = (html) => unnamed(html)
+  .replace(/<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\n?/g, "")
   .replace(/<base [^>]*>\n?/, "");
-if (!bare.includes('<meta name="viewport"') || !bare.includes('<section id="splash"')) throw new Error("public/index.html is not the page this expects: run scripts/release.py first");
 
 const mon = path.join(publicDir, "mon");
 mkdirSync(mon, { recursive: true });
@@ -41,66 +113,65 @@ for (const old of readdirSync(mon, { withFileTypes: true })) {
     rmSync(path.join(mon, old.name), { recursive: old.isDirectory() });
   }
 }
+for (const code of codes) if (code !== DEFAULT) rmSync(path.join(publicDir, code), { recursive: true, force: true });
 
-for (const id of ids) {
-  const [en, ja, reading, , no] = cat.crests[id];
-  const f = family[id];
-  const address = crestPath(id);
-  const url = ORIGIN + address;
-  const title = `${ja} ${en}｜百紋 Hyakumon`;
-  const description =
-    `${en} (${ja}, ${reading}): crest № ${pad(no)} in the ${f.en} family (${f.ja}). Watch it drawn with compass and ruler. ` +
-    `${f.ja}の家紋「${ja}」（${reading}）。百紋のNo.${pad(no)}で、コンパスと定規で描かれる様子を見られます。`;
-  const head = [
-    `<title>${esc(title)}</title>`,
-    `<base href="/">`,
-    `<meta name="description" content="${esc(description)}" />`,
-    `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:title" content="${esc(title)}" />`,
-    `<meta property="og:description" content="${esc(description)}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${ORIGIN}/og/${id}.png" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-  ].join("\n");
-  const page = bare
-    .replace(/(<meta name="viewport"[^>]*>\n?)/, `$1${head}\n`)
-    .replace('<section id="splash"', '<section id="splash" hidden')
-    .replace('<section class="xposter" id="xposter" hidden></section>', () =>
-      `<section class="xposter" id="xposter"><header class="crest-heading"><h1 lang="ja" style="--chars:${[...ja].length}">${ruby(ja, reading)}</h1><p>${esc(en)}</p></header></section>`);
-  const file = path.join(publicDir, address + ".html");
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, page);
+for (const code of codes) {
+  const say = words[code];
+  const page = inLanguage(template, code);
+  const own = entrance(code);
+  write(code, "index.html", named(page, code, "/", { ...own, heading: "百紋 Hyakumon" }));
+  write(code, "search.html", named(page, code, "/search", { ...own, title: `${say["finder.searchLabel"]} · Hyakumon`, heading: say["finder.searchLabel"] }));
+  write(code, "today-page.html", named(inLanguage(todayTemplate, code), code, "/today", { ...own, title: say["today.page"] }));
+  if (!CREST_PAGE_LANGUAGES.includes(code)) continue;
+
+  const plain = bare(page);
+  for (const id of ids) {
+    const [en, ja, reading, , no] = cat.crests[id];
+    const f = family[id];
+    const address = crestPath(id);
+    const url = ORIGIN + pathIn(code, address);
+    const title = code === "ja" ? `${ja}｜百紋 Hyakumon` : `${ja} ${en}｜百紋 Hyakumon`;
+    const description = code === "ja"
+      ? `${f.ja}の家紋「${ja}」（${reading}）。百紋のNo.${pad(no)}で、コンパスと定規で描かれる様子を見られます。`
+      : `${en} (${ja}, ${reading}): crest № ${pad(no)} in the ${f.en} family (${f.ja}). Watch it drawn with compass and ruler.`;
+    const head = [
+      `<title>${esc(title)}</title>`,
+      `<base href="/">`,
+      `<meta name="description" content="${esc(description)}" />`,
+      links(code, address),
+      `<meta property="og:title" content="${esc(title)}" />`,
+      `<meta property="og:description" content="${esc(description)}" />`,
+      `<meta property="og:url" content="${url}" />`,
+      `<meta property="og:image" content="${ORIGIN}/og/${id}.png" />`,
+      `<meta property="og:image:width" content="1200" />`,
+      `<meta property="og:image:height" content="630" />`,
+      `<meta property="og:type" content="website" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+    ].join("\n");
+    const crest = plain
+      .replace(/(<meta name="viewport"[^>]*>\n?)/, (_, viewport) => `${viewport}${head}\n`)
+      .replace('<section id="splash"', '<section id="splash" hidden')
+      .replace('<section class="xposter" id="xposter" hidden></section>', () =>
+        `<section class="xposter" id="xposter"><header class="crest-heading"><h1 lang="ja" style="--chars:${[...ja].length}">${ruby(ja, reading)}</h1>${code === "ja" ? "" : `<p>${esc(en)}</p>`}</header></section>`);
+    write(code, `${address}.html`, crest);
+  }
 }
 
-const searchTitle = en["finder.searchLabel"];
-const searchUrl = `${ORIGIN}/search`;
-writeFileSync(path.join(publicDir, "search.html"), template
-  .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(searchTitle)} · Hyakumon</title>`)
-  .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${searchUrl}" />`)
-  .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${searchUrl}" />`)
-  .replace(/<meta property="og:title"[^>]*>/, () => `<meta property="og:title" content="${esc(searchTitle)}" />`));
-
-const todayUrl = `${ORIGIN}/today`;
-const todayTemplate = readFileSync(path.join(here, "../today-page.html"), "utf8");
-writeFileSync(path.join(publicDir, "today-page.html"), todayTemplate
-  .replace(/(data-t="([\w.]+)"[^>]*>)(?=<\/)/g, (_, tag, key) => tag + esc(en[key]))
-  .replace(/<\/head>/, `<link rel="canonical" href="${todayUrl}" />\n</head>`));
-
-// the rooms, as the site's own paths (see pathOf in main.js)
+// the rooms, as the site's own paths (see pathOf in main.js): they have no file of their own, and are listed at their English address
 const rooms = [
   ...museumPlan(cat, TOWER, HOUSES, GOLDEN, BAY_HOUSES).map((room) => room.path),
   "/building",
   "/credits",
   "/works",
-  "/search",
-  "/today",
 ];
-const addresses = [`${ORIGIN}/`, ...rooms.map((p) => ORIGIN + p), ...ids.map((id) => ORIGIN + crestPath(id))];
+const inEvery = (languages, address) => languages.map((code) => ORIGIN + pathIn(code, address));
+const addresses = [
+  ...["/", "/search", "/today"].flatMap((address) => inEvery(codes, address)),
+  ...rooms.map((p) => ORIGIN + p),
+  ...ids.flatMap((id) => inEvery(CREST_PAGE_LANGUAGES, crestPath(id))),
+];
 writeFileSync(
   path.join(publicDir, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + addresses.map((loc) => `  <url><loc>${loc}</loc></url>`).join("\n") + `\n</urlset>\n`,
 );
-console.log(`public/mon: ${ids.length} pages, public/sitemap.xml: ${addresses.length} addresses`);
+console.log(`${codes.length} languages, ${ids.length} crest pages in ${CREST_PAGE_LANGUAGES.join(" and ")}, public/sitemap.xml: ${addresses.length} addresses`);

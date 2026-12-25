@@ -1,12 +1,12 @@
 // The White Room: square galleries of framed crests. Stand in the middle, look around, step up to a work, look up to see
 // the whole room. After the 147 family galleries come the Tower of Complexity and the Hall of Samurai.
-import { Camera, Player, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, ruby, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, dropLink, INKS, PAPERS } from "./core.js";
+import { Camera, Player, book, complexity, complexityLine, crestSvg, el, esc, fillMarks, keepButton, likeButton, likes, loadCatalogue, mark, mountFinder, mountSettings, mountSignIn, pad, place, reduced, ruby, thousands, showCaption, createSettings, shareCrest, setPage, syncPage, INKS, PAPERS } from "./core.js";
 import { BAY_HOUSES, GOLDEN, HALL_ALIASES, HOUSES, TOWER } from "./halls.js";
 import { mountPoster } from "./poster.js";
 import { mountPages } from "./pages.js";
 import { mountFocus } from "./focus.js";
 import { mountLanguage } from "./picker.js";
-import { lang, linkLanguage, numeral, onLang, t, translatePage } from "./i18n/index.js";
+import { lang, localPath, numeral, splitPath, t, translatePage } from "./i18n/index.js";
 import { BRAND, BRAND_READING, crestAt, crestPath, currentId, MARKS, searchPath } from "./names.js";
 import { GALLERY_CAPACITY, TOWER_CAPACITY, museumPlan } from "./plan.js";
 import { HALF, LABEL, galleryLayout, hang, places, visitOrder, walkBetween } from "./walk.js";
@@ -152,8 +152,7 @@ function planPath(r: RoomView | null, id?: string | null) {
   const params = new URLSearchParams();
   if (r) params.set("room", r.key);
   if (r && id) params.set("crest", id);
-  if (linkLanguage) params.set("lang", lang());
-  return params.size ? `/building?${params}` : "/building";
+  return localPath(params.size ? `/building?${params}` : "/building");
 }
 
 function lookup(pathname: string) {
@@ -576,7 +575,7 @@ $("share-crest").addEventListener("click", () => {
 
 // ---------- the crest book ----------
 
-const bookAddress = () => `/book${linkLanguage ? `?lang=${lang()}` : ""}`;
+const bookAddress = () => localPath("/book");
 const syncBookCount = () => ($("book-n").textContent = String(book.list().length || ""));
 let toastTimer = 0;
 /** A quiet word at the top. It is a popover, so it also shows over an open dialog such as the directory. */
@@ -787,12 +786,8 @@ settings.on((name) => {
 
 mountSettings($("open-settings"), $("settings"), settings, { inks: INKS, papers: PAPERS });
 mountSignIn($("open-signin"), $("signin", "dialog"));
-const linkPages = () => {
-  $("bar-today", "a").href = `/today${linkLanguage ? `?lang=${lang()}` : ""}`;
-  $("open-book", "a").href = bookAddress();
-};
-onLang(linkPages);
-linkPages();
+$("bar-today", "a").href = localPath("/today");
+$("open-book", "a").href = bookAddress();
 mountLanguage($("langs", "dialog"));
 const samuraiRooms = rooms.filter((r) => r.kind === "samurai");
 const finder = mountFinder($("finder", "dialog"), cat, {
@@ -866,7 +861,7 @@ for (const [name, dialog] of Object.entries(overlayDialog))
     if (!overlay || overlay.name !== name) return;
     const { pushed } = overlay;
     overlay = null;
-    if (pushed && location.pathname !== "/search") history.back();
+    if (pushed && splitPath(location.pathname).path !== "/search") history.back();
     else setPage(bgPath);
   });
 const closeOverlays = () => {
@@ -899,7 +894,7 @@ function showRoom(found: RoomLink, push: boolean) {
 function goTo(go: string, { push = true } = {}) {
   const found = find(go);
   if (!found) return;
-  const fromSearch = overlay?.name === "directory" && location.pathname === "/search";
+  const fromSearch = overlay?.name === "directory" && splitPath(location.pathname).path === "/search";
   if (overlay) {
     overlay = null;
     if (!fromSearch) {
@@ -1008,20 +1003,6 @@ setInterval(() => performance.now() - lastTouch > 9000 && shuffle(), 60000);
 // for a look at it without the wait: dispatch "hyakumon:shuffle" on the window
 addEventListener("hyakumon:shuffle", shuffle);
 
-// ---------- another language ----------
-
-onLang(() => {
-  translatePage(document);
-  if (room) {
-    const work = current();
-    buildRoom(room, work?.id ?? null, close);
-  } else if (!$("splash").hidden) {
-    showNumber(splashPlayer.id);
-    document.querySelector("#splash .p-no")!.textContent = t("grid.works", { n: thousands(cat.count) });
-    if (!shuffling && $("splash-note").hasChildNodes()) $("splash-note").innerHTML = noteName(splashPlayer.id);
-  }
-});
-
 // ---------- the address the page was opened at, and Back and Forward ----------
 
 applyLook();
@@ -1038,7 +1019,7 @@ const showPoster = (id: string) => poster.open(id, { label: "chrome.toEntrance",
 /** Shows what the address names. `initial` is the first showing, when the entrance is drawn under whatever is named. */
 function route({ initial = false } = {}) {
   syncPage();
-  const pathname = decodeURIComponent(location.pathname).replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  const pathname = splitPath(decodeURIComponent(location.pathname)).path.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   const [first, second] = pathname.split("/").filter(Boolean);
   const id = crestAt(pathname);
   const searching = pathname === "/search";
@@ -1095,8 +1076,9 @@ addEventListener("popstate", () => route());
   }
   // an old address, #room/crest or #credits, is taken to its own path
   const old = decodeURIComponent(location.hash.slice(1));
-  if (old === "book" && location.pathname === "/") return location.replace(`/book${location.search}`);
-  if (old && location.pathname === "/") {
+  const atEntrance = splitPath(location.pathname).path === "/";
+  if (old === "book" && atEntrance) return location.replace(localPath(`/book${location.search}`));
+  if (old && atEntrance) {
     const found = find(old);
     setPage(isOverlay(old) ? `/${old}` : found ? pathOf(found.room, found.id) : "/");
   }

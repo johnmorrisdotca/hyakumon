@@ -8,7 +8,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     test("the entrance and Today show the local date and change at midnight", async ({ page, baseURL: origin }) => {
       await page.clock.install({ time: new Date("2025-01-01T23:59:55Z") });
       await page.clock.pauseAt(new Date("2025-01-01T23:59:58Z"));
-      await page.goto(`${origin}/?lang=en`);
+      await page.goto(`${origin}/`);
       await page.locator("html:not(.pending)").waitFor();
       const entrance = page.locator("#splash");
       const enter = entrance.getByRole("button", { name: "Enter the gallery" });
@@ -25,10 +25,10 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
       await enter.click();
       await page.clock.runFor(20);
       await page.locator("#open-finder").click();
-      const today = page.locator('#finder a[href="/today?lang=en"]');
+      const today = page.locator('#finder a[href="/today"]');
       assert.equal(await today.count(), 1);
       await today.click();
-      await page.waitForURL(`${origin}/today?lang=en`);
+      await page.waitForURL(`${origin}/today`);
       const calendar = page.locator(".today-calendar");
       const exhibit = page.locator(".today-exhibit");
       const crest = exhibit.getByRole("link");
@@ -47,7 +47,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
       assert.equal(await time.getAttribute("datetime"), "2025-01-02");
       const next = await crest.getAttribute("href");
       assert.notEqual(first, next);
-      assert.match(next, /^\/mon\/\d+\/[\w-]+\?lang=en$/);
+      assert.match(next, /^\/mon\/\d+\/[\w-]+$/);
       await crest.click();
       await page.waitForURL(origin + next);
       await page.locator(".crest-poster").waitFor();
@@ -57,20 +57,20 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
 
 test("a dated address keeps its day and its crest, with the days either side", async ({ page, baseURL: origin }) => {
   await page.clock.setFixedTime(new Date("2026-12-22T03:00:00Z"));
-  await page.goto(`${origin}/today?lang=en`);
+  await page.goto(`${origin}/today`);
   const crest = page.locator(".today-exhibit a");
   const first = await crest.getAttribute("href");
   await page.getByRole("link", { name: "Link to this day" }).click();
-  await page.waitForURL(`${origin}/today/2026-12-22?lang=en`);
+  await page.waitForURL(`${origin}/today/2026-12-22`);
   await page.clock.setFixedTime(new Date("2027-03-01T03:00:00Z"));
   await page.reload();
   assert.equal(await crest.getAttribute("href"), first);
   assert.equal(await page.locator(".today-calendar time").getAttribute("datetime"), "2026-12-22");
   await page.getByRole("link", { name: "Previous day" }).click();
-  await page.waitForURL(`${origin}/today/2026-12-21?lang=en`);
+  await page.waitForURL(`${origin}/today/2026-12-21`);
   await page.getByRole("link", { name: "Next day" }).waitFor();
   for (const bad of ["2027-03-09", "2026-12-02", "soon"]) {
-    await page.goto(`${origin}/today/${bad}?lang=en`);
-    await page.waitForURL(`${origin}/today?lang=en`);
+    await page.goto(`${origin}/today/${bad}`);
+    await page.waitForURL(`${origin}/today`);
   }
 });

@@ -4,7 +4,7 @@ import { test } from "./fixtures.mjs";
 for (const [width, height] of [[1490, 1150], [390, 844]]) {
   test(`at ${width} wide, pressing a wall label slides to it without coming closer`, async ({ page, baseURL: origin }) => {
     await page.setViewportSize({ width, height });
-    await page.goto(`${origin}/gallery/ume/mitsumori-ume?lang=en`);
+    await page.goto(`${origin}/gallery/ume/mitsumori-ume`);
     await page.locator("#name b").waitFor();
     const box = (selector) => page.locator(selector).boundingBox();
     const frame = await box(".work.is-faced"), label = await box(".label.near");
