@@ -71,10 +71,10 @@ const inLanguage = (html, code) => {
     .replace(/ href="(\.\/|\/book|\/building|\/today)"/g, (_, to) => ` href="${pathIn(code, to === "./" ? "/" : to)}"`);
 };
 
-/** The address of a page in one language, and the links that name it in every language. */
-const links = (code, address) => [
+/** The address of a page in one language, and the links that name it in every language that has the page. */
+const links = (code, address, languages = codes) => [
   `<link rel="canonical" href="${ORIGIN}${pathIn(code, address)}" />`,
-  ...codes.map((other) => `<link rel="alternate" hreflang="${other}" href="${ORIGIN}${pathIn(other, address)}" />`),
+  ...languages.map((other) => `<link rel="alternate" hreflang="${other}" href="${ORIGIN}${pathIn(other, address)}" />`),
   `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${address}" />`,
 ].join("\n");
 
@@ -137,7 +137,7 @@ for (const code of codes) {
       `<title>${esc(title)}</title>`,
       `<base href="/">`,
       `<meta name="description" content="${esc(description)}" />`,
-      links(code, address),
+      links(code, address, CREST_PAGE_LANGUAGES),
       `<meta property="og:title" content="${esc(title)}" />`,
       `<meta property="og:description" content="${esc(description)}" />`,
       `<meta property="og:url" content="${url}" />`,

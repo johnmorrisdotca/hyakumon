@@ -66,11 +66,11 @@ test("the picker goes to the same page in the chosen language", async ({ page, b
 test("every page says its language before any script runs, and links stay in it", async ({ browser, baseURL: origin }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  for (const [path, lang, canonical] of [["/", "en", "/"], ["/de", "de", "/de"], ["/ko/today", "ko", "/ko/today"], ["/ja/mon/885/ura-yamabuki", "ja", "/ja/mon/885/ura-yamabuki"], ["/fr/gallery/aoi", "fr", "/fr"]]) {
+  for (const [path, lang, canonical, named] of [["/", "en", "/", 9], ["/de", "de", "/de", 9], ["/ko/today", "ko", "/ko/today", 9], ["/ja/mon/885/ura-yamabuki", "ja", "/ja/mon/885/ura-yamabuki", 3], ["/fr/gallery/aoi", "fr", "/fr", 9]]) {
     await page.goto(`${origin}${path}`);
     assert.equal(await page.locator("html").getAttribute("lang"), lang, path);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://hyakumon.com${canonical}`, path);
-    assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 9, path);
+    assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), named, path);
   }
   await page.goto(`${origin}/de`);
   assert.equal(await page.locator("#open-book").getAttribute("href"), "/de/book");
