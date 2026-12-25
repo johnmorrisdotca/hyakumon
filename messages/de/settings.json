@@ -1,0 +1,51 @@
+{
+  "title": "So wird gezeichnet",
+  "reset": "Zurücksetzen",
+  "speed": {
+    "label": "Tempo",
+    "slow": "Langsam",
+    "normal": "Normal",
+    "fast": "Schnell"
+  },
+  "guides": {
+    "label": "Hilfslinien",
+    "show": "Zeigen",
+    "hide": "Ausblenden"
+  },
+  "fill": {
+    "label": "Formen",
+    "filled": "Gefüllt",
+    "outline": "Nur Umriss"
+  },
+  "pen": {
+    "label": "Stift folgt den Linien"
+  },
+  "on": "An",
+  "off": "Aus",
+  "captions": {
+    "label": "Schritthinweise",
+    "off": "Aus",
+    "en": "Englisch",
+    "ja": "Japanisch",
+    "both": "Beide"
+  },
+  "trigger": {
+    "label": "Zeichnen starten",
+    "faced": "Wenn ich davorstehe",
+    "click": "Wenn ich ↻ drücke"
+  },
+  "loop": {
+    "label": "Wiederholen"
+  },
+  "finish": {
+    "label": "Fertiges Wappen",
+    "clean": "Schlicht",
+    "construction": "Mit Konstruktion"
+  },
+  "ink": {
+    "label": "Tusche"
+  },
+  "paper": {
+    "label": "Papier"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "count": "{n} projets",
+  "group": {
+    "games": "Jeux",
+    "puzzles": "Casse-têtes",
+    "dice": "Dés et graines aléatoires",
+    "japanese": "Outils pour le japonais",
+    "crests": "Design japonais et emblèmes",
+    "world": "Monde et cartes",
+    "money": "Argent et prévisions",
+    "space": "Espace",
+    "sports": "Sports",
+    "pictures": "Images et interface",
+    "tools": "Outils de développement",
+    "fonts": "Polices de caractères"
+  },
+  "michroma-jp": {
+    "summary": "Un caractère de titrage large, en lettres latines et en kana, pour les noms de vaisseaux, les légendes de planètes et les numéros de vol."
+  },
+  "asanova": {
+    "summary": "Un caractère de titrage à une seule casse, en lettres latines, hiragana et katakana, en normal et en gras."
+  },
+  "kamon-font": {
+    "gloss": "police d’emblèmes familiaux",
+    "summary": "Les emblèmes familiaux japonais en police de caractères, à installer sur un ordinateur ou à charger par petites parties dans une page Web."
+  },
+  "moji-editor": {
+    "gloss": "caractères, lettres",
+    "summary": "Un petit éditeur pour les polices dessinées par du code\u00a0: on déplace les lignes et les courbes d’un caractère à la fois."
+  },
+  "nanori": {
+    "gloss": "donner son nom",
+    "summary": "Un générateur de noms et prénoms japonais, en kanji, kana et caractères latins, avec une graine pour reproduire les résultats."
+  },
+  "rest-in-pieces": {
+    "gloss": "un jeu de mots sur repose en paix",
+    "summary": "Des données de test reproductibles et des API REST fictives avec filtrage, pagination et simulation de délais et d’erreurs."
+  },
+  "site": "Site",
+  "demo": "Démo"
+}

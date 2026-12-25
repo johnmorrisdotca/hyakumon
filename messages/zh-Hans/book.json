@@ -1,0 +1,14 @@
+{
+  "title": "纹册",
+  "mine": "我的纹册",
+  "count": "已收入 {n} 枚家纹",
+  "chapters": "章节",
+  "saved": "保存在此浏览器中。",
+  "blank": "尚为空白",
+  "empty": "您的纹册还是空的。点击喜欢的家纹上的丝带，它就会被记入这里。",
+  "nothing": "这一章还没有收入家纹。",
+  "poster": "海报",
+  "backToBook": "返回纹册",
+  "backToGallery": "返回展厅",
+  "keptOn": "{date}收入"
+}

@@ -1,0 +1,22 @@
+{
+  "search": "Nom, type, lecture, romaji",
+  "searchLabel": "Rechercher des emblèmes",
+  "go": "Rechercher",
+  "view": "Affichage",
+  "sign": "Panneau",
+  "list": "Liste",
+  "wings": "Ailes",
+  "found": "Résultats\u00a0: {n}",
+  "here": "Vous êtes ici",
+  "choose": "Choisissez une salle.",
+  "wing": "Aile {no}, {name}\u00a0: salles {range}, {total} emblèmes",
+  "book": "Votre carnet",
+  "openBook": "Ouvrir votre carnet",
+  "tower": "Tour de la complexité",
+  "floor": "Étage {floor}",
+  "goldenNote": "une salle dorée au cœur de la galerie blanche",
+  "outside": "Vu de l’extérieur",
+  "inside": "À l’intérieur, salle {n}",
+  "samurai": "Salle des samouraïs",
+  "about": "À propos"
+}

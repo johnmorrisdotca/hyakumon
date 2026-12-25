@@ -1,0 +1,19 @@
+{
+  "previous": "Précédent",
+  "next": "Suivant",
+  "face": "Faire face à cet emblème",
+  "hint": "Faites glisser pour regarder autour de vous. Levez les yeux pour voir toute la salle. ← → pour avancer, y compris à travers les portes. [ ] pour changer de salle.",
+  "again": "Dessiner à nouveau",
+  "construction": "Voir la construction",
+  "closer": "S’approcher ou reculer",
+  "label": "Lire le cartel",
+  "poster": "Cet emblème en affiche",
+  "photo": "Prendre une photo",
+  "share": "Partager cet emblème",
+  "like": "J’aime",
+  "liked": "Aimé. Annuler",
+  "keep": "Conserver dans votre carnet",
+  "kept": "Dans votre carnet. Le retirer",
+  "keptToast": "Ajouté à votre carnet",
+  "unkeptToast": "Retiré de votre carnet"
+}

@@ -1,7 +1,7 @@
 // A crest's own exhibition poster, in the manner of the entrance, and "take a photo": three files a visitor can save.
 // Images are drawn on a canvas in the browser from the package's own SVG. Nothing is sent anywhere.
 import { CDN, Player, SHARE_ICON, captionText, complexity, cover, esc, pad, recover, ruby, uncover } from "./core.js";
-import { lang, onLang, t, translatePage } from "./i18n/index.js";
+import { lang, onLang, t, translatePage, type MessageKey } from "./i18n/index.js";
 import { BRAND } from "./names.js";
 import { languageButton } from "./picker.js";
 import sky from "./data/sky.js";
@@ -343,8 +343,8 @@ export function mountPoster(root: HTMLElement, dialog: HTMLDialogElement, { cat,
       <div class="photo-wall">
         <h3>${t("photo.wallpaper")}</h3>
         <div class="wp-stage"><canvas class="wp-preview"></canvas><small class="wp-dims"></small></div>
-        <div class="wp-styles" role="group" aria-label="${t("photo.style")}">${STYLES.map((key) => `<button type="button" data-style="${key}" aria-pressed="${key === style}">${t(`photo.style.${key}`)}</button>`).join("")}</div>
-        <select class="wp-size" aria-label="${t("photo.size")}">${SIZES.map(([key, label]) => `<option value="${key}"${key === size ? " selected" : ""}>${label()}</option>`).join("")}</select>
+        <div class="wp-styles" role="group" aria-label="${t("photo.style.label")}">${STYLES.map((key) => `<button type="button" data-style="${key}" aria-pressed="${key === style}">${t(`photo.style.${key}` as MessageKey)}</button>`).join("")}</div>
+        <select class="wp-size" aria-label="${t("photo.size.label")}">${SIZES.map(([key, label]) => `<option value="${key}"${key === size ? " selected" : ""}>${label()}</option>`).join("")}</select>
         <button type="button" class="wp-save">${t("photo.save")}</button>
       </div>
       <p class="photo-said" role="status">${framed ? t("photo.mayBlock") : ""}</p>
@@ -390,7 +390,7 @@ export function mountPoster(root: HTMLElement, dialog: HTMLDialogElement, { cat,
       <p class="p-number"><small>№</small><b>${pad(cat.no(id))}</b><span>${id}</span>${complexity(cat, id)}</p>
       ${plain ? `<p class="p-brand"><b lang="ja">${BRAND}</b><span>hyakumon.com</span></p>` : `<p class="p-note"></p>
       <div class="p-tools">
-        <button type="button" class="p-back"><b aria-hidden="true">←</b><span>${t(label)}</span></button>
+        <button type="button" class="p-back"><b aria-hidden="true">←</b><span>${t(label as MessageKey)}</span></button>
         <button type="button" class="p-wall">${t("splash.wall")}</button>
         <button type="button" class="p-photo">${t("strip.photo")}</button>
         ${/\p{Script=Han}/u.test(f.ja) ? `<button type="button" class="p-kanji">${t("kanji.title")}</button>` : ""}

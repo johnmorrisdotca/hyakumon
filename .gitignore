@@ -11,3 +11,6 @@ concepts/**/*.js
 /coverage/
 /playwright-report/
 /test-results/
+# made from messages/ by concepts/2/scripts/make-messages.mjs
+/src/concepts/2/i18n/??.ts
+/src/concepts/2/i18n/zh-*.ts

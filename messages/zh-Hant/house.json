@@ -1,0 +1,12 @@
+{
+  "where": "這個家族在哪裡？",
+  "mapHome": "如今所在的地區",
+  "mapSeat": "據點城鎮",
+  "mapOld": "舊稱",
+  "mapMany": "這個家族在不同時期有過多處據點，圖中標出的是最著名的一處。",
+  "mapNone": "這個家族沒有唯一的據點，所以地圖上沒有標記。",
+  "mapNote": "圖釘標出的是今天地圖上的城鎮位置，圖上沒有舊時的國或藩的邊界。",
+  "mapLabel": "日本地圖，{prefecture}以顏色標出，{town}處有圖釘",
+  "mapLabelNone": "日本地圖",
+  "mapCredit": "地圖：Natural Earth（公有領域），經由 chizu。城鎮位置：kuni。"
+}

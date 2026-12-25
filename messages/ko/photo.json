@@ -1,0 +1,27 @@
+{
+  "pictures": "이미지",
+  "poster": "포스터",
+  "framed": "액자 모습 (전시된 그대로)",
+  "alone": "문장만",
+  "clear": "배경 없음",
+  "svg": "도면 파일",
+  "wallpaper": "배경화면",
+  "style": {
+    "label": "스타일",
+    "poster": "포스터",
+    "paper": "종이 위의 문장",
+    "dark": "어두운 배경"
+  },
+  "size": {
+    "label": "크기",
+    "screen": "이 화면에 맞춤",
+    "desktop": "데스크톱"
+  },
+  "save": "배경화면 저장",
+  "making": "이미지를 만드는 중…",
+  "preparing": "배경화면을 준비하는 중…",
+  "saved": "{name} 파일로 저장했습니다.",
+  "blocked": "저장되지 않았다면, 이 미리보기가 다운로드를 막고 있기 때문입니다. hyakumon.com에서는 저장됩니다.",
+  "mayBlock": "이 미리보기에서는 저장이 막힐 수 있습니다. hyakumon.com에서는 저장됩니다.",
+  "failed": "죄송합니다. 여기서는 이미지를 만들 수 없었습니다. hyakumon.com에서 다시 시도해 주세요."
+}

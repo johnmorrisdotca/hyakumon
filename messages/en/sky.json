@@ -1,0 +1,24 @@
+{
+  "title": "In the sky",
+  "credit": "Line drawings of the sky, not of the crest: the Sun, Moon and planets from wakusei-planets, the star figures from hoshi-stars.",
+  "fig": {
+    "sun": "The Sun",
+    "moon": "The Moon",
+    "mars": "Mars",
+    "mercury": "Mercury",
+    "jupiter": "Jupiter",
+    "venus": "Venus",
+    "saturn": "Saturn",
+    "orion-belt": "The belt of Orion (Mitsuboshi)",
+    "big-dipper": "The Big Dipper (Hokuto-shichisei)"
+  },
+  "about": {
+    "kuyo": "Kuyō means the nine luminaries of old Japanese astrology: the Sun, the Moon, the five planets you can see, and two points, Rahu and Ketu, that are not bodies at all. The crest shares a name with them. Here are the seven you can see.",
+    "shichiyo": "Shichiyō means the seven luminaries: the Sun, the Moon and the five planets you can see. They also give the days of the week their names in Japanese. The crest shares a name with them.",
+    "moon": "This crest shares a name with the Moon. Here is the Moon, drawn in lines.",
+    "sun": "This crest shares a name with the Sun (hi, 日). Here is the Sun, drawn in lines.",
+    "mitsuboshi": "Mitsuboshi, “three stars”, is also the Japanese name of the three stars in a row in Orion’s belt. The crest shares the name. This is how those stars sit in the sky.",
+    "moon-mitsuboshi": "This crest shares names with two things in the sky: the Moon, and the three stars of Orion’s belt (mitsuboshi). Here they are, drawn in lines.",
+    "nanatsuboshi": "Nanatsuboshi, “seven stars”, is also a Japanese name for the Big Dipper, which has seven stars. The crest shares the name. This is how those stars sit in the sky."
+  }
+}

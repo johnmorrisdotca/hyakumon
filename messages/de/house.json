@@ -1,0 +1,12 @@
+{
+  "where": "Wo war dieses Haus zu Hause?",
+  "mapHome": "Heimatgebiet heute",
+  "mapSeat": "Stammsitz",
+  "mapOld": "Alter Name",
+  "mapMany": "Dieses Haus hatte im Lauf der Zeit mehrere Stammsitze. Gezeigt wird der bekannteste.",
+  "mapNone": "Dieses Haus hat keinen einzelnen Stammsitz, daher ist nichts auf der Karte markiert.",
+  "mapNote": "Die Nadel markiert die Stadt auf der heutigen Karte, die alte Provinzen und Lehen nicht zeigt.",
+  "mapLabel": "Karte von Japan mit hervorgehobenem {prefecture} und einer Nadel bei {town}",
+  "mapLabelNone": "Karte von Japan",
+  "mapCredit": "Karte: Natural Earth, gemeinfrei, über chizu. Lage der Städte: kuni."
+}

@@ -1,0 +1,14 @@
+{
+  "title": "名前の書き順",
+  "pick": "この名前の漢字",
+  "on": "音読み",
+  "kun": "訓読み",
+  "meaning": "意味",
+  "inName": "この名前では",
+  "strokes": "{n}画",
+  "replay": "もう一度書く",
+  "strokeLabel": "{kanji}の書き順",
+  "noData": "この漢字は漢字データにありません。書き順データにあれば、書き順だけを表示します。",
+  "noStrokes": "書き順を読み込めませんでした。",
+  "credit": "漢字データ：KANJIDIC2（EDRDG の所有、そのライセンスのもとで使用）。書き順：KanjiVG（Ulrich Apel と協力者、CC BY-SA 3.0）。jisho 経由。"
+}

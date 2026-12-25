@@ -1,7 +1,6 @@
 // The site's words. Every phrase has a key; each language is a file of the same keys (en.js, ja.js, ...).
 // `t(key, vars)` says a phrase in the language now chosen, filling its {placeholders}; a phrase a language lacks is said in English.
 import { isRecord, prefs } from "../store.js";
-import en from "./en.js";
 import { DEFAULT, LANGUAGES } from "./languages.js";
 
 import type { LanguageCode } from "./languages.js";
@@ -19,8 +18,7 @@ interface Language {
   enabled: boolean;
   crests: boolean;
 }
-const HIDDEN: Language = { code: "pseudo", name: "Pseudo", english: "Long test text", short: "XX", dir: "ltr", enabled: false, crests: false };
-const known = (code: string | null): Language | null => LANGUAGES.find((l) => l.code === code) ?? (code === HIDDEN.code ? HIDDEN : null);
+const known = (code: string | null): Language | null => LANGUAGES.find((l) => l.code === code) ?? null;
 
 /** A language tag as a browser or a link writes it ("zh-TW", "ja-JP", "zh-hans") -> the code it means, whether or not it is enabled. */
 export function codeOf(tag: unknown): LanguageCode | null {
@@ -29,22 +27,19 @@ export function codeOf(tag: unknown): LanguageCode | null {
     const rest = parts.slice(1);
     return rest.includes("hant") || rest.some((p) => ["tw", "hk", "mo"].includes(p)) ? "zh-Hant" : "zh-Hans";
   }
-  return LANGUAGES.find((l) => l.code === parts[0])?.code ?? (parts[0] === HIDDEN.code ? HIDDEN.code : null);
+  return LANGUAGES.find((l) => l.code === parts[0])?.code ?? null;
 }
-const usable = (code: LanguageCode | null) => (code && (known(code)?.enabled || code === HIDDEN.code) ? code : null);
+const usable = (code: LanguageCode | null) => (code && known(code)?.enabled ? code : null);
 
-const dictionaries: Partial<Record<LanguageCode, Record<string, unknown>>> = { en };
+export type MessageKey = keyof typeof import("./en.js").default;
+const dictionaries: Partial<Record<LanguageCode, Record<string, string>>> = {};
 const tables: Partial<Record<LanguageCode, Record<string, unknown>>> = {};
-const english: Record<string, string> = en;
 let current: LanguageCode = DEFAULT;
 const listeners = new Set<(code: LanguageCode) => void>();
 
 type Variables = Record<string, string | number>;
 const fill = (text: string, vars?: Variables) => (vars ? text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole)) : text);
-export const t = (key: string, vars?: Variables) => {
-  const text = dictionaries[current]?.[key];
-  return fill(typeof text === "string" ? text : english[key] ?? key, vars);
-};
+export const t = (key: MessageKey, vars?: Variables) => fill(dictionaries[current]?.[key] ?? key, vars);
 export const lang = () => current;
 export const onLang = (fn: (code: LanguageCode) => void) => (listeners.add(fn), () => listeners.delete(fn));
 export const languages = (): Language[] => LANGUAGES.filter((l) => l.enabled);
@@ -56,7 +51,7 @@ export const ordinal = (n: number) => (current === "en" ? n + (n % 100 >= 11 && 
 const KANJI = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 /** A small count as a room number: kanji in Japanese, digits elsewhere. */
 export const numeral = (n: number) => (current === "ja" ? KANJI[n] || String(n) : String(n));
-export const number = (n: number | string) => Number(n).toLocaleString(current === "pseudo" ? "en" : current);
+export const number = (n: number | string) => Number(n).toLocaleString(current);
 
 /** The descriptive name of something the catalogue names: a crest, a family, a chapter or a house. `base` is the catalogue's own { en, ja };
     other languages read the package's `i18n/<code>` (houses: `crests.<code>.js`), kind by kind and id by id, and say the English where they have nothing. */
@@ -70,8 +65,9 @@ export const describe = (kind: NameKind, id: string, base: Name) => {
 
 const load = async (code: LanguageCode) => {
   if (!dictionaries[code]) {
-    const { default: words }: { default: unknown } = await import(/* @vite-ignore */ `./${code}.js`).catch(() => ({ default: en }));
-    dictionaries[code] = isRecord(words) ? words : en;
+    // only this language's words are loaded; the English is asked for only if they cannot be
+    const { default: words }: { default: Record<string, string> } = await import(/* @vite-ignore */ `./${code}.js`).catch(() => import(/* @vite-ignore */ `./${DEFAULT}.js`));
+    dictionaries[code] = words;
   }
   if (known(code)?.crests && !tables[code]) {
     const [names, { default: houses }] = await Promise.all([
@@ -84,7 +80,7 @@ const load = async (code: LanguageCode) => {
 
 const applyToPage = () => {
   const root = document.documentElement;
-  root.lang = current === "pseudo" ? "en" : current;
+  root.lang = current;
   root.dir = known(current)?.dir ?? "ltr";
 };
 
@@ -121,13 +117,13 @@ applyToPage();
 /** Writes the current language into the page's own words: [data-t] is a text, [data-aria] a name for assistive technology, [data-title] a tooltip, [data-label] both
     (with [data-key] a shortcut after it), [data-placeholder] a field's hint. */
 export function translatePage(root: ParentNode = document) {
-  for (const node of root.querySelectorAll<HTMLElement>("[data-t]")) node.textContent = t(node.dataset.t ?? "");
-  for (const node of root.querySelectorAll<HTMLElement>("[data-aria]")) node.setAttribute("aria-label", t(node.dataset.aria ?? ""));
-  for (const node of root.querySelectorAll<HTMLElement>("[data-title]")) node.title = node.dataset.key ? `${t(node.dataset.title ?? "")} (${node.dataset.key})` : t(node.dataset.title ?? "");
+  for (const node of root.querySelectorAll<HTMLElement>("[data-t]")) node.textContent = t(node.dataset.t as MessageKey);
+  for (const node of root.querySelectorAll<HTMLElement>("[data-aria]")) node.setAttribute("aria-label", t(node.dataset.aria as MessageKey));
+  for (const node of root.querySelectorAll<HTMLElement>("[data-title]")) node.title = node.dataset.key ? `${t(node.dataset.title as MessageKey)} (${node.dataset.key})` : t(node.dataset.title as MessageKey);
   for (const node of root.querySelectorAll<HTMLElement>("[data-label]")) {
-    const text = t(node.dataset.label ?? "");
+    const text = t(node.dataset.label as MessageKey);
     node.setAttribute("aria-label", text);
     node.title = node.dataset.key ? `${text} (${node.dataset.key})` : text;
   }
-  for (const node of root.querySelectorAll<HTMLInputElement>("[data-placeholder]")) node.placeholder = t(node.dataset.placeholder ?? "");
+  for (const node of root.querySelectorAll<HTMLInputElement>("[data-placeholder]")) node.placeholder = t(node.dataset.placeholder as MessageKey);
 }

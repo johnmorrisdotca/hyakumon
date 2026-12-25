@@ -1,0 +1,51 @@
+{
+  "title": "Réglages du tracé",
+  "reset": "Réinitialiser",
+  "speed": {
+    "label": "Vitesse",
+    "slow": "Lente",
+    "normal": "Normale",
+    "fast": "Rapide"
+  },
+  "guides": {
+    "label": "Lignes guides",
+    "show": "Afficher",
+    "hide": "Masquer"
+  },
+  "fill": {
+    "label": "Formes",
+    "filled": "Pleines",
+    "outline": "Contour seul"
+  },
+  "pen": {
+    "label": "Le stylet suit les lignes"
+  },
+  "on": "Activé",
+  "off": "Désactivé",
+  "captions": {
+    "label": "Notes d’étape",
+    "off": "Aucune",
+    "en": "Anglais",
+    "ja": "Japonais",
+    "both": "Les deux"
+  },
+  "trigger": {
+    "label": "Début du tracé",
+    "faced": "Quand je lui fais face",
+    "click": "Quand j’appuie sur ↻"
+  },
+  "loop": {
+    "label": "Répéter"
+  },
+  "finish": {
+    "label": "Emblème terminé",
+    "clean": "Épuré",
+    "construction": "Avec la construction"
+  },
+  "ink": {
+    "label": "Encre"
+  },
+  "paper": {
+    "label": "Papier"
+  }
+}

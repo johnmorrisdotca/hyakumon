@@ -1,0 +1,22 @@
+{
+  "search": "이름, 종류, 읽는 법, 로마자",
+  "searchLabel": "문장 검색",
+  "go": "검색",
+  "view": "보기",
+  "sign": "안내판",
+  "list": "목록",
+  "wings": "전시동",
+  "found": "{n}건 찾았습니다",
+  "here": "현재 위치",
+  "choose": "전시실을 선택하세요.",
+  "wing": "제{no}동 {name}: 전시실 {range}, 문장 {total}종",
+  "book": "나의 문장첩",
+  "openBook": "문장첩 열기",
+  "tower": "복잡한 문장의 탑",
+  "floor": "{floor}층",
+  "goldenNote": "흰 전시실 안의 황금의 방",
+  "outside": "바깥에서 보기",
+  "inside": "안쪽, {n}번 방",
+  "samurai": "사무라이의 방",
+  "about": "이 전시관에 대하여"
+}

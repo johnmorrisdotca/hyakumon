@@ -1,0 +1,11 @@
+{
+  "tower": "复杂度之塔，第 {floor} 层",
+  "towerSub": "每上一层，家纹就更难绘制一些。",
+  "samurai": "武士厅 {n}/{total}",
+  "samuraiSub": "武家的家纹",
+  "golden": "黄金之间",
+  "goldenSub": "白色展厅之中，嵌着一间黄金之室。请入内参观。",
+  "goldenInside": "黄金之间，第 {n} 室",
+  "goldenInsideSub": "最受喜爱的纹样，各以最朴素的原形呈现",
+  "goldenSign": "一间时代风格展室，请入内。"
+}

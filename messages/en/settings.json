@@ -1,0 +1,51 @@
+{
+  "title": "How crests draw",
+  "reset": "Reset settings",
+  "speed": {
+    "label": "Speed",
+    "slow": "Slow",
+    "normal": "Normal",
+    "fast": "Fast"
+  },
+  "guides": {
+    "label": "Guide lines",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "fill": {
+    "label": "Shapes",
+    "filled": "Filled",
+    "outline": "Outline only"
+  },
+  "pen": {
+    "label": "Pen follows the lines"
+  },
+  "on": "On",
+  "off": "Off",
+  "captions": {
+    "label": "Step notes",
+    "off": "Off",
+    "en": "English",
+    "ja": "Japanese",
+    "both": "Both"
+  },
+  "trigger": {
+    "label": "Start drawing",
+    "faced": "When I face it",
+    "click": "When I press ↻"
+  },
+  "loop": {
+    "label": "Repeat"
+  },
+  "finish": {
+    "label": "Finished crest",
+    "clean": "Clean",
+    "construction": "With construction"
+  },
+  "ink": {
+    "label": "Ink"
+  },
+  "paper": {
+    "label": "Paper"
+  }
+}

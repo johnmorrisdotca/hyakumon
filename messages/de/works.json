@@ -1,0 +1,41 @@
+{
+  "count": "{n} Projekte",
+  "group": {
+    "games": "Spiele",
+    "puzzles": "Rätsel",
+    "dice": "Würfel und Seeds",
+    "japanese": "Werkzeuge für Japanisch",
+    "crests": "Japanisches Design und Wappen",
+    "world": "Welt und Karten",
+    "money": "Geld und Prognosen",
+    "space": "Weltraum",
+    "sports": "Sport",
+    "pictures": "Bilder und Oberfläche",
+    "tools": "Werkzeuge für Entwickler",
+    "fonts": "Schriften"
+  },
+  "michroma-jp": {
+    "summary": "Eine breite Auszeichnungsschrift in lateinischen Buchstaben und Kana für Schiffsnamen, Planetenbeschriftungen und Flugnummern."
+  },
+  "asanova": {
+    "summary": "Eine Auszeichnungsschrift ohne Groß- und Kleinschreibung für lateinische Buchstaben, Hiragana und Katakana, normal und fett."
+  },
+  "kamon-font": {
+    "gloss": "Wappenschrift",
+    "summary": "Japanische Familienwappen als Schrift: auf dem Computer installiert oder in kleinen Teilen in eine Webseite geladen."
+  },
+  "moji-editor": {
+    "gloss": "Schriftzeichen",
+    "summary": "Ein kleiner Editor für Schriften, die aus Code gezeichnet werden: Linien und Kurven lassen sich Zeichen für Zeichen verschieben."
+  },
+  "nanori": {
+    "gloss": "den eigenen Namen nennen",
+    "summary": "Ein Generator für japanische Familien- und Vornamen in Kanji, Kana und Umschrift, mit festlegbarem Startwert."
+  },
+  "rest-in-pieces": {
+    "gloss": "ein Wortspiel mit Ruhe in Frieden",
+    "summary": "Reproduzierbare Testdaten und simulierte REST-APIs mit Filtern, Seiteneinteilung und nachgestellten Verzögerungen und Fehlern."
+  },
+  "site": "Website",
+  "demo": "Demo"
+}

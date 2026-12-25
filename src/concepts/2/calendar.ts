@@ -6,7 +6,7 @@ let design: Promise<typeof import("https://cdn.jsdelivr.net/npm/@johnmorrisdotca
 const load = () => (design ??= import(/* @vite-ignore */ SUN).then((module) => module.calendarIcon).catch(() => null));
 
 /** The language as Intl knows it. */
-export const locale = () => (lang() === "pseudo" ? "en" : lang());
+export const locale = () => lang();
 /** A date written out in the visitor's language. */
 export const longDate = (date: Date) => new Intl.DateTimeFormat(locale(), { dateStyle: "full" }).format(date);
 

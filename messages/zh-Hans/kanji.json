@@ -1,0 +1,14 @@
+{
+  "title": "书写名称",
+  "pick": "名称中的汉字",
+  "on": "音读",
+  "kun": "训读",
+  "meaning": "含义",
+  "inName": "在这个名称里",
+  "strokes": "{n}画",
+  "replay": "再写一遍",
+  "strokeLabel": "{kanji}的笔顺",
+  "noData": "这个汉字不在汉字数据中，所以只在笔顺数据里有它时才显示笔画。",
+  "noStrokes": "无法加载笔顺。",
+  "credit": "汉字数据：KANJIDIC2（EDRDG 所有，依其许可使用）。笔顺：KanjiVG（Ulrich Apel 及贡献者，CC BY-SA 3.0）。经由 jisho。"
+}

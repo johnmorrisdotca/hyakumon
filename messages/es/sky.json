@@ -1,0 +1,24 @@
+{
+  "title": "En el cielo",
+  "credit": "Dibujos de líneas del cielo, no del emblema: el Sol, la Luna y los planetas de wakusei-planets, las figuras de estrellas de hoshi-stars.",
+  "fig": {
+    "sun": "El Sol",
+    "moon": "La Luna",
+    "mars": "Marte",
+    "mercury": "Mercurio",
+    "jupiter": "Júpiter",
+    "venus": "Venus",
+    "saturn": "Saturno",
+    "orion-belt": "El cinturón de Orión (Mitsuboshi)",
+    "big-dipper": "La Osa Mayor (Hokuto-shichisei)"
+  },
+  "about": {
+    "kuyo": "Kuyō significa los nueve astros de la antigua astrología japonesa: el Sol, la Luna, los cinco planetas visibles y dos puntos, Rahu y Ketu, que no son cuerpos celestes. El emblema comparte su nombre. Aquí están los siete que se pueden ver.",
+    "shichiyo": "Shichiyō significa los siete astros: el Sol, la Luna y los cinco planetas visibles. En japonés también dan nombre a los días de la semana. El emblema comparte su nombre.",
+    "moon": "Este emblema comparte su nombre con la Luna. Aquí está la Luna, dibujada con líneas.",
+    "sun": "Este emblema comparte su nombre con el Sol (hi, 日). Aquí está el Sol, dibujado con líneas.",
+    "mitsuboshi": "Mitsuboshi, «tres estrellas», es también el nombre japonés de las tres estrellas en fila del cinturón de Orión. El emblema comparte el nombre. Así se colocan esas estrellas en el cielo.",
+    "moon-mitsuboshi": "Este emblema comparte nombre con dos cosas del cielo: la Luna y las tres estrellas del cinturón de Orión (mitsuboshi). Aquí están, dibujadas con líneas.",
+    "nanatsuboshi": "Nanatsuboshi, «siete estrellas», es también un nombre japonés de la Osa Mayor, que tiene siete estrellas. El emblema comparte el nombre. Así se colocan esas estrellas en el cielo."
+  }
+}

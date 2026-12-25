@@ -4,7 +4,7 @@ import { empty as emptyFamilies } from "./data/book-families.js";
 import { BAY_HOUSES, GOLDEN, HOUSES, TOWER } from "./halls.js";
 import { floorSvg, FACILITIES, OPEN_GROUND } from "./building-draw.js";
 import { museumPlan } from "./plan.js";
-import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t } from "./i18n/index.js";
+import { describe as describeName, lang, linkLanguage, number, numeral, onLang, t, type MessageKey } from "./i18n/index.js";
 import { mountPageSignIn, siteHeader } from "./header.js";
 import { currentId } from "./names.js";
 import { mountLanguage } from "./picker.js";
@@ -173,12 +173,12 @@ const marksOf = (r: Room, limit: number) => {
   if (ids.length <= limit + 2) limit = ids.length;
   return `<span class="map-marks">${ids.slice(0, limit).map((id) => `<span class="mark" data-crest="${esc(id)}" aria-hidden="true"></span>`).join("")}${ids.length > limit ? `<span class="map-more">${t("building.more", { n: number(ids.length - limit) })}</span>` : ""}</span>`;
 };
-const noteOf = (r: Room) => (["cafe", "shop", "info", "cloak"].includes(r.kind) ? t(`building.hours.${r.kind}`) : "");
+const noteOf = (r: Room) => (["cafe", "shop", "info", "cloak"].includes(r.kind) ? t(`building.hours.${r.kind}` as MessageKey) : "");
 
 function popup(r: Room, floor: Floor) {
   const name = roomLabel(r), code = roomCode(r);
   const works = r.works === undefined ? null : r.works;
-  const meta = works === null ? t(`building.about.${r.kind}`) : `${t("finder.floor", { floor: floor.level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`;
+  const meta = works === null ? t(`building.about.${r.kind}` as MessageKey) : `${t("finder.floor", { floor: floor.level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`;
   const note = works === null && !OPEN_GROUND.includes(r.kind) ? noteOf(r) : "";
   return `<p class="map-pop-code">${code ? `${esc(code)} · ` : ""}${t(works === null ? "building.facility" : "chrome.gallery")}</p>
     <h3>${esc(name)}</h3><p class="map-pop-meta">${esc(meta)}</p>
@@ -200,7 +200,7 @@ function detail() {
       <optgroup label="${esc(t("building.galleries"))}">${options(galleries)}</optgroup>
       <optgroup label="${esc(t("building.facilities"))}">${options(others)}</optgroup>
     </select>
-    ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${works === undefined ? esc(t(`building.about.${choice.kind}`)) : `${t("finder.floor", { floor: level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`}</p>
+    ${choice ? `<p class="building-room-info">${modelView || choice === here ? `<span class="building-dot"></span>${t("finder.here")} · ` : ""}${works === undefined ? esc(t(`building.about.${choice.kind}` as MessageKey)) : `${t("finder.floor", { floor: level })}${works ? ` · ${t("grid.works", { n: number(works) })}` : ""}`}</p>
     ${works ? marksOf(choice, 10) : ""}
     ${choice.path ? `<a class="building-open" href="${esc(translatedPath(roomAddress(choice)))}">${t("building.openRoom")} <span aria-hidden="true">↗</span></a>` : ""}` : ""}`;
 }
@@ -292,7 +292,7 @@ function render() {
       const chosen = before?.getAttribute(name);
       if (chosen) bar.setAttribute(name, chosen);
     }
-    bar.words = Object.fromEntries(VIEW_WORDS.map((key) => [key, t(`view.${key}`)]));
+    bar.words = Object.fromEntries(VIEW_WORDS.map((key) => [key, t(`view.${key}` as MessageKey)]));
     bar.addEventListener("kazoku-viewchange", (event) => {
       if (event instanceof CustomEvent) viewChanged(event, bar);
     });
@@ -463,7 +463,7 @@ function showRoom() {
 }
 
 function labeller(item: LabelItem) {
-  const name = (kind: string) => t(`building.${kind}`);
+  const name = (kind: string) => t(`building.${kind}` as MessageKey);
   if (item.kind === "wing") return { text: item.wing === "tower" ? t("finder.tower") : describeName("chapters", item.wing, catalogue.chapters.find((chapter) => chapter.id === item.wing)!), tier: 0 };
   const code = roomCode(item);
   switch (item.kind) {

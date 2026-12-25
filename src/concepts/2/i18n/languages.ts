@@ -13,4 +13,4 @@ export const LANGUAGES = [
   { code: "ko", flag: "KR", name: "한국어", english: "Korean", short: "KO", dir: "ltr", enabled: true, crests: true },
 ] as const;
 
-export type LanguageCode = typeof LANGUAGES[number]["code"] | "pseudo";
+export type LanguageCode = typeof LANGUAGES[number]["code"];

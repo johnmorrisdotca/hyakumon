@@ -1,0 +1,12 @@
+{
+  "where": "Où était cette maison\u00a0?",
+  "mapHome": "Région d’origine aujourd’hui",
+  "mapSeat": "Siège",
+  "mapOld": "Ancien nom",
+  "mapMany": "Cette maison a eu plusieurs sièges au fil du temps. Le plus connu est indiqué.",
+  "mapNone": "Cette maison n’a pas de siège unique\u00a0: rien n’est marqué sur la carte.",
+  "mapNote": "L’épingle marque la ville sur la carte actuelle, qui ne montre pas les anciennes provinces ni les anciens fiefs.",
+  "mapLabel": "Carte du Japon avec {prefecture} en surbrillance et une épingle à {town}",
+  "mapLabelNone": "Carte du Japon",
+  "mapCredit": "Carte\u00a0: Natural Earth, domaine public, via chizu. Positions des villes\u00a0: kuni."
+}

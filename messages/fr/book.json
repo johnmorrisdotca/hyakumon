@@ -1,0 +1,14 @@
+{
+  "title": "Carnet",
+  "mine": "Mon carnet d’emblèmes",
+  "count": "Emblèmes conservés\u00a0: {n}",
+  "chapters": "Chapitres",
+  "saved": "Conservé dans ce navigateur.",
+  "blank": "Encore vierge",
+  "empty": "Votre carnet est vide. Appuyez sur le signet d’un emblème que vous souhaitez garder\u00a0: il s’inscrit ici.",
+  "nothing": "Rien n’est encore conservé dans ce chapitre.",
+  "poster": "Affiche",
+  "backToBook": "Retour à votre carnet",
+  "backToGallery": "Retour à la galerie",
+  "keptOn": "Conservé le {date}"
+}

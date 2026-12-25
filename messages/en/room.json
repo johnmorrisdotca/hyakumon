@@ -1,0 +1,11 @@
+{
+  "tower": "Tower of Complexity, floor {floor}",
+  "towerSub": "Each floor is harder to draw than the one below.",
+  "samurai": "Hall of Samurai {n}/{total}",
+  "samuraiSub": "Crests of warrior houses",
+  "golden": "The Golden Room",
+  "goldenSub": "A golden room built inside the white gallery. Step in.",
+  "goldenInside": "The Golden Room, room {n}",
+  "goldenInsideSub": "The best-loved motifs, each in its plain form",
+  "goldenSign": "A period room. Step inside."
+}

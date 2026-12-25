@@ -1,0 +1,19 @@
+{
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "face": "Ver este emblema de frente",
+  "hint": "Arrastrar para mirar alrededor. Mirar hacia arriba muestra toda la sala. ← → para avanzar, también por las puertas. [ ] para cambiar de sala.",
+  "again": "Dibujar de nuevo",
+  "construction": "Ver la construcción",
+  "closer": "Acercarse o alejarse",
+  "label": "Leer la cartela",
+  "poster": "Este emblema como póster",
+  "photo": "Tomar una foto",
+  "share": "Compartir este emblema",
+  "like": "Me gusta",
+  "liked": "Marcado como me gusta. Quitar",
+  "keep": "Guardar en mi libro de emblemas",
+  "kept": "En mi libro de emblemas. Quitar",
+  "keptToast": "Guardado en mi libro de emblemas",
+  "unkeptToast": "Quitado de mi libro de emblemas"
+}

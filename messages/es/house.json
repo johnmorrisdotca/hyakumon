@@ -1,0 +1,12 @@
+{
+  "where": "¿Dónde estaba esta casa?",
+  "mapHome": "Zona de origen hoy",
+  "mapSeat": "Sede",
+  "mapOld": "Nombre antiguo",
+  "mapMany": "Esta casa tuvo más de una sede a lo largo del tiempo. Se muestra la más conocida.",
+  "mapNone": "Esta casa no tiene una sede única, así que no se marca nada en el mapa.",
+  "mapNote": "El marcador señala la ciudad en el mapa actual, que no muestra las antiguas provincias ni los antiguos dominios.",
+  "mapLabel": "Mapa de Japón con {prefecture} resaltada y un marcador en {town}",
+  "mapLabelNone": "Mapa de Japón",
+  "mapCredit": "Mapa: Natural Earth, dominio público, mediante chizu. Posiciones de las ciudades: kuni."
+}

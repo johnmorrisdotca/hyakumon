@@ -1,0 +1,14 @@
+{
+  "title": "Write the name",
+  "pick": "Kanji in this name",
+  "on": "On reading",
+  "kun": "Kun reading",
+  "meaning": "Meaning",
+  "inName": "In this name",
+  "strokes": "{n} strokes",
+  "replay": "Write it again",
+  "strokeLabel": "Stroke order of {kanji}",
+  "noData": "This kanji is not in the kanji data, so only its strokes can be shown, if the stroke data has it.",
+  "noStrokes": "The stroke order could not be loaded.",
+  "credit": "Kanji data: KANJIDIC2, property of the EDRDG, used under its licence. Stroke order: KanjiVG, by Ulrich Apel and contributors (CC BY-SA 3.0). Through jisho."
+}

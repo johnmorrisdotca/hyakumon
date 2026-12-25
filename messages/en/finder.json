@@ -1,0 +1,22 @@
+{
+  "search": "Name, kind, reading, romaji",
+  "searchLabel": "Search crests",
+  "go": "Search",
+  "view": "View",
+  "sign": "Sign",
+  "list": "List",
+  "wings": "Wings",
+  "found": "Crests found: {n}",
+  "here": "You are here",
+  "choose": "Choose a gallery.",
+  "wing": "Wing {no}, {name}: galleries {range}, {total} crests",
+  "book": "Your crest book",
+  "openBook": "Open your book",
+  "tower": "Tower of Complexity",
+  "floor": "Floor {floor}",
+  "goldenNote": "a golden room inside the white gallery",
+  "outside": "From outside",
+  "inside": "Inside, room {n}",
+  "samurai": "Hall of Samurai",
+  "about": "About"
+}

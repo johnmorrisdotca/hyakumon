@@ -1,0 +1,27 @@
+{
+  "pictures": "圖片",
+  "poster": "海報",
+  "framed": "裝框，一如展出時",
+  "alone": "僅家紋",
+  "clear": "透明背景",
+  "svg": "繪圖檔案",
+  "wallpaper": "桌布",
+  "style": {
+    "label": "樣式",
+    "poster": "海報",
+    "paper": "紙上的家紋",
+    "dark": "深色"
+  },
+  "size": {
+    "label": "尺寸",
+    "screen": "符合此螢幕",
+    "desktop": "桌面"
+  },
+  "save": "儲存桌布",
+  "making": "正在產生圖片…",
+  "preparing": "正在準備桌布…",
+  "saved": "已儲存為 {name}。",
+  "blocked": "如果沒有儲存成功，是因為此預覽頁禁止下載。請到 hyakumon.com 使用。",
+  "mayBlock": "此預覽頁可能無法儲存，在 hyakumon.com 上可以正常使用。",
+  "failed": "抱歉，這裡無法產生圖片。請到 hyakumon.com 重試。"
+}

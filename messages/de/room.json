@@ -1,0 +1,11 @@
+{
+  "tower": "Turm der Komplexität, Etage {floor}",
+  "towerSub": "Jede Etage ist schwerer zu zeichnen als die darunter.",
+  "samurai": "Halle der Samurai {n}/{total}",
+  "samuraiSub": "Wappen der Kriegerfamilien",
+  "golden": "Der Goldene Raum",
+  "goldenSub": "Ein goldener Raum inmitten der weißen Galerie. Treten Sie ein.",
+  "goldenInside": "Der Goldene Raum, Raum {n}",
+  "goldenInsideSub": "Die beliebtesten Motive, jedes in seiner schlichten Form",
+  "goldenSign": "Ein Epochenraum. Treten Sie ein."
+}

@@ -1,0 +1,22 @@
+{
+  "search": "名前・種類・読み・ローマ字",
+  "searchLabel": "紋をさがす",
+  "go": "さがす",
+  "view": "表示",
+  "sign": "案内板",
+  "list": "一覧",
+  "wings": "棟",
+  "found": "{n}件",
+  "here": "現在地",
+  "choose": "行きたい展示室をえらんでください。",
+  "wing": "第{no}棟 {name}：展示室 {range}、{total}種",
+  "book": "紋帳",
+  "openBook": "紋帳をひらく",
+  "tower": "複雑な紋の塔",
+  "floor": "{floor}階",
+  "goldenNote": "白い展示室の中の黄金の間",
+  "outside": "外から見る",
+  "inside": "中 第{n}室",
+  "samurai": "侍の間",
+  "about": "この館について"
+}

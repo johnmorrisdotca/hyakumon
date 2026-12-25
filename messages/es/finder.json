@@ -1,0 +1,22 @@
+{
+  "search": "Nombre, tipo, lectura, romaji",
+  "searchLabel": "Buscar emblemas",
+  "go": "Buscar",
+  "view": "Vista",
+  "sign": "Letrero",
+  "list": "Lista",
+  "wings": "Alas",
+  "found": "Emblemas encontrados: {n}",
+  "here": "Usted está aquí",
+  "choose": "Elija una galería.",
+  "wing": "Ala {no}, {name}: galerías {range}, {total} emblemas",
+  "book": "Mi libro de emblemas",
+  "openBook": "Abrir mi libro",
+  "tower": "Torre de la Complejidad",
+  "floor": "Planta {floor}",
+  "goldenNote": "una sala dorada dentro de la galería blanca",
+  "outside": "Vista desde fuera",
+  "inside": "Dentro, sala {n}",
+  "samurai": "Salón de los Samuráis",
+  "about": "Acerca de"
+}

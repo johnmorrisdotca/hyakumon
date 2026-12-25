@@ -1,0 +1,14 @@
+{
+  "title": "紋冊",
+  "mine": "我的紋冊",
+  "count": "已收入 {n} 枚家紋",
+  "chapters": "章節",
+  "saved": "儲存在此瀏覽器中。",
+  "blank": "尚為空白",
+  "empty": "您的紋冊還是空的。點選喜歡的家紋上的絲帶，它就會被記入這裡。",
+  "nothing": "這一章還沒有收入家紋。",
+  "poster": "海報",
+  "backToBook": "返回紋冊",
+  "backToGallery": "返回展廳",
+  "keptOn": "{date}收入"
+}

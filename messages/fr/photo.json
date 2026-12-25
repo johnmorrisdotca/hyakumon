@@ -1,0 +1,27 @@
+{
+  "pictures": "Images",
+  "poster": "L’affiche",
+  "framed": "Encadré, tel qu’il est accroché",
+  "alone": "L’emblème seul",
+  "clear": "fond transparent",
+  "svg": "Le fichier de dessin",
+  "wallpaper": "Fond d’écran",
+  "style": {
+    "label": "Style",
+    "poster": "Affiche",
+    "paper": "Emblème sur papier",
+    "dark": "Sombre"
+  },
+  "size": {
+    "label": "Taille",
+    "screen": "Adapter à cet écran",
+    "desktop": "Bureau"
+  },
+  "save": "Enregistrer le fond d’écran",
+  "making": "Création de l’image…",
+  "preparing": "Préparation de votre fond d’écran…",
+  "saved": "Enregistré sous {name}.",
+  "blocked": "Si rien n’a été enregistré, cet aperçu bloque les téléchargements. Cela fonctionne sur hyakumon.com.",
+  "mayBlock": "L’enregistrement peut être bloqué dans cet aperçu. Cela fonctionne sur hyakumon.com.",
+  "failed": "Désolé, l’image n’a pas pu être créée ici. Veuillez réessayer sur hyakumon.com."
+}

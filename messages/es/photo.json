@@ -1,0 +1,27 @@
+{
+  "pictures": "Imágenes",
+  "poster": "El póster",
+  "framed": "Enmarcado, tal como cuelga",
+  "alone": "El emblema solo",
+  "clear": "fondo transparente",
+  "svg": "El archivo de dibujo",
+  "wallpaper": "Fondo de pantalla",
+  "style": {
+    "label": "Estilo",
+    "poster": "Póster",
+    "paper": "Emblema sobre papel",
+    "dark": "Oscuro"
+  },
+  "size": {
+    "label": "Tamaño",
+    "screen": "Ajustar a esta pantalla",
+    "desktop": "Escritorio"
+  },
+  "save": "Guardar fondo de pantalla",
+  "making": "Creando la imagen…",
+  "preparing": "Preparando el fondo de pantalla…",
+  "saved": "Guardado como {name}.",
+  "blocked": "Si no se guardó nada, esta vista previa bloquea las descargas. Funciona en hyakumon.com.",
+  "mayBlock": "Es posible que esta vista previa bloquee el guardado. Funciona en hyakumon.com.",
+  "failed": "Lo sentimos, no se pudo crear la imagen aquí. Inténtelo en hyakumon.com."
+}

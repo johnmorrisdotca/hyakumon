@@ -1,31 +1,51 @@
-// Checks the site's words. It fails when:
-//   - a language lacks a key, or has one English does not have;
+// Checks the site's words, messages/<language>/<topic>.json. It fails when:
+//   - a language lacks a key, has one English does not have, or a file says a key twice;
 //   - a phrase's {placeholders} differ from the English, or it holds < > & or a straight double quote;
-//   - a key the code asks for is not in en.js, or a key in en.js is not used anywhere;
-//   - the pages' own English (what shows before the script runs) differs from en.js;
+//   - a key the code asks for is not in the English, or an English key is not used anywhere;
+//   - the pages' own English (what shows before the script runs) differs from the messages;
 //   - the app files still hold a Japanese character, a bi( call or a bare English label outside the dictionaries and the data files.
 //   pnpm build && pnpm lint:i18n
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const problems = [];
 const fail = (message) => problems.push(message);
 
 const { LANGUAGES, DEFAULT } = await import(pathToFileURL(path.join(root, "i18n/languages.js")).href);
-const load = async (name) => (await import(pathToFileURL(path.join(root, "i18n", `${name}.js`)).href)).default;
-const english = await load(DEFAULT);
+const messages = path.resolve(root, "../../messages");
+/** One file's phrases as dotted keys. Read as a syntax tree, so that a key said twice is seen. */
+const readTopic = (code, file) => {
+  const source = ts.parseJsonText(file, readFileSync(path.join(messages, code, file), "utf8"));
+  if (source.parseDiagnostics.length) fail(`${code}/${file}: not JSON`);
+  const words = [];
+  const walk = (node, prefix) => {
+    const seen = new Set();
+    for (const property of node.properties) {
+      const name = property.name.text;
+      const key = `${prefix}.${name}`;
+      if (seen.has(name)) fail(`${code}/${file}: "${key}" is said twice`);
+      seen.add(name);
+      if (ts.isObjectLiteralExpression(property.initializer)) walk(property.initializer, key);
+      else words.push([key, ts.isStringLiteral(property.initializer) ? property.initializer.text : null]);
+    }
+  };
+  walk(source.statements[0].expression, file.slice(0, -".json".length));
+  return words;
+};
+const load = (code) => Object.fromEntries(readdirSync(path.join(messages, code)).flatMap((file) => readTopic(code, file)));
+const english = load(DEFAULT);
 const keys = Object.keys(english);
-const holes = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+const holes = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 
 // ---- every language against the English
-const files = readdirSync(path.join(root, "i18n")).filter((f) => f.endsWith(".js") && !["index.js", "languages.js"].includes(f) && !f.startsWith("crests."));
-const codes = files.map((f) => f.slice(0, -3));
-for (const language of LANGUAGES) if (language.enabled && !codes.includes(language.code)) fail(`${language.code} is enabled but i18n/${language.code}.js does not exist`);
+const codes = readdirSync(messages);
+for (const language of LANGUAGES) if (language.enabled && !codes.includes(language.code)) fail(`${language.code} is enabled but messages/${language.code} does not exist`);
 for (const code of codes) {
-  if (code !== "pseudo" && !LANGUAGES.some((l) => l.code === code)) fail(`i18n/${code}.js is not in LANGUAGES`);
-  const words = await load(code);
+  if (!LANGUAGES.some((l) => l.code === code)) fail(`messages/${code} is not in LANGUAGES`);
+  const words = load(code);
   for (const key of keys) if (!(key in words)) fail(`${code}: missing "${key}"`);
   for (const key of Object.keys(words)) if (!(key in english)) fail(`${code}: extra "${key}"`);
   for (const key of keys) {
@@ -38,7 +58,6 @@ for (const code of codes) {
     if (/[<>&"]/.test(text)) fail(`${code}: "${key}" holds < > & or a double quote`);
   }
 }
-for (const key of keys) if (/[<>&"]/.test(english[key])) fail(`en: "${key}" holds < > & or a double quote`);
 
 // ---- the code against the dictionary
 const read = (file) => readFileSync(path.join(root, file), "utf8");
@@ -55,20 +74,20 @@ const asked = new Set();
 for (const m of everything.matchAll(/\bt\(\s*["'`]([\w.]+)["'`]/g)) asked.add(m[1]);
 for (const m of everything.matchAll(/data-(?:t|label|aria|title|placeholder)="([\w.]+)"/g)) asked.add(m[1]);
 for (const m of everything.matchAll(/\blabel:\s*"([\w.]+)"/g)) asked.add(m[1]);
-for (const key of asked) if (!(key in english)) fail(`the code asks for "${key}", which en.js does not have`);
+for (const key of asked) if (!(key in english)) fail(`the code asks for "${key}", which the English does not have`);
 const prefixes = [...everything.matchAll(/`([\w.]+)\$\{/g)].map((m) => m[1]);
 const quoted = (key) => everything.includes(`"${key}"`) || everything.includes(`'${key}'`);
-for (const key of keys) if (!asked.has(key) && !prefixes.some((p) => key.startsWith(p)) && !quoted(key)) fail(`"${key}" is in en.js but nothing uses it`);
+for (const key of keys) if (!asked.has(key) && !prefixes.some((p) => key.startsWith(p)) && !quoted(key)) fail(`"${key}" is in the English but nothing uses it`);
 
 // ---- what each page says before the script runs is the English
 for (const file of pages) {
-  for (const m of text[file].matchAll(/data-t="([\w.]+)"[^>]*>([^<]*)</g)) if (english[m[1]] !== m[2]) fail(`${file}: "${m[1]}" reads "${m[2]}", en.js says "${english[m[1]]}"`);
+  for (const m of text[file].matchAll(/data-t="([\w.]+)"[^>]*>([^<]*)</g)) if (english[m[1]] !== m[2]) fail(`${file}: "${m[1]}" reads "${m[2]}", the English says "${english[m[1]]}"`);
   for (const [tag] of text[file].matchAll(/<[^>]*data-(?:label|aria|title)="[\w.]+"[^>]*>/g)) {
     const label = /aria-label="([^"]*)"/.exec(tag)?.[1];
     const title = /\stitle="([^"]*)"/.exec(tag)?.[1]?.replace(/ \([^)]*\)$/, "");
     const said = (attribute, written) => {
       const key = new RegExp(`data-${attribute}="([\\w.]+)"`).exec(tag)?.[1];
-      if (key && written !== undefined && written !== english[key]) fail(`${file}: "${key}" is written "${written}", en.js says "${english[key]}"`);
+      if (key && written !== undefined && written !== english[key]) fail(`${file}: "${key}" is written "${written}", the English says "${english[key]}"`);
     };
     said("aria", label);
     said("title", title);
@@ -107,4 +126,4 @@ if (problems.length) {
   console.error(`check-i18n: ${problems.length} problem${problems.length === 1 ? "" : "s"}\n` + problems.map((p) => `  ${p}`).join("\n"));
   process.exit(1);
 }
-console.log(`check-i18n: ${keys.length} keys, ${codes.filter((c) => c !== "pseudo").length} languages (${LANGUAGES.filter((l) => l.enabled).map((l) => l.code).join(", ")} on), no gaps`);
+console.log(`check-i18n: ${keys.length} keys, ${codes.length} languages (${LANGUAGES.filter((l) => l.enabled).map((l) => l.code).join(", ")} on), no gaps`);

@@ -1,0 +1,41 @@
+{
+  "count": "{n} projects",
+  "group": {
+    "games": "Games",
+    "puzzles": "Puzzles",
+    "dice": "Dice and seeds",
+    "japanese": "Japanese utilities",
+    "crests": "Japanese design and crests",
+    "world": "World and maps",
+    "money": "Money and predictions",
+    "space": "Space",
+    "sports": "Sports",
+    "pictures": "Pictures and UI",
+    "tools": "Developer tools",
+    "fonts": "Fonts"
+  },
+  "michroma-jp": {
+    "summary": "A wide display face for ship names, planetary labels and flight numbers in Latin and kana."
+  },
+  "asanova": {
+    "summary": "A single-case display typeface for Latin letters, hiragana and katakana, in Regular and Bold."
+  },
+  "kamon-font": {
+    "gloss": "family crest font",
+    "summary": "Japanese family crests as a font: install it on a computer, or load it on a web page in small parts."
+  },
+  "moji-editor": {
+    "gloss": "letters",
+    "summary": "A small editor for fonts drawn from code: drag the lines and curves of one character at a time."
+  },
+  "nanori": {
+    "gloss": "giving one’s name",
+    "summary": "A seeded generator for Japanese family and given names, with kanji, kana and romanization."
+  },
+  "rest-in-pieces": {
+    "gloss": "a play on rest in peace",
+    "summary": "Seeded test data and mock REST APIs with filtering, pagination, and simulated delays and errors."
+  },
+  "site": "Site",
+  "demo": "Demo"
+}

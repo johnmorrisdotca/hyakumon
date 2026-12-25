@@ -1,0 +1,27 @@
+{
+  "pictures": "Bilder",
+  "poster": "Das Plakat",
+  "framed": "Gerahmt, wie es hängt",
+  "alone": "Das Wappen allein",
+  "clear": "transparenter Hintergrund",
+  "svg": "Die Zeichnungsdatei",
+  "wallpaper": "Hintergrundbild",
+  "style": {
+    "label": "Stil",
+    "poster": "Plakat",
+    "paper": "Wappen auf Papier",
+    "dark": "Dunkel"
+  },
+  "size": {
+    "label": "Größe",
+    "screen": "Passend zum Bildschirm",
+    "desktop": "Desktop"
+  },
+  "save": "Hintergrundbild speichern",
+  "making": "Das Bild wird erstellt …",
+  "preparing": "Ihr Hintergrundbild wird vorbereitet …",
+  "saved": "Gespeichert als {name}.",
+  "blocked": "Falls nichts gespeichert wurde, blockiert diese Vorschau Downloads. Auf hyakumon.com funktioniert es.",
+  "mayBlock": "In dieser Vorschau kann das Speichern gesperrt sein. Auf hyakumon.com funktioniert es.",
+  "failed": "Das Bild konnte hier leider nicht erstellt werden. Bitte versuchen Sie es auf hyakumon.com."
+}

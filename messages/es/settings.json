@@ -1,0 +1,51 @@
+{
+  "title": "Cómo se dibujan los emblemas",
+  "reset": "Restablecer",
+  "speed": {
+    "label": "Velocidad",
+    "slow": "Lenta",
+    "normal": "Normal",
+    "fast": "Rápida"
+  },
+  "guides": {
+    "label": "Líneas guía",
+    "show": "Mostrar",
+    "hide": "Ocultar"
+  },
+  "fill": {
+    "label": "Formas",
+    "filled": "Con relleno",
+    "outline": "Solo contorno"
+  },
+  "pen": {
+    "label": "La pluma sigue las líneas"
+  },
+  "on": "Sí",
+  "off": "No",
+  "captions": {
+    "label": "Notas de los pasos",
+    "off": "Ninguna",
+    "en": "Inglés",
+    "ja": "Japonés",
+    "both": "Ambos"
+  },
+  "trigger": {
+    "label": "Empezar a dibujar",
+    "faced": "Al estar frente a él",
+    "click": "Al pulsar ↻"
+  },
+  "loop": {
+    "label": "Repetir"
+  },
+  "finish": {
+    "label": "Emblema terminado",
+    "clean": "Limpio",
+    "construction": "Con construcción"
+  },
+  "ink": {
+    "label": "Tinta"
+  },
+  "paper": {
+    "label": "Papel"
+  }
+}

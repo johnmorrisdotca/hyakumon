@@ -1,0 +1,22 @@
+{
+  "search": "名稱、種類、讀音、羅馬字",
+  "searchLabel": "搜尋家紋",
+  "go": "搜尋",
+  "view": "檢視方式",
+  "sign": "指示牌",
+  "list": "清單",
+  "wings": "翼樓",
+  "found": "找到 {n} 枚家紋",
+  "here": "您在這裡",
+  "choose": "請選擇一間展廳。",
+  "wing": "第 {no} 翼樓 {name}：展廳 {range}，共 {total} 枚家紋",
+  "book": "您的紋冊",
+  "openBook": "開啟紋冊",
+  "tower": "複雜度之塔",
+  "floor": "第 {floor} 層",
+  "goldenNote": "白色展廳中的一間黃金之室",
+  "outside": "外觀",
+  "inside": "室內，第 {n} 室",
+  "samurai": "武士廳",
+  "about": "關於"
+}

@@ -1,0 +1,19 @@
+{
+  "previous": "Previous",
+  "next": "Next",
+  "face": "Face this crest",
+  "hint": "Drag to look around. Look up to see the whole room. ← → walk on, through the doors too. [ ] change room.",
+  "again": "Draw again",
+  "construction": "See the construction",
+  "closer": "Step closer or back",
+  "label": "Read the wall label",
+  "poster": "This crest as a poster",
+  "photo": "Take a photo",
+  "share": "Share this crest",
+  "like": "Like",
+  "liked": "Liked. Take it back",
+  "keep": "Keep in your crest book",
+  "kept": "In your crest book. Take it out",
+  "keptToast": "Kept in your crest book",
+  "unkeptToast": "Taken out of your crest book"
+}

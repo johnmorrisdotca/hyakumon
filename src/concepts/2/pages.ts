@@ -3,7 +3,7 @@
 import { esc, pad, ruby } from "./core.js";
 import { BOOKS } from "./names.js";
 import { siteHeader } from "./header.js";
-import { lang, onLang, t } from "./i18n/index.js";
+import { lang, onLang, t, type MessageKey } from "./i18n/index.js";
 import works from "./works.js";
 
 import type { Work } from "./data/schema.js";
@@ -57,12 +57,12 @@ const credits = () => `<article class="wall-text">
 
 let number = 0;
 const exhibit = (w: Work) => {
-  const gloss = w.localized ? t(`works.${w.name}.gloss`) : lang() === "ja" ? "" : w.word?.en;
+  const gloss = w.localized ? t(`works.${w.name}.gloss` as MessageKey) : lang() === "ja" ? "" : w.word?.en;
   return `<li class="exhibit">
   <b>W–${pad(++number, 2)}</b>
   <h4>${esc(w.title ?? w.name)}</h4>
   ${w.word ? `<p class="word"><span lang="ja">${ruby(w.word.ja, w.word.reading)}</span>${gloss ? `<span>${esc(gloss)}</span>` : ""}</p>` : ""}
-  ${w.localized ? `<p class="about">${esc(t(`works.${w.name}.summary`))}</p>` : w.description ? `<p class="about" lang="en">${esc(w.description)}</p>` : ""}
+  ${w.localized ? `<p class="about">${esc(t(`works.${w.name}.summary` as MessageKey))}</p>` : w.description ? `<p class="about" lang="en">${esc(w.description)}</p>` : ""}
   <p class="links">${w.site ? link(w.site, t("works.site")) : ""}${w.demo && w.demo !== w.site ? link(w.demo, t("works.demo")) : ""}${w.npm ? link(w.npm, "npm") : ""}${w.github ? link(w.github, "GitHub") : ""}</p>
 </li>`;
 };
@@ -71,7 +71,7 @@ const collection = () => {
   const total = works.reduce((sum, g) => sum + g.works.length, 0);
   return `<article class="wall-text collection">
   <header><h2 id="page-title">${t("page.works")}</h2><small>${t("works.count", { n: total })}</small></header>
-  ${works.map((g, i) => `<section><h3><i>${i + 1}</i><span class="nm">${esc(t(`works.group.${g.id}`))}</span><small>${g.works.length}</small></h3><ul>${g.works.map(exhibit).join("")}</ul></section>`).join("")}
+  ${works.map((g, i) => `<section><h3><i>${i + 1}</i><span class="nm">${esc(t(`works.group.${g.id}` as MessageKey))}</span><small>${g.works.length}</small></h3><ul>${g.works.map(exhibit).join("")}</ul></section>`).join("")}
 </article>`;
 };
 

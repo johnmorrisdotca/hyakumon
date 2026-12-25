@@ -1,0 +1,14 @@
+{
+  "title": "Book",
+  "mine": "My crest book",
+  "count": "{n} crests kept",
+  "chapters": "Chapters",
+  "saved": "Kept in this browser.",
+  "blank": "Still blank",
+  "empty": "Your book is empty. Press the ribbon on a crest you want to keep, and it is written in here.",
+  "nothing": "Nothing kept in this chapter yet.",
+  "poster": "Poster",
+  "backToBook": "Back to your book",
+  "backToGallery": "Back to the gallery",
+  "keptOn": "Kept on {date}"
+}

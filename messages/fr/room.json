@@ -1,0 +1,11 @@
+{
+  "tower": "Tour de la complexité, étage {floor}",
+  "towerSub": "Chaque étage est plus difficile à dessiner que le précédent.",
+  "samurai": "Salle des samouraïs {n}/{total}",
+  "samuraiSub": "Emblèmes des maisons guerrières",
+  "golden": "La Salle dorée",
+  "goldenSub": "Une salle dorée au cœur de la galerie blanche. Entrez.",
+  "goldenInside": "La Salle dorée, salle {n}",
+  "goldenInsideSub": "Les motifs les plus aimés, chacun dans sa forme simple",
+  "goldenSign": "Une salle d’époque. Entrez."
+}

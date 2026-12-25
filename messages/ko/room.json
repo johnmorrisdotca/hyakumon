@@ -1,0 +1,11 @@
+{
+  "tower": "복잡한 문장의 탑 {floor}층",
+  "towerSub": "위층일수록 그리기 어려운 문장입니다.",
+  "samurai": "사무라이의 방 {n}/{total}",
+  "samuraiSub": "무가의 가문 문장",
+  "golden": "황금의 방",
+  "goldenSub": "흰 전시실 안에 지은 황금의 방입니다. 들어가 보세요.",
+  "goldenInside": "황금의 방, {n}번 방",
+  "goldenInsideSub": "가장 사랑받아 온 문양을 본래의 모습으로",
+  "goldenSign": "한 시대의 방입니다. 들어가 보세요."
+}

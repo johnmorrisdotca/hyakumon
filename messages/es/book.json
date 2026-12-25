@@ -1,0 +1,14 @@
+{
+  "title": "Libro",
+  "mine": "Mi libro de emblemas",
+  "count": "Emblemas guardados: {n}",
+  "chapters": "Capítulos",
+  "saved": "Guardado en este navegador.",
+  "blank": "Aún en blanco",
+  "empty": "Aún no hay nada en el libro. Al pulsar la cinta de un emblema, queda escrito aquí.",
+  "nothing": "Aún no hay nada guardado en este capítulo.",
+  "poster": "Póster",
+  "backToBook": "Volver al libro",
+  "backToGallery": "Volver a la galería",
+  "keptOn": "Guardado el {date}"
+}

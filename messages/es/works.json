@@ -1,0 +1,41 @@
+{
+  "count": "{n} proyectos",
+  "group": {
+    "games": "Juegos",
+    "puzzles": "Rompecabezas",
+    "dice": "Dados y semillas",
+    "japanese": "Utilidades para japonés",
+    "crests": "Diseño japonés y emblemas",
+    "world": "Mundo y mapas",
+    "money": "Dinero y predicciones",
+    "space": "Espacio",
+    "sports": "Deportes",
+    "pictures": "Imágenes e interfaz",
+    "tools": "Herramientas para desarrolladores",
+    "fonts": "Tipografías"
+  },
+  "michroma-jp": {
+    "summary": "Una tipografía ancha de titulares, con letras latinas y kana, para nombres de naves, rótulos de planetas y números de vuelo."
+  },
+  "asanova": {
+    "summary": "Una tipografía de titulares de una sola caja, con letras latinas, hiragana y katakana, en normal y negrita."
+  },
+  "kamon-font": {
+    "gloss": "tipografía de emblemas familiares",
+    "summary": "Los emblemas familiares japoneses como tipografía: se instala en un ordenador o se carga por partes en una página web."
+  },
+  "moji-editor": {
+    "gloss": "letras, caracteres",
+    "summary": "Un pequeño editor para tipografías dibujadas con código: se arrastran las líneas y curvas de cada carácter."
+  },
+  "nanori": {
+    "gloss": "decir el propio nombre",
+    "summary": "Un generador con semilla de apellidos y nombres japoneses, con kanji, kana y romanización."
+  },
+  "rest-in-pieces": {
+    "gloss": "un juego de palabras con descansa en paz",
+    "summary": "Datos de prueba reproducibles y API REST simuladas con filtros, paginación y simulación de demoras y errores."
+  },
+  "site": "Sitio",
+  "demo": "Demostración"
+}

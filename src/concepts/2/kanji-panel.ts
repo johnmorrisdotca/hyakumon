@@ -1,7 +1,7 @@
 // "Write the name": each kanji of a crest's name with its readings, its meaning (English and French only: the data has no other language) and its stroke order.
 // The readings come from data/kanji.js (made at build time from jisho); the stroke order is fetched from jisho when the panel opens.
 import { esc, ruby } from "./core.js";
-import { lang, t } from "./i18n/index.js";
+import { lang, t, type MessageKey } from "./i18n/index.js";
 import { openPanel } from "./panel.js";
 
 import type { PackedStrokes } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/jisho@2.13.0/dist/strokes.js";
@@ -29,7 +29,7 @@ export async function openKanjiPanel({ ja: name, reading }: ReadableName) {
     if (note) return { list: note[code === "fr" ? 3 : 2], here: true };
     return { list: data.kanji[k]?.[code === "fr" ? 4 : 3] ?? [], here: false };
   };
-  const row = (key: string, value: string) => (value ? `<div><dt>${t(key)}</dt><dd>${value}</dd></div>` : "");
+  const row = (key: string, value: string) => (value ? `<div><dt>${t(key as MessageKey)}</dt><dd>${value}</dd></div>` : "");
   const detail = (k: string) => {
     const d = data.kanji[k];
     const { list, here } = meaningsOf(k);

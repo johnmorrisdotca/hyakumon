@@ -6,3 +6,4 @@ tests/
 coverage/
 playwright-report/
 test-results/
+messages/

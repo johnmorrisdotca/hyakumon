@@ -1,0 +1,19 @@
+{
+  "previous": "Zurück",
+  "next": "Weiter",
+  "face": "Dem Wappen zuwenden",
+  "hint": "Ziehen, um sich umzusehen. Nach oben blicken zeigt den ganzen Raum. ← → gehen weiter, auch durch die Türen. [ ] wechseln den Raum.",
+  "again": "Noch einmal zeichnen",
+  "construction": "Konstruktion ansehen",
+  "closer": "Näher oder weiter weg",
+  "label": "Wandbeschriftung lesen",
+  "poster": "Dieses Wappen als Plakat",
+  "photo": "Foto aufnehmen",
+  "share": "Dieses Wappen teilen",
+  "like": "Gefällt mir",
+  "liked": "Gefällt mir. Zurücknehmen",
+  "keep": "In Ihr Wappenbuch legen",
+  "kept": "In Ihrem Wappenbuch. Wieder herausnehmen",
+  "keptToast": "In Ihr Wappenbuch gelegt",
+  "unkeptToast": "Aus Ihrem Wappenbuch genommen"
+}

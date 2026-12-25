@@ -4,7 +4,7 @@
 import { animatedSvg, staticSvg, stepSvg, stepTimes, durationOf, stepCaption, withoutGuides } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/animate.js";
 import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/load.js";
 import catalogue from "./catalogue.js";
-import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t } from "./i18n/index.js";
+import { describe as describeName, lang, languages, linkLanguage, number, onLang, ordinal, t, type MessageKey } from "./i18n/index.js";
 import { isRecord, prefs, readStored } from "./store.js";
 import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/animate.js";
 import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
@@ -517,7 +517,7 @@ export class Player {
       if (i !== last && step) {
         last = i;
         const language = lang();
-        this.onCaption?.({ i: i + 1, n: times.length, own: stepCaption(step, source, language === "ja" || language === "pseudo" ? "en" : language), ja: stepCaption(step, source, "ja") });
+        this.onCaption?.({ i: i + 1, n: times.length, own: stepCaption(step, source, language === "ja" ? "en" : language), ja: stepCaption(step, source, "ja") });
       }
       if (keep && t >= total) {
         clearInterval(this.clock);
@@ -621,17 +621,17 @@ export function mountSettings(button: HTMLElement, panel: HTMLElement, settings:
     ["loop", [[false, "off"], [true, "on"]]],
     ["finish", [["clean", "clean"], ["construction", "construction"]]],
   ];
-  const swatch = (area: string, key: string) => (area === "ink" ? t(`ink.${key}`) : t(`paper.${key}`));
+  const swatch = (area: string, key: string) => (area === "ink" ? t(`ink.${key}` as MessageKey) : t(`paper.${key}` as MessageKey));
   const optionKey = (name: string, option: string) => (option === "on" || option === "off") && name !== "captions" ? `settings.${option}` : `settings.${name}.${option}`;
   // The step notes' first line is in the visitor's own language, so outside English and Japanese that button carries the language's name.
-  const label = (name: string, option: string) => (name === "captions" && option === "en" && !["en", "ja"].includes(lang()) && languages().find((l) => l.code === lang())?.name) || t(optionKey(name, option));
+  const label = (name: string, option: string) => (name === "captions" && option === "en" && !["en", "ja"].includes(lang()) && languages().find((l) => l.code === lang())?.name) || t(optionKey(name, option) as MessageKey);
   const build = () => {
     panel.innerHTML =
       `<h2>${t("settings.title")}</h2>` +
       rows
         .map(
           ([name, options]) =>
-            `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
+            `<div class="set-row"><div class="set-name">${t(`settings.${name}.label`)}</div><div class="seg" role="radiogroup" aria-label="${t(`settings.${name}.label`)}" data-name="${name}">` +
             options.map(([value, option]) => `<button type="button" role="radio" data-value='${JSON.stringify(value)}'>${label(name, option)}</button>`).join("") +
             `</div></div>`,
         )
@@ -639,7 +639,7 @@ export function mountSettings(button: HTMLElement, panel: HTMLElement, settings:
       ([["ink", inks, "ink"], ["paper", papers, "paper"]] as const)
         .map(
           ([name, list, area]) =>
-            `<div class="set-row"><div class="set-name">${t(`settings.${name}`)}</div><div class="seg swatches" role="radiogroup" aria-label="${t(`settings.${name}`)}" data-name="${name}">` +
+            `<div class="set-row"><div class="set-name">${t(`settings.${name}.label`)}</div><div class="seg swatches" role="radiogroup" aria-label="${t(`settings.${name}.label`)}" data-name="${name}">` +
             list.map((o, i) => `<button type="button" role="radio" data-value="${i}" title="${swatch(area, o.key)}" aria-label="${swatch(area, o.key)}" style="--swatch:${o.color}"></button>`).join("") +
             `</div></div>`,
         )

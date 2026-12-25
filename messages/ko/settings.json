@@ -1,0 +1,51 @@
+{
+  "title": "그리기 설정",
+  "reset": "기본값으로 되돌리기",
+  "speed": {
+    "label": "속도",
+    "slow": "느리게",
+    "normal": "보통",
+    "fast": "빠르게"
+  },
+  "guides": {
+    "label": "보조선",
+    "show": "표시",
+    "hide": "숨김"
+  },
+  "fill": {
+    "label": "도형",
+    "filled": "채우기",
+    "outline": "윤곽선만"
+  },
+  "pen": {
+    "label": "펜이 선을 따라감"
+  },
+  "on": "켜짐",
+  "off": "꺼짐",
+  "captions": {
+    "label": "단계 설명",
+    "off": "없음",
+    "en": "영어",
+    "ja": "일본어",
+    "both": "둘 다"
+  },
+  "trigger": {
+    "label": "그리기 시작",
+    "faced": "정면에 서면",
+    "click": "↻를 누르면"
+  },
+  "loop": {
+    "label": "반복"
+  },
+  "finish": {
+    "label": "완성 후 모습",
+    "clean": "깔끔하게",
+    "construction": "작도선 포함"
+  },
+  "ink": {
+    "label": "잉크"
+  },
+  "paper": {
+    "label": "종이"
+  }
+}

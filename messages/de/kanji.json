@@ -1,0 +1,14 @@
+{
+  "title": "Den Namen schreiben",
+  "pick": "Kanji in diesem Namen",
+  "on": "On-Lesung",
+  "kun": "Kun-Lesung",
+  "meaning": "Bedeutung",
+  "inName": "In diesem Namen",
+  "strokes": "{n} Striche",
+  "replay": "Noch einmal schreiben",
+  "strokeLabel": "Strichfolge von {kanji}",
+  "noData": "Dieses Kanji steht nicht in den Kanji-Daten, deshalb können nur die Striche gezeigt werden, falls die Strichdaten es enthalten.",
+  "noStrokes": "Die Strichfolge konnte nicht geladen werden.",
+  "credit": "Kanji-Daten: KANJIDIC2, Eigentum der EDRDG, genutzt unter deren Lizenz. Strichfolge: KanjiVG von Ulrich Apel und Mitwirkenden (CC BY-SA 3.0). Über jisho."
+}

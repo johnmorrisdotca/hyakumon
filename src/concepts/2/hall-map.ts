@@ -1,6 +1,6 @@
 // A house's home area on a map of Japan: the prefecture lit and a pin at the seat town. The map's data (chizu's prefectures, kuni's towns) is fetched when a plaque asks for it.
 import { esc, ruby } from "./core.js";
-import { lang, t } from "./i18n/index.js";
+import { lang, t, type MessageKey } from "./i18n/index.js";
 import { openPanel } from "./panel.js";
 
 import type { JapanMap, ReadableName } from "./data/schema.js";
@@ -24,7 +24,7 @@ export async function openHouseMap(house: ReadableName | undefined) {
     Object.entries(map.prefectures).map(([code, p]) => `<path d="${p.d}"${code === seat.pref ? ' class="lit"' : ""}/>`).join("") +
     (prefecture && seat.pref ? `<circle class="hm-halo" cx="${seat.x}" cy="${seat.y}" r="24"/><circle class="hm-pin" cx="${seat.x}" cy="${seat.y}" r="9"/>` : "") +
     `</svg>`;
-  const row = (key: string, value: string) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`;
+  const row = (key: string, value: string) => `<div><dt>${t(key as MessageKey)}</dt><dd>${value}</dd></div>`;
   const facts = prefecture && seat.pref
     ? `<dl>${row("house.mapHome", named(prefecture))}${row("house.mapSeat", named(seat.town))}${seat.old ? row("house.mapOld", named(seat.old)) : ""}</dl>${seat.many ? `<p>${t("house.mapMany")}</p>` : ""}<p>${t("house.mapNote")}</p>`
     : `<p>${t("house.mapNone")}</p>${seat.old ? `<dl>${row("house.mapOld", named(seat.old))}</dl>` : ""}`;

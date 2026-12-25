@@ -6,10 +6,10 @@
   "scripts": {
     "lint": "biome lint . --diagnostic-level=error",
     "lint:i18n": "node concepts/2/scripts/check-i18n.mjs",
-    "build": "tsc --project tsconfig.json && tsc --project tsconfig.data.json",
-    "typecheck": "tsc --project tsconfig.json --noEmit && tsc --project tsconfig.data.json --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "build": "node concepts/2/scripts/make-messages.mjs && tsc --project tsconfig.json && tsc --project tsconfig.data.json",
+    "typecheck": "node concepts/2/scripts/make-messages.mjs && tsc --project tsconfig.json --noEmit && tsc --project tsconfig.data.json --noEmit",
+    "test": "node concepts/2/scripts/make-messages.mjs && vitest run",
+    "test:coverage": "node concepts/2/scripts/make-messages.mjs && vitest run --coverage",
     "test:browser": "playwright test",
     "check": "pnpm lint && python3 scripts/release.py && pnpm test:browser"
   },

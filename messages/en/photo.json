@@ -1,0 +1,27 @@
+{
+  "pictures": "Pictures",
+  "poster": "The poster",
+  "framed": "Framed, as it hangs",
+  "alone": "The crest alone",
+  "clear": "clear background",
+  "svg": "The drawing file",
+  "wallpaper": "Wallpaper",
+  "style": {
+    "label": "Style",
+    "poster": "Poster",
+    "paper": "Crest on paper",
+    "dark": "Dark"
+  },
+  "size": {
+    "label": "Size",
+    "screen": "Fit this screen",
+    "desktop": "Desktop"
+  },
+  "save": "Save wallpaper",
+  "making": "Making the picture…",
+  "preparing": "Preparing your wallpaper…",
+  "saved": "Saved as {name}.",
+  "blocked": "If nothing was saved, this preview blocks downloads. It works on hyakumon.com.",
+  "mayBlock": "Saving may be blocked in this preview. It works on hyakumon.com.",
+  "failed": "Sorry, the picture could not be made here. Please try on hyakumon.com."
+}

@@ -1,0 +1,51 @@
+{
+  "title": "家纹的绘制方式",
+  "reset": "恢复默认设置",
+  "speed": {
+    "label": "速度",
+    "slow": "慢",
+    "normal": "正常",
+    "fast": "快"
+  },
+  "guides": {
+    "label": "辅助线",
+    "show": "显示",
+    "hide": "隐藏"
+  },
+  "fill": {
+    "label": "图形",
+    "filled": "实心",
+    "outline": "仅轮廓"
+  },
+  "pen": {
+    "label": "笔随线条移动"
+  },
+  "on": "开",
+  "off": "关",
+  "captions": {
+    "label": "步骤说明",
+    "off": "关闭",
+    "en": "英文",
+    "ja": "日文",
+    "both": "英日对照"
+  },
+  "trigger": {
+    "label": "开始绘制的时机",
+    "faced": "我走到它正面时",
+    "click": "我点击 ↻ 时"
+  },
+  "loop": {
+    "label": "循环"
+  },
+  "finish": {
+    "label": "完成效果",
+    "clean": "清稿",
+    "construction": "保留作图线"
+  },
+  "ink": {
+    "label": "墨色"
+  },
+  "paper": {
+    "label": "纸色"
+  }
+}

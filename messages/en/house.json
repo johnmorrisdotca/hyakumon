@@ -1,0 +1,12 @@
+{
+  "where": "Where was this house?",
+  "mapHome": "Home area today",
+  "mapSeat": "Seat",
+  "mapOld": "Old name",
+  "mapMany": "This house held more than one seat over the years. The best known is shown.",
+  "mapNone": "This house has no single seat, so nothing is marked on the map.",
+  "mapNote": "The pin is the town on today’s map, which does not show the old provinces or domains.",
+  "mapLabel": "Map of Japan with {prefecture} lit and a pin at {town}",
+  "mapLabelNone": "Map of Japan",
+  "mapCredit": "Map: Natural Earth, public domain, through chizu. Town positions: kuni."
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Buch",
+  "mine": "Mein Wappenbuch",
+  "count": "{n} Wappen aufbewahrt",
+  "chapters": "Kapitel",
+  "saved": "In diesem Browser gespeichert.",
+  "blank": "Noch leer",
+  "empty": "Ihr Buch ist leer. Drücken Sie auf das Lesezeichenband eines Wappens, das Sie behalten möchten, und es wird hier eingetragen.",
+  "nothing": "In diesem Kapitel ist noch nichts aufbewahrt.",
+  "poster": "Plakat",
+  "backToBook": "Zurück zu Ihrem Buch",
+  "backToGallery": "Zurück zur Galerie",
+  "keptOn": "Hinzugefügt am {date}"
+}

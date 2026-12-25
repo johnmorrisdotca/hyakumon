@@ -1,0 +1,27 @@
+{
+  "pictures": "画像",
+  "poster": "ポスター",
+  "framed": "額入り（展示のまま）",
+  "alone": "紋だけ",
+  "clear": "背景なし",
+  "svg": "SVGファイル",
+  "wallpaper": "壁紙",
+  "style": {
+    "label": "スタイル",
+    "poster": "ポスター",
+    "paper": "紙地",
+    "dark": "黒地"
+  },
+  "size": {
+    "label": "大きさ",
+    "screen": "この画面に合わせる",
+    "desktop": "デスクトップ"
+  },
+  "save": "壁紙を保存",
+  "making": "画像を作っています…",
+  "preparing": "壁紙を用意しています…",
+  "saved": "{name} を保存しました。",
+  "blocked": "保存されないときは、このプレビューの制限が原因です。hyakumon.com でお試しください。",
+  "mayBlock": "このプレビューでは保存できないことがあります。hyakumon.com では保存できます。",
+  "failed": "すみません、ここでは画像を作れませんでした。hyakumon.com でお試しください。"
+}

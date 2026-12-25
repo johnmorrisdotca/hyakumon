@@ -1,0 +1,22 @@
+{
+  "search": "Name, Art, Lesung, Romaji",
+  "searchLabel": "Wappen suchen",
+  "go": "Suchen",
+  "view": "Ansicht",
+  "sign": "Tafel",
+  "list": "Liste",
+  "wings": "Flügel",
+  "found": "{n} Wappen gefunden",
+  "here": "Sie sind hier",
+  "choose": "Wählen Sie einen Saal.",
+  "wing": "Flügel {no}, {name}: Säle {range}, {total} Wappen",
+  "book": "Ihr Wappenbuch",
+  "openBook": "Buch öffnen",
+  "tower": "Turm der Komplexität",
+  "floor": "Etage {floor}",
+  "goldenNote": "ein goldener Raum inmitten der weißen Galerie",
+  "outside": "Von außen",
+  "inside": "Innen, Raum {n}",
+  "samurai": "Halle der Samurai",
+  "about": "Über das Haus"
+}

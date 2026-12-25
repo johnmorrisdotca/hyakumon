@@ -1,0 +1,11 @@
+{
+  "tower": "複雑な紋の塔 {floor}階",
+  "towerSub": "上の階ほど、描くのがむずかしい紋です。",
+  "samurai": "侍の間 {n}/{total}",
+  "samuraiSub": "武家の家紋",
+  "golden": "黄金の間",
+  "goldenSub": "白い展示室の中に建てた黄金の間です。どうぞ中へ。",
+  "goldenInside": "黄金の間 第{n}室",
+  "goldenInsideSub": "いちばん親しまれてきた紋を、もとの形で",
+  "goldenSign": "中へどうぞ。"
+}

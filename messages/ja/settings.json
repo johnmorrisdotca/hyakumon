@@ -1,0 +1,51 @@
+{
+  "title": "描き方の設定",
+  "reset": "初期設定に戻す",
+  "speed": {
+    "label": "速さ",
+    "slow": "ゆっくり",
+    "normal": "ふつう",
+    "fast": "速い"
+  },
+  "guides": {
+    "label": "補助線",
+    "show": "見せる",
+    "hide": "隠す"
+  },
+  "fill": {
+    "label": "塗り",
+    "filled": "塗りつぶし",
+    "outline": "線だけ"
+  },
+  "pen": {
+    "label": "ペンが線をたどる"
+  },
+  "on": "オン",
+  "off": "オフ",
+  "captions": {
+    "label": "手順の説明",
+    "off": "なし",
+    "en": "英語",
+    "ja": "日本語",
+    "both": "両方"
+  },
+  "trigger": {
+    "label": "描きはじめるとき",
+    "faced": "正面に来たら",
+    "click": "↻を押したら"
+  },
+  "loop": {
+    "label": "くり返し"
+  },
+  "finish": {
+    "label": "仕上がり",
+    "clean": "清書",
+    "construction": "補助線つき"
+  },
+  "ink": {
+    "label": "墨の色"
+  },
+  "paper": {
+    "label": "紙の色"
+  }
+}

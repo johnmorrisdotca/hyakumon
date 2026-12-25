@@ -1,0 +1,14 @@
+{
+  "title": "Écrire le nom",
+  "pick": "Kanji de ce nom",
+  "on": "Lecture on",
+  "kun": "Lecture kun",
+  "meaning": "Sens",
+  "inName": "Dans ce nom",
+  "strokes": "Traits\u00a0: {n}",
+  "replay": "Écrire à nouveau",
+  "strokeLabel": "Ordre des traits de {kanji}",
+  "noData": "Ce kanji ne figure pas dans les données des kanji\u00a0: seul son tracé peut être montré, si les données de tracé le contiennent.",
+  "noStrokes": "L’ordre des traits n’a pas pu être chargé.",
+  "credit": "Données des kanji\u00a0: KANJIDIC2, propriété de l’EDRDG, utilisées selon sa licence. Ordre des traits\u00a0: KanjiVG, par Ulrich Apel et les personnes qui y ont contribué (CC BY-SA 3.0). Via jisho."
+}

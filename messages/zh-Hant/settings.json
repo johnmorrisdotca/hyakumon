@@ -1,0 +1,51 @@
+{
+  "title": "家紋的繪製方式",
+  "reset": "恢復預設設定",
+  "speed": {
+    "label": "速度",
+    "slow": "慢",
+    "normal": "正常",
+    "fast": "快"
+  },
+  "guides": {
+    "label": "輔助線",
+    "show": "顯示",
+    "hide": "隱藏"
+  },
+  "fill": {
+    "label": "圖形",
+    "filled": "實心",
+    "outline": "僅輪廓"
+  },
+  "pen": {
+    "label": "筆隨線條移動"
+  },
+  "on": "開",
+  "off": "關",
+  "captions": {
+    "label": "步驟說明",
+    "off": "關閉",
+    "en": "英文",
+    "ja": "日文",
+    "both": "英日對照"
+  },
+  "trigger": {
+    "label": "開始繪製的時機",
+    "faced": "我走到它正面時",
+    "click": "我點選 ↻ 時"
+  },
+  "loop": {
+    "label": "循環"
+  },
+  "finish": {
+    "label": "完成效果",
+    "clean": "清稿",
+    "construction": "保留作圖線"
+  },
+  "ink": {
+    "label": "墨色"
+  },
+  "paper": {
+    "label": "紙色"
+  }
+}

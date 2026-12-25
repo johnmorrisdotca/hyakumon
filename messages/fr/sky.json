@@ -1,0 +1,24 @@
+{
+  "title": "Dans le ciel",
+  "credit": "Dessins au trait du ciel, et non de l’emblème\u00a0: le Soleil, la Lune et les planètes viennent de wakusei-planets, les figures d’étoiles de hoshi-stars.",
+  "fig": {
+    "sun": "Le Soleil",
+    "moon": "La Lune",
+    "mars": "Mars",
+    "mercury": "Mercure",
+    "jupiter": "Jupiter",
+    "venus": "Vénus",
+    "saturn": "Saturne",
+    "orion-belt": "La ceinture d’Orion (Mitsuboshi)",
+    "big-dipper": "La Grande Ourse (Hokuto-shichisei)"
+  },
+  "about": {
+    "kuyo": "Kuyō désigne les neuf astres de l’ancienne astrologie japonaise\u00a0: le Soleil, la Lune, les cinq planètes visibles et deux points, Rahu et Ketu, qui ne sont pas des corps célestes. L’emblème partage leur nom. Voici les sept que l’on peut voir.",
+    "shichiyo": "Shichiyō désigne les sept astres\u00a0: le Soleil, la Lune et les cinq planètes visibles. En japonais, ils donnent aussi leur nom aux jours de la semaine. L’emblème partage leur nom.",
+    "moon": "Cet emblème partage son nom avec la Lune. Voici la Lune, dessinée au trait.",
+    "sun": "Cet emblème partage son nom avec le Soleil (hi, 日). Voici le Soleil, dessiné au trait.",
+    "mitsuboshi": "Mitsuboshi, «\u00a0trois étoiles\u00a0», est aussi le nom japonais des trois étoiles alignées de la ceinture d’Orion. L’emblème partage ce nom. Voici comment ces étoiles sont disposées dans le ciel.",
+    "moon-mitsuboshi": "Cet emblème partage son nom avec deux choses du ciel\u00a0: la Lune et les trois étoiles de la ceinture d’Orion (mitsuboshi). Les voici, dessinées au trait.",
+    "nanatsuboshi": "Nanatsuboshi, «\u00a0sept étoiles\u00a0», est aussi un nom japonais de la Grande Ourse, qui compte sept étoiles. L’emblème partage ce nom. Voici comment ces étoiles sont disposées dans le ciel."
+  }
+}
