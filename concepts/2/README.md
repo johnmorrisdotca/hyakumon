@@ -188,7 +188,7 @@ The module sources below are in `src/concepts/2/`. The scripts are in `concepts/
 | `halls.ts`, `scripts/make-halls.mjs` | The tower's 100 and the houses, and the script that writes them |
 | `pages.ts`, `works.ts`, `scripts/make-works.mjs` | The credits and Other works pages, the list of works, and the script that writes it |
 | `catalogue.ts` | Chapters, families and, for each crest, its names, number, score and meter from the manifest |
-| `i18n/` | `languages.ts` (the languages), `index.ts` (`t`, `setLang`, `describe`), house names (`crests.<code>.ts`); the phrase modules (`<code>.ts`) are made from `messages/<language>/<topic>.json` at the top of the repository |
+| `i18n/` | `languages.ts` (the languages), `index.ts` (`t`, `localPath`, `describe`), house names (`crests.<code>.ts`); the phrase modules (`<code>.ts`) are made from `messages/<language>/<topic>.json` at the top of the repository |
 | `picker.ts`, `store.ts`, `names.ts`, `plan.ts` | The language chooser; the one record of a visitor's choices; the names and kanji marks that are the same in every language; how the Samurai houses are split between rooms |
 | `scripts/check-i18n.mjs` | Fails on a gap in a language or a string left in the code; run by `scripts/release.py` |
 | `scripts/make-messages.mjs` | Turns `messages/` into the phrase modules; run by `pnpm build` |
