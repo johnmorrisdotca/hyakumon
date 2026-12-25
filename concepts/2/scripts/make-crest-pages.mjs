@@ -34,14 +34,13 @@ const template = readFileSync(path.join(publicDir, "index.html"), "utf8");
 const todayTemplate = readFileSync(path.join(here, "../today-page.html"), "utf8");
 if (!template.includes('<meta name="viewport"') || !template.includes('<section id="splash"')) throw new Error("public/index.html is not the page this expects: run scripts/release.py first");
 
-/** The entrance's own title and description. English and Japanese have a sentence written for the page; the others say the entrance poster's words. */
+/** The entrance's own title and description. English and Japanese have a sentence written for the page; the others say the entrance poster's sentence. */
 const entrance = (code) => {
   const say = words[code];
   if (code === "en") return { title: "百紋 Hyakumon — a gallery of Japanese family crests", description: "A quiet white gallery where Japanese family crests hang framed and draw themselves when you turn to them.", card: "A gallery of Japanese family crests, each drawn before your eyes with compass and ruler." };
-  const joined = [say["splash.lead"], say["splash.tag"]].join(/^(ja|zh)/.test(code) ? "" : " ");
   const title = `百紋 Hyakumon — ${say["splash.top"]}`;
   if (code === "ja") return { title, description: "白い展示室で、家紋が描かれていくようすを楽しめます。", card: "家紋の展示室。" };
-  return { title, description: joined, card: joined };
+  return { title, description: say["splash.tag"] };
 };
 
 /** A page's own words, written in before any script runs: the same attributes translatePage fills in the browser, and the links inside the site. */
