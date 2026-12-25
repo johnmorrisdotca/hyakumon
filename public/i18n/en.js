@@ -138,6 +138,7 @@ export default {
     "finder.list": "List",
     "finder.wings": "Wings",
     "finder.found": "Crests found: {n}",
+    "finder.didYouMean": "Did you mean {name}?",
     "finder.here": "You are here",
     "finder.choose": "Choose a gallery.",
     "finder.wing": "Wing {no}, {name}: galleries {range}, {total} crests",

@@ -7,6 +7,7 @@
   "list": "列表",
   "wings": "翼楼",
   "found": "找到 {n} 枚家纹",
+  "didYouMean": "你是不是要找 {name}？",
   "here": "您在这里",
   "choose": "请选择一间展厅。",
   "wing": "第 {no} 翼楼 {name}：展厅 {range}，共 {total} 枚家纹",

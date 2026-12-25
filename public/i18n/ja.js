@@ -138,6 +138,7 @@ export default {
     "finder.list": "一覧",
     "finder.wings": "棟",
     "finder.found": "{n}件",
+    "finder.didYouMean": "もしかして：{name}",
     "finder.here": "現在地",
     "finder.choose": "行きたい展示室をえらんでください。",
     "finder.wing": "第{no}棟 {name}：展示室 {range}、{total}種",

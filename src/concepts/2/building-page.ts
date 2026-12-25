@@ -399,6 +399,8 @@ function drawHits() {
         return `<button type="button" data-hit="${room.id}">${esc(placeName(room))}${esc(crest)} <small>${floor.level}F</small></button>`;
       }).join("")
     : `<span>${t("finder.found", { n: 0 })}</span>`;
+  const typed = query;
+  if (!hits.length) void import("./did-you-mean.js").then(({ didYouMean }) => typed === query && list.childElementCount === 1 && list.insertAdjacentHTML("beforeend", didYouMean(typed)));
 }
 
 async function search() {
@@ -496,6 +498,12 @@ root.addEventListener("click", (event) => {
   if (entry?.dataset.legend) return showLegend(entry.dataset.legend);
   const hit = event.target.closest<HTMLButtonElement>("[data-hit]");
   if (hit?.dataset.hit) return findRoom(hit.dataset.hit);
+  const suggestion = event.target.closest<HTMLButtonElement>("[data-suggest]")?.dataset.suggest;
+  if (suggestion) {
+    const input = root.querySelector<HTMLInputElement>(".finder-search[type=search]")!;
+    input.value = suggestion;
+    return void input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   const tab = event.target.closest<HTMLButtonElement>("[data-floor]");
   if (tab) {
     const from = tab.closest(".building-elevation") ? ".building-elevation" : ".building-floors";

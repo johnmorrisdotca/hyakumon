@@ -138,6 +138,7 @@ export default {
     "finder.list": "Lista",
     "finder.wings": "Alas",
     "finder.found": "Emblemas encontrados: {n}",
+    "finder.didYouMean": "¿Quería decir {name}?",
     "finder.here": "Usted está aquí",
     "finder.choose": "Elija una galería.",
     "finder.wing": "Ala {no}, {name}: galerías {range}, {total} emblemas",

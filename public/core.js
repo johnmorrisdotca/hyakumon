@@ -729,6 +729,9 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
             const hits = crestHits(cat, query);
             lead.textContent = t("finder.found", { n: hits.length });
             crestList(hits.slice(0, 90));
+            const typed = query;
+            if (!hits.length)
+                void import("./did-you-mean.js").then(({ didYouMean }) => typed === query && lead.insertAdjacentHTML("beforeend", didYouMean(typed)));
         }
         else if (view === "sign") {
             lead.innerHTML = `<span class="legend"><i class="dot"></i>${t("finder.here")}</span>${t("finder.choose")}`;
@@ -774,6 +777,13 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
         query = search.value = "";
         onSearch(null, false);
         render();
+    });
+    lead.addEventListener("click", (event) => {
+        const name = event.target instanceof Element ? event.target.closest("[data-suggest]")?.dataset.suggest : undefined;
+        if (!name)
+            return;
+        search.value = name;
+        search.dispatchEvent(new Event("input"));
     });
     search.addEventListener("input", () => {
         query = search.value.trim();

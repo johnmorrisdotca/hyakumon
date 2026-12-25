@@ -7,6 +7,7 @@
   "list": "Lista",
   "wings": "Alas",
   "found": "Emblemas encontrados: {n}",
+  "didYouMean": "¿Quería decir {name}?",
   "here": "Usted está aquí",
   "choose": "Elija una galería.",
   "wing": "Ala {no}, {name}: galerías {range}, {total} emblemas",

@@ -138,6 +138,7 @@ export default {
     "finder.list": "Liste",
     "finder.wings": "Flügel",
     "finder.found": "{n} Wappen gefunden",
+    "finder.didYouMean": "Meinten Sie {name}?",
     "finder.here": "Sie sind hier",
     "finder.choose": "Wählen Sie einen Saal.",
     "finder.wing": "Flügel {no}, {name}: Säle {range}, {total} Wappen",

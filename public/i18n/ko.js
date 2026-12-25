@@ -138,6 +138,7 @@ export default {
     "finder.list": "목록",
     "finder.wings": "전시동",
     "finder.found": "{n}건 찾았습니다",
+    "finder.didYouMean": "혹시 {name} 말인가요?",
     "finder.here": "현재 위치",
     "finder.choose": "전시실을 선택하세요.",
     "finder.wing": "제{no}동 {name}: 전시실 {range}, 문장 {total}종",

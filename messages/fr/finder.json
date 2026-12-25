@@ -7,6 +7,7 @@
   "list": "Liste",
   "wings": "Ailes",
   "found": "Résultats\u00a0: {n}",
+  "didYouMean": "Vouliez-vous dire {name} ?",
   "here": "Vous êtes ici",
   "choose": "Choisissez une salle.",
   "wing": "Aile {no}, {name}\u00a0: salles {range}, {total} emblèmes",

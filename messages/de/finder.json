@@ -7,6 +7,7 @@
   "list": "Liste",
   "wings": "Flügel",
   "found": "{n} Wappen gefunden",
+  "didYouMean": "Meinten Sie {name}?",
   "here": "Sie sind hier",
   "choose": "Wählen Sie einen Saal.",
   "wing": "Flügel {no}, {name}: Säle {range}, {total} Wappen",

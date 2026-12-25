@@ -138,6 +138,7 @@ export default {
     "finder.list": "列表",
     "finder.wings": "翼楼",
     "finder.found": "找到 {n} 枚家纹",
+    "finder.didYouMean": "你是不是要找 {name}？",
     "finder.here": "您在这里",
     "finder.choose": "请选择一间展厅。",
     "finder.wing": "第 {no} 翼楼 {name}：展厅 {range}，共 {total} 枚家纹",

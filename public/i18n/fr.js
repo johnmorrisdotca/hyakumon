@@ -138,6 +138,7 @@ export default {
     "finder.list": "Liste",
     "finder.wings": "Ailes",
     "finder.found": "Résultats : {n}",
+    "finder.didYouMean": "Vouliez-vous dire {name} ?",
     "finder.here": "Vous êtes ici",
     "finder.choose": "Choisissez une salle.",
     "finder.wing": "Aile {no}, {name} : salles {range}, {total} emblèmes",

@@ -38,6 +38,9 @@ importers:
       '@johnmorrisdotca/kuni':
         specifier: 1.23.0
         version: 1.23.0
+      '@johnmorrisdotca/ludishtein':
+        specifier: 1.1.0
+        version: 1.1.0
       '@johnmorrisdotca/nanori':
         specifier: 0.4.0
         version: 0.4.0
@@ -247,6 +250,11 @@ packages:
   '@johnmorrisdotca/kuni@1.23.0':
     resolution: {integrity: sha512-LIVCHHW4L8sUrZTSLY1XTSxNV/RR0XTk2y31s+NiTxA83MIbDNjmTckls2zjHgX4/+4CeJNeY+OgYISkDjRjNA==}
     engines: {node: '>=24'}
+
+  '@johnmorrisdotca/ludishtein@1.1.0':
+    resolution: {integrity: sha512-04gMenfg+TUe57aZ/xSxdxA72fAz2/khF0RYcoI18vtWjK4oLMp4WyaG06zDQXsfyz1Huap2FJoHQe/BG7YHVA==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   '@johnmorrisdotca/nanori@0.4.0':
     resolution: {integrity: sha512-uPLqT5VuBOUaJrE/gkFlkMU4SMJcgw3NrgutQDSZjcWezDYXWfbtjJBFEHetUCFTyuZ+ti3pBsm7IlhADVXbqA==}
@@ -917,6 +925,8 @@ snapshots:
   '@johnmorrisdotca/koyomi-calendars@0.5.0': {}
 
   '@johnmorrisdotca/kuni@1.23.0': {}
+
+  '@johnmorrisdotca/ludishtein@1.1.0': {}
 
   '@johnmorrisdotca/nanori@0.4.0': {}
 
