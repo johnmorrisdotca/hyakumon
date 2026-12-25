@@ -376,6 +376,20 @@ const works: { id: string; works: Work[] }[] = [
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/nanori",
     "github": "https://github.com/johnmorrisdotca/nanori"
+   },
+   {
+    "name": "kirimoji",
+    "title": "Kirimoji",
+    "word": {
+     "ja": "切り文字",
+     "en": "cut-out letters",
+     "reading": "きりもじ"
+    },
+    "description": "Splits Japanese text into words, with readings, furigana and dictionary forms.",
+    "demo": "https://johnmorrisdotca.github.io/kirimoji/",
+    "site": "",
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kirimoji",
+    "github": "https://github.com/johnmorrisdotca/kirimoji"
    }
   ]
  },
@@ -715,14 +729,14 @@ const works: { id: string; works: Work[] }[] = [
     "github": "https://github.com/spxis/rest-in-pieces"
    },
    {
-    "name": "ludishtein-match",
-    "title": "Ludishtein Match",
+    "name": "ludishtein",
+    "title": "Ludishtein",
     "word": null,
     "description": "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
-    "demo": "https://johnmorrisdotca.github.io/ludishtein-match/",
+    "demo": "https://johnmorrisdotca.github.io/ludishtein/",
     "site": "",
-    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/ludishtein-match",
-    "github": "https://github.com/johnmorrisdotca/ludishtein-match"
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/ludishtein",
+    "github": "https://github.com/johnmorrisdotca/ludishtein"
    }
   ]
  },
