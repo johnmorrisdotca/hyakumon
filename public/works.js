@@ -768,9 +768,8 @@ const works = [
                 "localized": true,
                 "demo": "https://johnmorrisdotca.github.io/dotastra/",
                 "site": "",
-                "npm": "",
-                "github": "https://github.com/johnmorrisdotca/dotastra",
-                "nonNpm": true
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/dotastra",
+                "github": "https://github.com/johnmorrisdotca/dotastra"
             },
             {
                 "name": "kamon-font",

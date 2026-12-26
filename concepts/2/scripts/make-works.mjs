@@ -69,7 +69,7 @@ const DESCRIPTIONS = {
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
 const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
-const NON_NPM = new Set(["dotastra", "itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
+const NON_NPM = new Set(["itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 
 const placed = new Set();
