@@ -1,6 +1,7 @@
 // The one header of the pages that are not the gallery room (Museum plan, Today, Works): the home mark, then the links of the gallery's top bar.
 import { localPath, t } from "./i18n/index.js";
 import { languageButton } from "./picker.js";
+import { readBook } from "./store.js";
 
 const icon = (paths: string) => `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${paths}</svg>`;
 const LINKS = [
@@ -12,7 +13,7 @@ const LINKS = [
 
 export function siteHeader(current = "", extra = "") {
   return `<a class="brand" href="${localPath("/")}"><span lang="ja">百紋</span><span class="visually-hidden">${t("chrome.toEntrance")}</span></a>${extra}<span class="spacer"></span>${LINKS.map(
-    ([name, path, label, paths]) => `<a class="tool" href="${localPath(path)}"${name === current ? ' aria-current="page"' : ""}>${icon(paths)}<span class="lbl">${t(label)}</span></a>`,
+    ([name, path, label, paths]) => `<a class="tool" href="${localPath(path)}"${name === current ? ' aria-current="page"' : ""}>${icon(paths)}<span class="lbl">${t(label)}</span>${name === "book" ? `<i>${readBook().length || ""}</i>` : ""}</a>`,
   ).join("")}<button type="button" class="tool" data-signin>${icon(`<circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/>`)}<span class="lbl">${t("chrome.signIn")}</span></button>${languageButton("tool")}`;
 }
 

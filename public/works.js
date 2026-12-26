@@ -388,6 +388,19 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kirimoji",
                 "github": "https://github.com/johnmorrisdotca/kirimoji"
+            },
+            {
+                "name": "dokokana",
+                "title": "Dokokana",
+                "word": {
+                    "ja": "どこかな",
+                    "en": "where could it be?"
+                },
+                "description": "Finds a Japanese name however it is typed, in kanji, kana or Latin letters, typing mistakes included.",
+                "demo": "https://johnmorrisdotca.github.io/dokokana/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/dokokana",
+                "github": "https://github.com/johnmorrisdotca/dokokana"
             }
         ]
     },
@@ -735,6 +748,16 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/ludishtein",
                 "github": "https://github.com/johnmorrisdotca/ludishtein"
+            },
+            {
+                "name": "korasiku",
+                "title": "Korasiku",
+                "word": null,
+                "description": "Finds every place where any of thousands of names or terms appears in a text, also when misspelled.",
+                "demo": "https://johnmorrisdotca.github.io/korasiku/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/korasiku",
+                "github": "https://github.com/johnmorrisdotca/korasiku"
             }
         ]
     },

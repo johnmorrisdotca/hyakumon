@@ -1,5 +1,5 @@
 // What a visitor has chosen, kept in this browser: one record under one key, with a version so a later change can migrate it.
-// Book and likes keep their own keys in core.ts (hyakumon.book, hyakumon.likes); everything else is here.
+// The book has its own key, read here and written in core.ts; likes keep theirs in core.ts (hyakumon.likes).
 const KEY = "hyakumon.prefs";
 const OLD_SETTINGS = "hyakumon.whiteroom.settings";
 export const VERSION = 1;
@@ -14,6 +14,16 @@ export function readStored(key) {
     catch {
         return null;
     }
+}
+export const BOOK_KEY = "hyakumon.book";
+/** The crests a visitor has kept, oldest first. */
+export function readBook() {
+    const saved = readStored(BOOK_KEY);
+    return Array.isArray(saved)
+        ? saved.flatMap((entry) => isRecord(entry) && typeof entry.id === "string"
+            ? [{ ...entry, id: entry.id, at: typeof entry.at === "string" ? entry.at : undefined }]
+            : [])
+        : [];
 }
 let record = (() => {
     const saved = readStored(KEY);

@@ -6,7 +6,7 @@ import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-
 import catalogue from "./catalogue.js";
 import { describe as describeName, lang, languages, localPath, number, ordinal, t } from "./i18n/index.js";
 import { splitPath } from "./i18n/languages.js";
-import { isRecord, prefs, readStored } from "./store.js";
+import { BOOK_KEY, isRecord, prefs, readBook, readStored } from "./store.js";
 import { findCrests, matcher, prepareSearch } from "./search.js";
 import { BRAND, crestPath, MARKS, ORIGIN, TITLE_BAR } from "./names.js";
 import { ruby } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui@1.13.0/dist/ruby/index.js";
@@ -274,13 +274,7 @@ export function likeButton(id) {
 // What a visitor keeps for themselves. It is one array, oldest first, of { id, at } (the crest and when it was kept, ISO time),
 // in this browser. WHEN THERE IS AN ACCOUNT, sync plugs in here and nowhere else: after sign-in, merge the server's list with
 // `entries` by id (keep the earlier `at`), and send each later `toggle` as one write.
-const BOOK_KEY = "hyakumon.book";
-const savedBook = readStored(BOOK_KEY);
-let entries = Array.isArray(savedBook)
-    ? savedBook.flatMap((entry) => isRecord(entry) && typeof entry.id === "string"
-        ? [{ ...entry, id: entry.id, at: typeof entry.at === "string" ? entry.at : undefined }]
-        : [])
-    : [];
+let entries = readBook();
 const bookListeners = new Set();
 export const book = {
     has: (id) => entries.some((e) => e.id === id),
@@ -296,7 +290,7 @@ export const book = {
 };
 // A page brought back by Back must not write an old list over what another page has kept or taken out since.
 addEventListener("pageshow", (event) => {
-    if (event.persisted && entries.map((e) => e.id).join() !== (readStored(BOOK_KEY) ?? []).map((e) => e.id).join())
+    if (event.persisted && entries.map((e) => e.id).join() !== readBook().map((e) => e.id).join())
         location.reload();
 });
 const RIBBON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17l-5-4.2-5 4.2z"/></svg>`;

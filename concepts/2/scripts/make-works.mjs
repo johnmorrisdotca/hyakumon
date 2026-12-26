@@ -19,7 +19,6 @@ const SKIP = [
   "hotaru-releases", // release downloads only
   "hyakumon", // this site
   "johnmorrisdotca.github.io", // front page of the package sites
-  "korasiku", // not on npm yet
 ];
 const repos = JSON.parse(readFileSync(reposFile, "utf8")).filter((r) => r.visibility === "PUBLIC" && !r.isArchived && !r.isFork && !SKIP.includes(r.name));
 
@@ -29,14 +28,14 @@ const GROUPS = [
   ["games", { itsutsu: ["五つ", "five", "いつつ"], toranpu: ["トランプ", "playing cards"], hitotsu: ["一つ", "one", "ひとつ"], narabe: ["並べ", "line them up", "ならべ"], sugoroku: ["双六", "backgammon", "すごろく"], domino: ["ドミノ", "dominoes"], jarajara: ["ジャラジャラ", "the clatter of tiles"], gunjin: ["軍人", "soldier", "ぐんじん"], tenka: ["天下", "the whole realm", "てんか"], kumimoji: ["組み文字", "letters put together", "くみもじ"], kotoba: ["言葉", "words", "ことば"] }],
   ["puzzles", { tsunagi: ["繋ぎ", "joining", "つなぎ"], suido: ["水道", "water pipes", "すいどう"], kazu: ["数", "numbers", "かず"], meikyuu: ["迷宮", "maze", "めいきゅう"], jirai: ["地雷", "land mine", "じらい"], tobiishi: ["飛び石", "stepping stones", "とびいし"], karakuri: ["からくり", "contraptions"], houseki: ["宝石", "gems", "ほうせき"], kyuubu: ["キューブ", "cube"] }],
   ["dice", { korokoro: ["コロコロ", "rolling"], tane: ["種", "seed", "たね"] }],
-  ["japanese", { jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], nanori: null, kirimoji: ["切り文字", "cut-out letters", "きりもじ"] }],
+  ["japanese", { jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], nanori: null, kirimoji: ["切り文字", "cut-out letters", "きりもじ"], dokokana: ["どこかな", "where could it be?"] }],
   ["crests", { "kamon-crests": ["家紋", "family crests", "かもん"] }],
   ["world", { chizu: ["地図", "map", "ちず"], hata: ["旗", "flag", "はた"], kuni: ["国", "country", "くに"], "address-plus": null }],
   ["money", { kamokamo: null, kinshu: null }],
   ["space", { "chikyu-earth": ["地球", "the Earth", "ちきゅう"], "wakusei-planets": ["惑星", "planets", "わくせい"], "hoshi-stars": ["星", "stars", "ほし"], "uchusen-rockets": ["宇宙船", "spaceship", "うちゅうせん"] }],
   ["sports", { "taisen-brackets": ["対戦", "a match", "たいせん"], "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "dougu-sports": ["道具", "gear", "どうぐ"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "meigen-sports": ["名言", "famous words", "めいげん"] }],
   ["pictures", { "koyomi-calendars": ["暦", "calendar", "こよみ"], "hako-devices": ["箱", "box", "はこ"], "fuda-cards": ["札", "cards", "ふだ"], "kazoku-ui": ["家族", "family", "かぞく"] }],
-  ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null, ludishtein: null }],
+  ["tools", { "sumilabu-client": null, sumilabu: null, "rest-in-pieces": null, ludishtein: null, korasiku: null }],
   ["fonts", { "michroma-jp": null, asanova: null, dotastra: null, "kamon-font": null, "moji-editor": null }],
 ];
 const EXHIBITS = {
@@ -65,10 +64,12 @@ const DESCRIPTIONS = {
   kinshu: "Currency identity, minor units, cash breakdowns and the places where each currency is legal tender.",
   "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
   kirimoji: "Splits Japanese text into words, with readings, furigana and dictionary forms.",
+  dokokana: "Finds a Japanese name however it is typed, in kanji, kana or Latin letters, typing mistakes included.",
+  korasiku: "Finds every place where any of thousands of names or terms appears in a text, also when misspelled.",
   ludishtein: "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", dokokana: "Dokokana", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", korasiku: "Korasiku", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
 const NON_NPM = new Set(["itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 

@@ -6,7 +6,7 @@ import { crestSteps } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-
 import catalogue from "./catalogue.js";
 import { describe as describeName, lang, languages, localPath, number, ordinal, t, type MessageKey } from "./i18n/index.js";
 import { splitPath } from "./i18n/languages.js";
-import { isRecord, prefs, readStored } from "./store.js";
+import { BOOK_KEY, isRecord, prefs, readBook, readStored } from "./store.js";
 import type { AnimateOptions, Construction } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@1.30.0/dist/animate.js";
 import type { CatalogueData, Chapter, Family, Name } from "./catalogue-data.js";
 import type { NameKind } from "./i18n/index.js";
@@ -288,17 +288,7 @@ export function likeButton(id: string) {
 // in this browser. WHEN THERE IS AN ACCOUNT, sync plugs in here and nowhere else: after sign-in, merge the server's list with
 // `entries` by id (keep the earlier `at`), and send each later `toggle` as one write.
 
-const BOOK_KEY = "hyakumon.book";
-interface BookEntry {
-  id: string;
-  at?: string;
-}
-const savedBook = readStored(BOOK_KEY);
-let entries: BookEntry[] = Array.isArray(savedBook)
-  ? savedBook.flatMap((entry: unknown) => isRecord(entry) && typeof entry.id === "string"
-      ? [{ ...entry, id: entry.id, at: typeof entry.at === "string" ? entry.at : undefined }]
-      : [])
-  : [];
+let entries = readBook();
 const bookListeners = new Set<(id: string, kept: boolean) => void>();
 export const book = {
   has: (id: string) => entries.some((e) => e.id === id),
@@ -314,7 +304,7 @@ export const book = {
 
 // A page brought back by Back must not write an old list over what another page has kept or taken out since.
 addEventListener("pageshow", (event) => {
-  if (event.persisted && entries.map((e) => e.id).join() !== ((readStored(BOOK_KEY) as BookEntry[] | undefined) ?? []).map((e) => e.id).join()) location.reload();
+  if (event.persisted && entries.map((e) => e.id).join() !== readBook().map((e) => e.id).join()) location.reload();
 });
 
 const RIBBON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17l-5-4.2-5 4.2z"/></svg>`;

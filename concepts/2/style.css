@@ -206,7 +206,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .tool i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--red); min-width: 0.6em; }
 .tool i:empty { display: none; }
 .tool.pulse { background: var(--red); color: #fff; border-color: var(--red); }
-.tool.pulse i { color: #fff; }
+.tool.pulse i, .tool:hover i, .tool[aria-current] i { color: inherit; }
 .toast { position: fixed; z-index: 35; left: 50%; top: 74px; transform: translateX(-50%); padding: 9px 16px; background: #141414; color: #fbfaf7; font-size: 12.5px; letter-spacing: 0.04em; white-space: nowrap; }
 
 /* the two small view controls */

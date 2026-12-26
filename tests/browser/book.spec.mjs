@@ -39,3 +39,24 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["pho
     const elsewhere = await width("/today");
     await expect.poll(() => width("/gallery/kabuto/kashidate-kabuto")).toBeCloseTo(elsewhere, 0);
   });
+
+for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }], ["small phone", { width: 320, height: 640 }]])
+  test(`My book shows how many crests are kept, the same on every page: ${name}`, async ({ page, baseURL: origin }) => {
+    await page.setViewportSize(viewport);
+    const keep = (ids) => page.evaluate((kept) => localStorage.setItem("hyakumon.book", JSON.stringify(kept.map((id) => ({ id, at: "2026-12-26T00:00:00.000Z" })))), ids);
+    await page.goto(`${origin}/today`);
+    const heights = {};
+    for (const [ids, number] of [[[], ""], [["ura-yamabuki", "mitsuba-aoi", "kashidate-kabuto"], "3"]]) {
+      await keep(ids);
+      for (const path of ["/today", "/building", "/building?view=3d&floor=3", "/book", "/works", "/credits", "/gallery/fuji"]) {
+        await page.goto(`${origin}${path}`);
+        const button = page.locator('a.tool[href^="/book"]:visible').last();
+        await button.waitFor();
+        await expect(button.locator("i"), `${path} with ${ids.length} kept`).toHaveText(number);
+        if (ids.length && path === "/book") expect(await button.evaluate((link) => getComputedStyle(link.querySelector("i")).color === getComputedStyle(link).color), "readable on the black button").toBe(true);
+        const bar = await button.locator("xpath=..").boundingBox();
+        if (ids.length) expect(bar.height, `${path}: the bar stays one height`).toBe(heights[path]);
+        else heights[path] = bar.height;
+      }
+    }
+  });
