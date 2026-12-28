@@ -35,13 +35,13 @@ const readTopic = (code, file) => {
   walk(source.statements[0].expression, file.slice(0, -".json".length));
   return words;
 };
-const load = (code) => Object.fromEntries(readdirSync(path.join(messages, code)).flatMap((file) => readTopic(code, file)));
+const load = (code) => Object.fromEntries(readdirSync(path.join(messages, code)).filter((name) => !name.startsWith(".")).flatMap((file) => readTopic(code, file)));
 const english = load(DEFAULT);
 const keys = Object.keys(english);
 const holes = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 
 // ---- every language against the English
-const codes = readdirSync(messages);
+const codes = readdirSync(messages).filter((name) => !name.startsWith("."));
 for (const language of LANGUAGES) if (language.enabled && !codes.includes(language.code)) fail(`${language.code} is enabled but messages/${language.code} does not exist`);
 for (const code of codes) {
   if (!LANGUAGES.some((l) => l.code === code)) fail(`messages/${code} is not in LANGUAGES`);
