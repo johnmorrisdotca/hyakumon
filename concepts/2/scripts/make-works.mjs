@@ -28,7 +28,7 @@ const GROUPS = [
   ["games", { itsutsu: ["五つ", "five", "いつつ"], toranpu: ["トランプ", "playing cards"], hitotsu: ["一つ", "one", "ひとつ"], narabe: ["並べ", "line them up", "ならべ"], sugoroku: ["双六", "backgammon", "すごろく"], domino: ["ドミノ", "dominoes"], jarajara: ["ジャラジャラ", "the clatter of tiles"], gunjin: ["軍人", "soldier", "ぐんじん"], tenka: ["天下", "the whole realm", "てんか"], kumimoji: ["組み文字", "letters put together", "くみもじ"], kotoba: ["言葉", "words", "ことば"] }],
   ["puzzles", { tsunagi: ["繋ぎ", "joining", "つなぎ"], suido: ["水道", "water pipes", "すいどう"], kazu: ["数", "numbers", "かず"], meikyuu: ["迷宮", "maze", "めいきゅう"], jirai: ["地雷", "land mine", "じらい"], tobiishi: ["飛び石", "stepping stones", "とびいし"], karakuri: ["からくり", "contraptions"], houseki: ["宝石", "gems", "ほうせき"], kyuubu: ["キューブ", "cube"] }],
   ["dice", { korokoro: ["コロコロ", "rolling"], tane: ["種", "seed", "たね"] }],
-  ["japanese", { jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], nanori: null, kirimoji: ["切り文字", "cut-out letters", "きりもじ"], dokokana: ["どこかな", "where could it be?"] }],
+  ["japanese", { jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], nanori: null, kirimoji: ["切り文字", "cut-out letters", "きりもじ"], dokokana: ["どこかな", "where could it be?"], darekana: ["誰かな", "I wonder who it is", "だれかな"] }],
   ["crests", { "kamon-crests": ["家紋", "family crests", "かもん"] }],
   ["world", { chizu: ["地図", "map", "ちず"], hata: ["旗", "flag", "はた"], kuni: ["国", "country", "くに"], "address-plus": null }],
   ["money", { kamokamo: null, kinshu: null }],
@@ -65,12 +65,13 @@ const DESCRIPTIONS = {
   "sumilabu-client": "A client for the SumiLabu ticket board and telemetry.",
   kirimoji: "Splits Japanese text into words, with readings, furigana and dictionary forms.",
   dokokana: "Finds a Japanese name however it is typed, in kanji, kana or Latin letters, typing mistakes included.",
+  darekana: "Looks up a Japanese family name: its readings, what its characters mean, its crests and its people.",
   korasiku: "Finds every place where any of thousands of names or terms appears in a text, also when misspelled.",
   ludishtein: "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", dokokana: "Dokokana", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", korasiku: "Korasiku", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
-const NON_NPM = new Set(["itsutsu", "kamokamo", "kamon-font", "moji-editor", "sumilabu"]);
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", darekana: "Darekana", dokokana: "Dokokana", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", korasiku: "Korasiku", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const NON_NPM = new Set(["itsutsu", "kamokamo", "moji-editor", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 
 const placed = new Set();

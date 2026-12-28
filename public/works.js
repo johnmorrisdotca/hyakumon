@@ -401,6 +401,20 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/dokokana",
                 "github": "https://github.com/johnmorrisdotca/dokokana"
+            },
+            {
+                "name": "darekana",
+                "title": "Darekana",
+                "word": {
+                    "ja": "誰かな",
+                    "en": "I wonder who it is",
+                    "reading": "だれかな"
+                },
+                "description": "Looks up a Japanese family name: its readings, what its characters mean, its crests and its people.",
+                "demo": "https://johnmorrisdotca.github.io/darekana/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/darekana",
+                "github": "https://github.com/johnmorrisdotca/darekana"
             }
         ]
     },
@@ -804,9 +818,8 @@ const works = [
                 "localized": true,
                 "demo": "https://johnmorrisdotca.github.io/kamon-font/",
                 "site": "",
-                "npm": "",
-                "github": "https://github.com/johnmorrisdotca/kamon-font",
-                "nonNpm": true
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/kamon-font",
+                "github": "https://github.com/johnmorrisdotca/kamon-font"
             },
             {
                 "name": "moji-editor",
