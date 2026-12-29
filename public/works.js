@@ -831,9 +831,8 @@ const works = [
                 "localized": true,
                 "demo": "https://johnmorrisdotca.github.io/moji-editor/",
                 "site": "",
-                "npm": "",
-                "github": "https://github.com/johnmorrisdotca/moji-editor",
-                "nonNpm": true
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/moji-editor",
+                "github": "https://github.com/johnmorrisdotca/moji-editor"
             }
         ]
     }

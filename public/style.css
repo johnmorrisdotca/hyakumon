@@ -255,6 +255,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .views button { min-height: 38px; align-content: center; padding: 0 12px; font-size: 12px; display: grid; justify-items: center; line-height: 1.2; }
 .views button[aria-pressed="true"] { background: #141414; color: #fbfaf7; }
 .legend { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; }
+.building-kamei { display: inline-block; color: inherit; font-weight: 750; text-underline-offset: 4px; margin-top: 18px; padding-block: 12px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: inline-block; }
 .register.board { display: block; padding-top: 0; border-top: 3px solid #141414; margin: 0 22px; padding-inline: 0; }
 .wing { display: grid; grid-template-columns: 190px 1fr; gap: 0 18px; padding: 12px 0 10px; border-bottom: 1px solid #141414; }
@@ -741,6 +742,7 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
 
 .finder-links { display: flex; gap: 14px; align-items: center; }
+@media (max-width: 720px) { .finder-links { gap: 8px; } }
 .finder-links a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
 
 /* ---------- small panels over a view: a house's map, a crest name's kanji, the sky behind a crest ---------- */
@@ -837,6 +839,31 @@ a.tool:hover, .tool[aria-current] { background: #141414; color: #fbfaf7; }
 html.has-offer { --offer: calc(28px + env(safe-area-inset-top)); }
 .has-offer :is(#splash, .xposter, .grid, .bar) { top: var(--offer); }
 .has-offer :is(.corner, .toast, .settings) { margin-top: var(--offer); }
-.has-offer:is(.has-book, .has-building, .today-document) body { padding-top: var(--offer); }
+.has-offer:is(.has-book, .has-building, .has-kamei, .today-document) body { padding-top: var(--offer); }
 html:is(.card, .sheet) .offer { display: none; }
 html:is(.card, .sheet) :is(#splash, .xposter) { top: 0; }
+
+/* The storehouse below the museum */
+html.has-kamei, .has-kamei body { height: auto; min-height: 100%; overflow: visible; }
+.has-kamei body { background: var(--ui-panel); }
+.kamei { background: #302521; color: #fff6e5; min-height: 100dvh; padding: clamp(18px, 4vw, 54px); }
+.kamei > * { max-width: 1200px; margin-inline: auto; }
+.kamei h1 { margin-block: 0 8px; font-size: clamp(28px, 4vw, 48px); line-height: 1.3; }
+.kamei p { margin-block: 0 28px; line-height: 1.6; }
+.kamei .header-back { display: block; padding-block: 12px; margin-bottom: 20px; }
+.kamei h2 { font-size: 18px; margin-block: 32px 18px; }
+.kamei-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr)); gap: 20px 12px; }
+.kamei-grid a { position: relative; display: grid; min-width: 0; justify-items: center; align-content: start; gap: 6px; padding: 28px 8px 16px; background: #f6e9cd; color: #302521; text-decoration: none; text-align: center; overflow-wrap: anywhere; box-shadow: inset 0 0 0 4px #f6e9cd, inset 0 0 0 5px #b39b71, 0 5px 0 #70533f; }
+.kamei-grid a:hover { background: #fffaf0; }
+.kamei a:focus-visible { outline: 3px solid #ffd47a; outline-offset: 4px; }
+.kamei-no { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kamei-grid .kamei-no { position: absolute; top: 10px; left: 12px; font-size: 12px; color: #79412a; }
+.kamei h1 .kamei-no { display: block; margin-bottom: 8px; }
+.kamei h1 [lang="ja-Latn"] { display: block; font-size: 20px; font-weight: 500; }
+.kamei-grid [lang="ja"] { font-size: 22px; font-weight: 700; line-height: 1.5; }
+.kamei-grid [lang="ja"] + span { font-size: 14px; }
+.kamei-frame { width: min(92px, 100%); aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 10px; border: 1px solid #b39b71; background: #fffaf0; }
+.kamei-frame .mark { width: 80%; height: 80%; box-shadow: none; }
+.kamei-grid a .kamei-coming { margin-top: -10px; font-size: 13px; color: #654b3b; }
+.kamei-blank { display: grid; justify-items: center; text-align: center; margin-top: 32px; }
+.kamei-blank .kamei-frame { width: 100%; max-width: 160px; }

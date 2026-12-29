@@ -650,6 +650,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
       <div class="finder-links">
         <a class="finder-plan" href="${localPath("/building")}"></a>
         <a class="finder-today" href="${localPath("/today")}"></a>
+        <a class="finder-kamei" href="${localPath("/kamei")}"></a>
       </div>
       <button type="button" class="finder-close">×</button>
     </header>
@@ -677,6 +678,7 @@ export function mountFinder(dialog, cat, { halls = () => [], planLink, galleryTa
         const today = dialog.querySelector(".finder-today");
         today.textContent = t("today.page");
         today.href = localPath("/today");
+        dialog.querySelector(".finder-kamei").textContent = `B1 · ${t("kamei.title")}`;
         const close = dialog.querySelector(".finder-close");
         close.setAttribute("aria-label", t("chrome.close"));
         close.title = t("chrome.close");
