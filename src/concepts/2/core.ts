@@ -708,6 +708,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
       <div class="finder-links">
         <a class="finder-plan" href="${localPath("/building")}"></a>
         <a class="finder-today" href="${localPath("/today")}"></a>
+        <a class="finder-kamei" href="${localPath("/kamei")}"></a>
       </div>
       <button type="button" class="finder-close">×</button>
     </header>
@@ -735,6 +736,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
     const today = dialog.querySelector<HTMLAnchorElement>(".finder-today")!;
     today.textContent = t("today.page");
     today.href = localPath("/today");
+    dialog.querySelector<HTMLAnchorElement>(".finder-kamei")!.textContent = `B1 · ${t("kamei.title")}`;
     const close = dialog.querySelector<HTMLButtonElement>(".finder-close")!;
     close.setAttribute("aria-label", t("chrome.close"));
     close.title = t("chrome.close");
@@ -782,8 +784,7 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
       const typed = query;
       if (!hits.length) void import("./did-you-mean.js").then(({ didYouMean }) => typed === query && lead.insertAdjacentHTML("beforeend", didYouMean(typed)));
     } else if (view === "sign") {
-      lead.innerHTML = `<span class="legend"><i class="dot"></i>${t("finder.here")}</span>${t("finder.choose")}
-        <a class="finder-kamei" href="${localPath("/kamei")}">B1 · ${t("kamei.title")}</a>`;
+      lead.innerHTML = `<span class="legend"><i class="dot"></i>${t("finder.here")}</span>${t("finder.choose")}`;
       register.className = "register board";
       register.innerHTML =
         cat.chapters

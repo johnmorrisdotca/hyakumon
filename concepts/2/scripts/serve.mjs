@@ -14,7 +14,8 @@ const REWRITES = [/^\/(mon|kamei)\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|sa
 /** Starts the server and resolves to it once it is listening. Rejects if the port is taken. */
 export function serve(dir, port) {
   const server = createServer(async (request, response) => {
-    const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const raw = new URL(request.url, "http://localhost").pathname;
+    const url = /^\/kamei\//.test(splitPath(raw).path) ? raw : decodeURIComponent(raw);
     const { code, path: page } = splitPath(url);
     const home = code === DEFAULT ? "" : `/${code}`;
     const pathname = /^\/today(\/[^/]+)?\/?$/.test(page) ? `${home}/today-page` : url;

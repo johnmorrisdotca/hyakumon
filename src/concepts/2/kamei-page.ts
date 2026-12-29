@@ -6,7 +6,7 @@ import { kameiAt, kameiPath, type Surname } from "./kamei.js";
 import { crestPath } from "./names.js";
 import { mountLanguage } from "./picker.js";
 
-const { path } = splitPath(decodeURIComponent(location.pathname));
+const { path } = splitPath(location.pathname);
 const name = kameiAt(path);
 const hall = localPath("/kamei");
 const title = t("kamei.title");

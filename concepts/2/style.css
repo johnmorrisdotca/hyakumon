@@ -255,9 +255,7 @@ button.pl-name:hover .ja { text-decoration: underline; text-decoration-thickness
 .views button { min-height: 38px; align-content: center; padding: 0 12px; font-size: 12px; display: grid; justify-items: center; line-height: 1.2; }
 .views button[aria-pressed="true"] { background: #141414; color: #fbfaf7; }
 .legend { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; }
-.finder-kamei, .building-kamei { display: inline-block; color: inherit; font-weight: 750; text-underline-offset: 4px; }
-.finder-kamei { margin-inline-start: 18px; padding-block: 6px; }
-.building-kamei { margin-top: 18px; padding-block: 12px; }
+.building-kamei { display: inline-block; color: inherit; font-weight: 750; text-underline-offset: 4px; margin-top: 18px; padding-block: 12px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: inline-block; }
 .register.board { display: block; padding-top: 0; border-top: 3px solid #141414; margin: 0 22px; padding-inline: 0; }
 .wing { display: grid; grid-template-columns: 190px 1fr; gap: 0 18px; padding: 12px 0 10px; border-bottom: 1px solid #141414; }
@@ -744,6 +742,7 @@ html.card .crest-poster .p-tag span:last-child { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { #langs[open] { animation: none; } }
 
 .finder-links { display: flex; gap: 14px; align-items: center; }
+@media (max-width: 720px) { .finder-links { gap: 8px; } }
 .finder-links a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
 
 /* ---------- small panels over a view: a house's map, a crest name's kanji, the sky behind a crest ---------- */

@@ -12,6 +12,11 @@ export function kameiAt(path: string) {
   if (!match?.[1]) return undefined;
   const first = match[1];
   if (/^[0-9]+$/.test(first)) return surnames[Number(first) - 1];
-  if (!match[2]) return surnames.find((name) => name.ja === first);
-  return undefined;
+  if (match[2]) return undefined;
+  try {
+    const alias = decodeURIComponent(first);
+    return surnames.find((name) => name.ja === alias);
+  } catch {
+    return undefined;
+  }
 }
