@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import catalogue from "../concepts/2/catalogue.js";
 import { crestAt, crestPath, ORIGIN, searchPath } from "../concepts/2/names.js";
+import { surnames } from "../concepts/2/data/surnames.js";
+import { kameiAt, kameiPath } from "../concepts/2/kamei.js";
 import { DEFAULT, LANGUAGES, pathIn, splitPath } from "../concepts/2/i18n/languages.js";
 
 const read = (path) => readFileSync(new URL(`../public${path}`, import.meta.url), "utf8");
@@ -51,8 +53,8 @@ assert.equal(crestAt("/mon/constructor"), null);
 assert.equal(crestAt("/mon/885/ura-yamabuki/extra"), null);
 console.log(`${expected.size} canonical crest pages and their aliases checked`);
 
-// the entrance, search and Today of every language say their language, their own address and every other language's
-const PAGES = [["/", "/index.html"], ["/search", "/search.html"], ["/today", "/today-page.html"]];
+// Each page gives its own address and the addresses in the other languages.
+const PAGES = [["/", "/index.html"], ["/search", "/search.html"], ["/today", "/today-page.html"], ["/kamei", "/kamei.html"]];
 for (const code of codes) {
   for (const [address, file] of PAGES) {
     const url = ORIGIN + pathIn(code, address);
@@ -64,6 +66,19 @@ for (const code of codes) {
     assert(html.includes(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}${address}" />`), url);
     assert(sitemap.includes(`<loc>${url}</loc>`), url);
     assert.equal(html.includes('<main class="today">'), address === "/today", url);
+  }
+}
+for (const name of surnames) {
+  const address = kameiPath(name);
+  for (const form of [address, `/kamei/${name.no}`, `/kamei/${name.ja}`]) assert.equal(kameiAt(form), name, form);
+  for (const code of crestLanguages) {
+    const local = pathIn(code, address);
+    const html = read(local + ".html");
+    assert(html.includes(`<html lang="${code}"`), local);
+    assert(html.includes(`<link rel="canonical" href="${ORIGIN}${local}" />`), local);
+    assert(html.includes(`<meta property="og:url" content="${ORIGIN}${local}" />`), local);
+    assert(html.includes(`${name.ja} ${name.romaji}`), local);
+    assert(sitemap.includes(`<loc>${ORIGIN}${local}</loc>`), local);
   }
 }
 assert.equal(searchPath(""), "/search");
@@ -82,4 +97,4 @@ for (const { source, destination } of rewrites.filter((route) => !route.source.s
 for (const { source, destination } of redirects.filter((route) => !route.source.startsWith("/:lang"))) {
   assert.equal(redirects.find((route) => route.source === under + source)?.destination, `/:lang${destination}`, source);
 }
-console.log(`${codes.length} languages: entrance, search and Today pages, sitemap, rewrites and redirects checked`);
+console.log(`${codes.length} languages: entrance, search, Today and Hall of Names pages, sitemap, rewrites and redirects checked`);

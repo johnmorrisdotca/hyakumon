@@ -107,6 +107,7 @@
     const { path } = splitPath(location.pathname);
     if (/^\/building\/?$/.test(path)) import("./building-page.js");
     else if (/^\/book\/?$/.test(path)) import("./book-page.js");
+    else if (/^\/kamei(?:\/|$)/.test(path)) import("./kamei-page.js");
     else import("./main.js");
   });
 </script>

@@ -2,6 +2,10 @@
 
 Hyakumon is a static museum of Japanese family crests from [`@johnmorrisdotca/kamon-crests`](https://github.com/johnmorrisdotca/kamon-crests). The [White Room notes](concepts/2/README.md) describe the gallery, and the [museum plan](docs/building.md) describes the building and how it grows. Vercel serves the locally assembled `public/` directory without running the build or installing dependencies.
 
+## Unreleased
+
+- 地下の「名字の間」で、216の名字をふりがな、ローマ字、家紋と一緒に見られます。 / Visit the basement Hall of Names to see 216 surnames with their readings, romaji and recorded crests. [Hall of Names](https://hyakumon.com/kamei)
+
 ## Develop and check
 
 Use Node.js 24 and pnpm 10.34.10 from the checkout root.

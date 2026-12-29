@@ -16,6 +16,8 @@ const { default: cat } = await import("../catalogue.js");
 const { BAY_HOUSES, GOLDEN, HOUSES, TOWER } = await import("../halls.js");
 const { museumPlan } = await import("../plan.js");
 const { crestPath, ORIGIN } = await import("../names.js");
+const { surnames } = await import("../data/surnames.js");
+const { kameiPath } = await import("../kamei.js");
 const { DEFAULT, LANGUAGES, pathIn } = await import("../i18n/languages.js");
 const codes = LANGUAGES.filter((l) => l.enabled).map((l) => l.code);
 const words = Object.fromEntries(await Promise.all(codes.map(async (code) => [code, (await import(`../i18n/${code}.js`)).default])));
@@ -83,11 +85,11 @@ const unnamed = (html) => html
   .replace(/<title[^>]*>[^<]*<\/title>\n?/, "")
   .replace(/<meta (?:property="og:(?:title|description|url)[^"]*"|name="description")[^>]*>\n?/g, "")
   .replace(/<link rel="canonical"[^>]*>\n?/, "");
-const named = (html, code, address, { title, description, card = description, heading = title }) => {
+const named = (html, code, address, { title, description, card = description, heading = title, languages = codes }) => {
   const head = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
-    links(code, address),
+    links(code, address, languages),
     `<meta property="og:title" content="${esc(heading)}" />`,
     `<meta property="og:description" content="${esc(card)}" />`,
     `<meta property="og:url" content="${ORIGIN}${pathIn(code, address)}" />`,
@@ -121,7 +123,16 @@ for (const code of codes) {
   write(code, "index.html", named(page, code, "/", { ...own, heading: "百紋 Hyakumon" }));
   write(code, "search.html", named(page, code, "/search", { ...own, title: `${say["finder.searchLabel"]} · Hyakumon`, heading: say["finder.searchLabel"] }));
   write(code, "today-page.html", named(inLanguage(todayTemplate, code), code, "/today", { ...own, title: say["today.page"] }));
+  const hall = { title: `${say["kamei.title"]} · Hyakumon`, description: say["kamei.intro"] };
+  write(code, "kamei.html", named(page, code, "/kamei", hall));
   if (!CREST_PAGE_LANGUAGES.includes(code)) continue;
+
+  for (const name of surnames) {
+    const address = kameiPath(name);
+    const title = `${name.ja} ${name.romaji} · ${hall.title}`;
+    const description = `${name.ja} (${name.reading}) · ${name.crests.length ? say["kamei.crests"] : say["building.coming"]}`;
+    write(code, `${address}.html`, named(page, code, address, { title, description, languages: CREST_PAGE_LANGUAGES }));
+  }
 
   const plain = bare(page);
   for (const id of ids) {
@@ -165,7 +176,8 @@ const rooms = [
 ];
 const inEvery = (languages, address) => languages.map((code) => ORIGIN + pathIn(code, address));
 const addresses = [
-  ...["/", "/search", "/today"].flatMap((address) => inEvery(codes, address)),
+  ...["/", "/search", "/today", "/kamei"].flatMap((address) => inEvery(codes, address)),
+  ...surnames.flatMap((name) => inEvery(CREST_PAGE_LANGUAGES, kameiPath(name))),
   ...rooms.map((p) => ORIGIN + p),
   ...ids.flatMap((id) => inEvery(CREST_PAGE_LANGUAGES, crestPath(id))),
 ];

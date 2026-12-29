@@ -782,7 +782,8 @@ export function mountFinder(dialog: HTMLDialogElement, cat: Catalogue, { halls =
       const typed = query;
       if (!hits.length) void import("./did-you-mean.js").then(({ didYouMean }) => typed === query && lead.insertAdjacentHTML("beforeend", didYouMean(typed)));
     } else if (view === "sign") {
-      lead.innerHTML = `<span class="legend"><i class="dot"></i>${t("finder.here")}</span>${t("finder.choose")}`;
+      lead.innerHTML = `<span class="legend"><i class="dot"></i>${t("finder.here")}</span>${t("finder.choose")}
+        <a class="finder-kamei" href="${localPath("/kamei")}">B1 · ${t("kamei.title")}</a>`;
       register.className = "register board";
       register.innerHTML =
         cat.chapters

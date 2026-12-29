@@ -9,7 +9,7 @@ import { DEFAULT, splitPath } from "../i18n/languages.js";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".json": "application/json" };
 
-const REWRITES = [/^\/mon\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|samurai|golden)(\/.*)?$/, /^\/(book|directory|search|credits|works|building)\/?$/];
+const REWRITES = [/^\/(mon|kamei)\/[^/]+(?:\/[^/]+)?\/?$/, /^\/(gallery|tower|samurai|golden)(\/.*)?$/, /^\/(book|directory|search|credits|works|building|kamei)\/?$/];
 
 /** Starts the server and resolves to it once it is listening. Rejects if the port is taken. */
 export function serve(dir, port) {

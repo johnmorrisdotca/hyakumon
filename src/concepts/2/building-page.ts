@@ -270,7 +270,8 @@ function render() {
           </li>`).join("")}
         </ul>` : ""}
       </aside>
-    </div>`;
+    </div>
+    <a class="building-kamei" href="${localPath("/kamei")}">B1 · ${t("kamei.title")}</a>`;
   root.querySelector(".building-map")!.append(modes);
   if (held) pressed();
   if (modelView) {

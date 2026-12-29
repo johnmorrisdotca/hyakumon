@@ -8,6 +8,8 @@ const pages = [
   { name: "museum plan", path: "/building", ready: ".building-plan", screenshot: true },
   { name: "crest book", path: "/book", ready: ".book-page .book-empty" },
   { name: "directory", path: "/directory", ready: "#finder[open] .board" },
+  { name: "Hall of Names", path: "/kamei", ready: ".kamei-grid a" },
+  { name: "surname", path: "/kamei/1/sato", ready: ".kamei-grid a" },
   { name: "search", path: "/search?q=yamabuki", ready: "#finder[open] .crests .row" },
   { name: "today", path: "/today", ready: ".today-calendar svg" },
   { name: "credits", path: "/credits", ready: "#page[open] h2" },
