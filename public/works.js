@@ -491,6 +491,20 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/address-plus",
                 "github": "https://github.com/johnmorrisdotca/address-plus"
+            },
+            {
+                "name": "tatemono-towers",
+                "title": "Tatemono Towers",
+                "word": {
+                    "ja": "建物",
+                    "en": "a building",
+                    "reading": "たてもの"
+                },
+                "description": "Real towers and buildings, drawn to scale as 3D models and SVG, from the Eiffel Tower to Burj Khalifa.",
+                "demo": "https://johnmorrisdotca.github.io/tatemono-towers/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/tatemono-towers",
+                "github": "https://github.com/johnmorrisdotca/tatemono-towers"
             }
         ]
     },

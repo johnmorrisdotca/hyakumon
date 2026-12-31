@@ -1,3 +1,3 @@
 // Written by scripts/make-day-rounds.mjs when the site is built. Do not edit by hand: a round that has begun is never changed.
-const rounds = [{ "from": "2026-12-03", "upTo": 1249 }, { "from": "2027-01-13", "upTo": 1683 }];
+const rounds = [{ "from": "2026-12-03", "upTo": 1249 }, { "from": "2027-01-15", "upTo": 1684 }];
 export default rounds;

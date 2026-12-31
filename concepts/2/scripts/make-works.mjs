@@ -30,7 +30,7 @@ const GROUPS = [
   ["dice", { korokoro: ["コロコロ", "rolling"], tane: ["種", "seed", "たね"] }],
   ["japanese", { jisho: ["辞書", "dictionary", "じしょ"], bushu: ["部首", "kanji radicals", "ぶしゅ"], hikidashi: ["引き出し", "a drawer", "ひきだし"], nanori: null, kirimoji: ["切り文字", "cut-out letters", "きりもじ"], dokokana: ["どこかな", "where could it be?"], darekana: ["誰かな", "I wonder who it is", "だれかな"] }],
   ["crests", { "kamon-crests": ["家紋", "family crests", "かもん"] }],
-  ["world", { chizu: ["地図", "map", "ちず"], hata: ["旗", "flag", "はた"], kuni: ["国", "country", "くに"], "address-plus": null }],
+  ["world", { chizu: ["地図", "map", "ちず"], hata: ["旗", "flag", "はた"], kuni: ["国", "country", "くに"], "address-plus": null, "tatemono-towers": ["建物", "a building", "たてもの"] }],
   ["money", { kamokamo: null, kinshu: null }],
   ["space", { "chikyu-earth": ["地球", "the Earth", "ちきゅう"], "wakusei-planets": ["惑星", "planets", "わくせい"], "hoshi-stars": ["星", "stars", "ほし"], "uchusen-rockets": ["宇宙船", "spaceship", "うちゅうせん"] }],
   ["sports", { "taisen-brackets": ["対戦", "a match", "たいせん"], "kyogijo-stadiums": ["競技場", "stadium", "きょうぎじょう"], "dougu-sports": ["道具", "gear", "どうぐ"], "senshu-jerseys": ["選手", "athlete", "せんしゅ"], "meigen-sports": ["名言", "famous words", "めいげん"] }],
@@ -55,6 +55,7 @@ const UNLISTED = {
 };
 // Used in place of the repository's own description.
 const DESCRIPTIONS = {
+  "tatemono-towers": "Real towers and buildings, drawn to scale as 3D models and SVG, from the Eiffel Tower to Burj Khalifa.",
   "koyomi-calendars": "Calendar pages as SVG: a day as an icon in many original designs, light and dark, or a whole month as a poster or desk pad.",
   "hoshi-stars": "A sky chart and star data: the stars you can see without a telescope, the 88 constellations and the Messier objects.",
   itsutsu: "Board games on one engine, from Gomoku and Othello to Go and checkers, with puzzles beside them.",
@@ -70,7 +71,7 @@ const DESCRIPTIONS = {
   ludishtein: "Did you mean? Finds the closest word in a list, the near-duplicates, and how alike two strings are.",
 };
 // The works that are not in the family's list, and the one it still writes as its slug.
-const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", darekana: "Darekana", dokokana: "Dokokana", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", korasiku: "Korasiku", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
+const TITLES = { "address-plus": "Address Plus", asanova: "Asanova", darekana: "Darekana", dokokana: "Dokokana", dotastra: "Dotastra", itsutsu: "Itsutsu", kamokamo: "KamoKamo", "kamon-font": "Kamon Font", "kazoku-ui": "Kazoku UI", kirimoji: "Kirimoji", korasiku: "Korasiku", ludishtein: "Ludishtein", "michroma-jp": "Microma JP", "moji-editor": "Moji Editor", "tatemono-towers": "Tatemono Towers", sumilabu: "SumiLabu", "sumilabu-client": "SumiLabu Client" };
 const NON_NPM = new Set(["itsutsu", "kamokamo", "sumilabu"]);
 const LIVE = { itsutsu: "https://itsutsu.com", kamokamo: "https://kamokamo.app", sumilabu: "https://sumilabu.com" };
 
