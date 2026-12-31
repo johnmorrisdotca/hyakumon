@@ -507,6 +507,20 @@ const works: { id: string; works: Work[] }[] = [
     "site": "",
     "npm": "https://www.npmjs.com/package/@johnmorrisdotca/tatemono-towers",
     "github": "https://github.com/johnmorrisdotca/tatemono-towers"
+   },
+   {
+    "name": "fune-ships",
+    "title": "Fune Ships",
+    "word": {
+     "ja": "船",
+     "en": "a ship",
+     "reading": "ふね"
+    },
+    "description": "Real ships in 3D, in metres and with sourced facts: cruise liners, the Titanic, a ferry and the ships rockets land on.",
+    "demo": "https://johnmorrisdotca.github.io/fune-ships/",
+    "site": "",
+    "npm": "https://www.npmjs.com/package/@johnmorrisdotca/fune-ships",
+    "github": "https://github.com/johnmorrisdotca/fune-ships"
    }
   ]
  },
