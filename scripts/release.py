@@ -35,7 +35,9 @@ if "og:title" not in s:
 <meta property="og:url" content="https://hyakumon.com/" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d3281d'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E7%99%BE%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-icon.png" />
 """
     s = s.replace('<meta name="theme-color"', head + '<meta name="theme-color"', 1)
 page.write_text(s)
