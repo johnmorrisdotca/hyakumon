@@ -519,6 +519,48 @@ const works = [
                 "site": "",
                 "npm": "https://www.npmjs.com/package/@johnmorrisdotca/fune-ships",
                 "github": "https://github.com/johnmorrisdotca/fune-ships"
+            },
+            {
+                "name": "ikimono-animals",
+                "title": "Ikimono Animals",
+                "word": {
+                    "ja": "生き物",
+                    "en": "living things",
+                    "reading": "いきもの"
+                },
+                "description": "Animals in 3D that move: fish, sharks, whales, penguins, crabs, birds and pets, each with sourced facts.",
+                "demo": "https://johnmorrisdotca.github.io/ikimono-animals/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/ikimono-animals",
+                "github": "https://github.com/johnmorrisdotca/ikimono-animals"
+            },
+            {
+                "name": "hito-people",
+                "title": "Hito People",
+                "word": {
+                    "ja": "人",
+                    "en": "a person",
+                    "reading": "ひと"
+                },
+                "description": "Moving 3D people of every age, with faces, clothes and habits of their own: visitors, crowds, swimmers and divers.",
+                "demo": "https://johnmorrisdotca.github.io/hito-people/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/hito-people",
+                "github": "https://github.com/johnmorrisdotca/hito-people"
+            },
+            {
+                "name": "tsumiki-bricks",
+                "title": "Tsumiki Bricks",
+                "word": {
+                    "ja": "積み木",
+                    "en": "building blocks",
+                    "reading": "つみき"
+                },
+                "description": "Toy bricks in 3D: animals, houses, trees and boats built brick by brick, and any picture made in bricks.",
+                "demo": "https://johnmorrisdotca.github.io/tsumiki-bricks/",
+                "site": "",
+                "npm": "https://www.npmjs.com/package/@johnmorrisdotca/tsumiki-bricks",
+                "github": "https://github.com/johnmorrisdotca/tsumiki-bricks"
             }
         ]
     },
